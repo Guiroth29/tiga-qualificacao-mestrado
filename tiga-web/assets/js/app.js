@@ -273,6 +273,31 @@
     return new Promise(done => box.addEventListener('close', () => done(box.returnValue === 'yes'), { once: true }));
   }
 
+  /* Só leitura: cada pergunta com o que foi respondido, sem mexer na ficha. */
+  async function openReview(ref) {
+    const d = ref ? await sheetData(ref) : currentDraft();
+    if (!d) return;
+    const study = ref ? d.study : state.study;
+    const rows = FACETS.map(facet => {
+      const value = d.answers[facet.id];
+      const ids = [].concat(value || []);
+      const said = ids.map(id => {
+        const o = optionOf(facet, id);
+        const extra = study && STUDY_OPTIONS[facet.id]?.[id];
+        return o ? t(extra?.label || o.label) : escapeAttr(id);
+      });
+      if (facet.id === 'baseModel' && d.otherModel) said.push(escapeAttr(d.otherModel));
+      const question = t((study ? STUDY[facet.id] : facet).question);
+      return `<div><dt>${question}</dt><dd>${said.length ? said.join('; ') : ui('notAnswered')}</dd></div>`;
+    });
+    if (d.components) rows.push(`<div><dt>${ui('componentsLabel')}</dt><dd>${escapeAttr(d.components)}</dd></div>`);
+    $('#review-title').textContent = d.projectName ? `${ui('reviewTitle')}: ${d.projectName}` : ui('reviewTitle');
+    $('#review-list').innerHTML = rows.join('');
+    $('#review-close').textContent = ui('close');
+    $('#review').showModal();
+    $('#review-list').scrollTop = 0;
+  }
+
   /* Exemplo e ficha guardada abrem por cima do rascunho, sem apagá-lo. */
   async function sheetData({ kind, id }) {
     if (kind === 'case') {
@@ -414,6 +439,7 @@
         <p class="hist-when">${ui('histCreated').replace('{d}', born)}${changed}</p>
         <div class="hist-foot">
           <button type="button" class="btn btn-primary" data-hist-open="${id}">${ui('histOpen')}</button>
+          <button type="button" class="btn btn-ghost" data-review="${id}">${ui('histReview')}</button>
           <button type="button" class="btn btn-ghost" data-hist-edit="${id}">${ui('histEdit')}</button>
           <button type="button" class="btn btn-quiet" data-hist-del="${id}">${ui('histDelete')}</button>
         </div>
@@ -1703,6 +1729,7 @@
       !kept && state.sheetId ? btn('data-save-new', 'ghost', 'histSaveNew') : '',
       full ? btn('data-copy', 'ghost', 'copySheet') + btn('data-get="csv"', 'ghost', 'csvSheet') + btn('data-get="xlsx"', 'ghost', 'xlsxSheet') : '',
       btn('data-print', 'ghost', 'printSheet'),
+      btn('data-review=""', 'ghost', 'histReview'),
       kept ? '' : btn('data-edit', 'ghost', 'edit'),
       full ? (state.open ? btn('data-go="form"', 'quiet', 'heroCta') : btn('data-restart', 'quiet', 'restart')) : ''
     ].join('');
@@ -2109,6 +2136,8 @@
       if (save) { pressSave(save, save.hasAttribute('data-save-new')); return; }
       const hop = e.target.closest('[data-hist-open]');
       if (hop) { openSheet({ kind: 'hist', id: hop.dataset.histOpen }); return; }
+      const review = e.target.closest('[data-review]');
+      if (review) { openReview(review.dataset.review ? { kind: 'hist', id: review.dataset.review } : null); return; }
       const hedit = e.target.closest('[data-hist-edit]');
       if (hedit) { editSheet(hedit.dataset.histEdit); return; }
       const hname = e.target.closest('[data-hist-name]');
