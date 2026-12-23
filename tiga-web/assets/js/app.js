@@ -1014,7 +1014,7 @@
       <div class="other-field">
         <label class="field-label" for="other-${facet.id}">${ui('otherLabel')}</label>
         <input class="text-input" id="other-${facet.id}" data-other="${facet.id}" value="${escapeAttr(state.otherModel)}" placeholder="${ui('otherPh')}">
-        <label class="field-label" for="components">${ui('componentsLabel')}</label>
+        <label class="field-label" for="components">${ui('componentsField')}</label>
         <input class="text-input" id="components" value="${escapeAttr(state.components)}" placeholder="${ui('componentsPh')}">
       </div>` : '';
     const missing = state.error && !answered(facet);
