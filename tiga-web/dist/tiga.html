@@ -607,11 +607,16 @@ html[data-expert="off"] .q-meta:not(:has(> :not(.expert-only))) { margin-top: 0;
   }
 }
 
+/* De quem a pergunta fala: faixa cheia, com ícone e uma cor para cada caso. */
 .who-chip {
-  display: inline-block; font-size: var(--fs-xs); font-weight: 700; color: var(--accent);
-  background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 999px;
-  padding: 2px .7rem; margin-bottom: var(--sp-2);
+  display: flex; align-items: center; gap: var(--sp-3);
+  font-size: var(--fs-md); font-weight: 700; color: var(--ink);
+  background: var(--accent-soft); border: 2px solid var(--accent); border-radius: var(--r-md);
+  padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-4);
 }
+.who-chip svg { width: 1.6rem; height: 1.6rem; flex: none; color: var(--accent); }
+.who-chip[data-who="whoTool"] { background: var(--warn-soft); border-color: var(--warn); }
+.who-chip[data-who="whoTool"] svg { color: var(--warn); }
 .dim-chip {
   display: inline-flex; align-items: center; gap: 6px;
   font-size: var(--fs-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
@@ -1764,9 +1769,9 @@ const UI = {
   noSecond:     { pt: 'Nenhum',                                en: 'None' },
   yes:          { pt: 'Sim',                                    en: 'Yes' },
   no:           { pt: 'Não',                                    en: 'No' },
-  whoYou:          { pt: 'É sobre você e sua equipe',              en: 'This is about you and your team' },
-  whoTool:         { pt: 'É sobre a ferramenta de IA',             en: 'This is about the AI tool' },
-  whoStudy:        { pt: 'Responda pelo que o artigo diz',         en: 'Answer from what the paper says' },
+  whoYou:          { pt: 'Responda sobre VOCÊ e sua equipe',       en: 'Answer about YOU and your team' },
+  whoTool:         { pt: 'Responda sobre a FERRAMENTA de IA',      en: 'Answer about the AI TOOL' },
+  whoStudy:        { pt: 'Responda só pelo que o ARTIGO diz',      en: 'Answer only from what the PAPER says' },
   subjectQ:        { pt: 'O que você está classificando?',         en: 'What are you classifying?' },
   subjectProject:  { pt: 'Um projeto meu',                         en: 'A project of mine' },
   subjectProjectD: { pt: 'Filme, série, clipe, publicidade ou animação, ou uma ferramenta de IA que você usa neles.', en: 'Film, series, music video, ad or animation, or an AI tool you use in them.' },
@@ -5218,11 +5223,11 @@ const Cloud = (() => {
     const missing = state.error && !answered(facet);
     return `<fieldset class="qblock"${missing ? ` data-missing aria-describedby="err-${facet.id}"` : ''}>
       <legend class="sr-only">${t(ask.question)}</legend>
+      ${whoChip(facet)}
       <div class="q-head">
         <span class="q-icon">${icon(facet.icon)}</span>
         <div>
           <p class="dim-chip expert-only">${t(DIMS[facet.dim === 'operational' ? 'operational' : facet.dim === 'technical' ? 'technical' : 'risk'])}</p>
-          ${whoChip(facet)}
           <h2 class="q-title">${t(ask.question)}</h2>
           <p class="q-hint">${t(ask.hint)}</p>
           ${facet.id === 'family' ? `<p class="q-hint q-auto" id="family-auto"${state.autoFamily && state.answers.family === state.autoFamily && !state.study ? '' : ' hidden'}>${ui('familyAuto')}</p>` : ''}
@@ -5248,7 +5253,8 @@ const Cloud = (() => {
   function whoChip(facet) {
     if (state.study === null) return '';
     const key = state.study ? 'whoStudy' : ABOUT_TOOL.includes(facet.id) ? 'whoTool' : 'whoYou';
-    return `<p class="who-chip">${ui(key)}</p>`;
+    const glyph = { whoYou: 'user', whoTool: 'desktop', whoStudy: 'text' }[key];
+    return `<p class="who-chip" data-who="${key}">${icon(glyph)}<span>${ui(key)}</span></p>`;
   }
 
   /* Primeira pergunta: define se o formulário fala de um projeto ou de um

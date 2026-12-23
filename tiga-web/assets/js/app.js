@@ -1366,11 +1366,11 @@
     const missing = state.error && !answered(facet);
     return `<fieldset class="qblock"${missing ? ` data-missing aria-describedby="err-${facet.id}"` : ''}>
       <legend class="sr-only">${t(ask.question)}</legend>
+      ${whoChip(facet)}
       <div class="q-head">
         <span class="q-icon">${icon(facet.icon)}</span>
         <div>
           <p class="dim-chip expert-only">${t(DIMS[facet.dim === 'operational' ? 'operational' : facet.dim === 'technical' ? 'technical' : 'risk'])}</p>
-          ${whoChip(facet)}
           <h2 class="q-title">${t(ask.question)}</h2>
           <p class="q-hint">${t(ask.hint)}</p>
           ${facet.id === 'family' ? `<p class="q-hint q-auto" id="family-auto"${state.autoFamily && state.answers.family === state.autoFamily && !state.study ? '' : ' hidden'}>${ui('familyAuto')}</p>` : ''}
@@ -1396,7 +1396,8 @@
   function whoChip(facet) {
     if (state.study === null) return '';
     const key = state.study ? 'whoStudy' : ABOUT_TOOL.includes(facet.id) ? 'whoTool' : 'whoYou';
-    return `<p class="who-chip">${ui(key)}</p>`;
+    const glyph = { whoYou: 'user', whoTool: 'desktop', whoStudy: 'text' }[key];
+    return `<p class="who-chip" data-who="${key}">${icon(glyph)}<span>${ui(key)}</span></p>`;
   }
 
   /* Primeira pergunta: define se o formulário fala de um projeto ou de um
