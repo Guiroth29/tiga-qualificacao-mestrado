@@ -641,17 +641,11 @@ html[data-expert="off"] .q-meta:not(:has(> :not(.expert-only))) { margin-top: 0;
 .mini-g { display: flex; flex-direction: column; }
 .mini-g .l { flex: 1; }
 .mini-track { height: 6px; margin-top: var(--sp-2); border-radius: 3px; background: var(--surface-sunk); overflow: hidden; }
-.mini-track span { display: block; height: 100%; width: calc(var(--v) * 1%); border-radius: 3px; }
-.mini-track [data-tone="good"] { background: var(--good); }
-.mini-track [data-tone="warn"] { background: var(--warn); }
-.mini-track [data-tone="bad"]  { background: var(--bad); }
+.mini-track span { display: block; height: 100%; width: calc(var(--v) * 1%); border-radius: 3px; background: var(--accent); }
 .mini-g .n {
   font-family: var(--font-display); font-weight: 800; font-size: var(--fs-xl); letter-spacing: -.03em;
   font-variant-numeric: tabular-nums;
 }
-.mini-g .n[data-tone="good"] { color: var(--good); }
-.mini-g .n[data-tone="warn"] { color: var(--warn); }
-.mini-g .n[data-tone="bad"]  { color: var(--bad); }
 .mini-g .l { font-size: var(--fs-xs); color: var(--ink-3); margin-top: 2px; }
 .sample-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .sample-foot { padding: var(--sp-4) var(--sp-5); border-top: 1px solid var(--line); }
@@ -703,7 +697,7 @@ html[data-expert="off"] .q-meta:not(:has(> :not(.expert-only))) { margin-top: 0;
 .badge[data-level="mid"]  .badge-name { color: var(--warn); }
 .badge[data-level="high"] .badge-name { color: var(--bad); }
 .badge-desc { font-size: var(--fs-base); color: var(--ink); }
-.badge-how { font-size: var(--fs-sm); color: var(--ink-2); }
+.badge-how { font-size: var(--fs-sm); color: var(--ink-2); margin-top: var(--sp-2); }
 
 .gauges {
   display: grid; gap: var(--sp-4);
@@ -719,10 +713,7 @@ html[data-expert="off"] .q-meta:not(:has(> :not(.expert-only))) { margin-top: 0;
 .gauge-ring { width: 8.5rem; height: 8.5rem; position: relative; }
 .gauge-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .gauge-ring .track { fill: none; stroke: var(--surface-sunk); stroke-width: 8; }
-.gauge-ring .fill { fill: none; stroke-width: 8; stroke-linecap: round; transform-origin: center; }
-.gauge[data-tone="good"] .fill { stroke: var(--good); }
-.gauge[data-tone="warn"] .fill { stroke: var(--warn); }
-.gauge[data-tone="bad"]  .fill { stroke: var(--bad); }
+.gauge-ring .fill { fill: none; stroke: var(--accent); stroke-width: 8; stroke-linecap: round; transform-origin: center; }
 .gauge-num {
   position: absolute; inset: 0; display: grid; place-content: center; text-align: center;
   font-family: var(--font-display); font-weight: 800; font-size: 1.85rem;
@@ -732,6 +723,7 @@ html[data-expert="off"] .q-meta:not(:has(> :not(.expert-only))) { margin-top: 0;
 .gauge-num small { display: block; font-size: .7rem; font-weight: 600; color: var(--ink-3); letter-spacing: 0; margin-top: 2px; }
 .gauge h3 { font-size: var(--fs-base); }
 .gauge p { font-size: var(--fs-sm); color: var(--ink-2); }
+.gauge .gauge-say { font-size: var(--fs-base); font-weight: 700; color: var(--accent); }
 
 .caveat {
   font-size: var(--fs-sm); color: var(--ink-2);
@@ -740,10 +732,7 @@ html[data-expert="off"] .q-meta:not(:has(> :not(.expert-only))) { margin-top: 0;
 }
 .caveat h2 { font-size: var(--fs-base); color: var(--ink); margin-bottom: var(--sp-1); }
 .scale { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-5); margin-top: var(--sp-2); font-weight: 600; color: var(--ink); }
-.scale i { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; margin-inline-end: 6px; vertical-align: middle; }
-.scale [data-tone="good"] { background: var(--good); }
-.scale [data-tone="warn"] { background: var(--warn); }
-.scale [data-tone="bad"]  { background: var(--bad); }
+
 
 .silence-box {
   display: flex; gap: var(--sp-4); align-items: flex-start;
@@ -800,9 +789,9 @@ html[data-expert="off"] .q-meta:not(:has(> :not(.expert-only))) { margin-top: 0;
   letter-spacing: .06em; text-transform: uppercase;
   border-radius: 999px; padding: 3px .6rem; border: 1px solid; flex: none;
 }
-:is(.verdict[data-level="ok"], .topics [data-level="ok"], .gauge[data-tone="good"])    .level-pill { color: var(--good); border-color: var(--good); background: var(--good-soft); }
-:is(.verdict[data-level="warn"], .topics [data-level="warn"], .gauge[data-tone="warn"])  .level-pill { color: var(--warn); border-color: var(--warn); background: var(--warn-soft); }
-:is(.verdict[data-level="alert"], .topics [data-level="alert"], .gauge[data-tone="bad"]) .level-pill { color: var(--bad);  border-color: var(--bad);  background: var(--bad-soft); }
+:is(.verdict[data-level="ok"], .topics [data-level="ok"])    .level-pill { color: var(--good); border-color: var(--good); background: var(--good-soft); }
+:is(.verdict[data-level="warn"], .topics [data-level="warn"])  .level-pill { color: var(--warn); border-color: var(--warn); background: var(--warn-soft); }
+:is(.verdict[data-level="alert"], .topics [data-level="alert"]) .level-pill { color: var(--bad);  border-color: var(--bad);  background: var(--bad-soft); }
 .verdict-body { color: var(--ink); font-size: var(--fs-sm); margin-bottom: var(--sp-3); }
 .verdict-action {
   font-size: var(--fs-sm); color: var(--ink-2);
@@ -1133,7 +1122,7 @@ html[data-expert="on"] p.dim-chip { display: inline-flex !important; }
   .result-title { font-size: var(--fs-xl); }
   .viz-card, .rec, .silence-box, .sheet-dim, .topics li, .calc-table { break-inside: avoid; }
   .viz-card, .hist-card { box-shadow: none; }
-  .hbars .fill, .dots i, .funnel li::before, .viz-legend i, .map-legend i, .scale i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .hbars .fill, .dots i, .funnel li::before, .viz-legend i, .map-legend i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   html[data-gloss] body { padding: 0; }
   .term { text-decoration: none; }
   body { background: #fff; color: #111; }
@@ -1677,13 +1666,10 @@ const UI = {
   resultTitle:  { pt: 'Perfil do uso de IA', en: 'AI usage profile' },
   costOf:       { pt: 'de 100',                                en: 'out of 100' },
   scaleTitle:   { pt: 'Como ler os três números', en: 'How to read the three numbers' },
-  scaleBody:    { pt: 'Número alto não quer dizer trabalho ruim: quer dizer que esse uso de IA pede mais cuidado. Eles servem para comparar e conversar, não para aprovar ou reprovar.', en: 'A high number does not mean poor work: it means this use of AI calls for more care. They are there to compare and discuss, not to pass or fail.' },
-  scaleLow:     { pt: '0 a 33: baixo', en: '0 to 33: low' },
-  scaleMid:     { pt: '34 a 66: médio', en: '34 to 66: medium' },
-  scaleHigh:    { pt: '67 a 100: alto', en: '67 to 100: high' },
-  levelLow:     { pt: 'Nível baixo', en: 'Low level' },
-  levelMid:     { pt: 'Nível médio', en: 'Medium level' },
-  levelHigh:    { pt: 'Nível alto', en: 'High level' },
+  scaleBody: { pt: 'Cada número vai de 0 a 100 e mede uma coisa: quanto a máquina decide, quanto a tecnologia dá trabalho e quanto o uso mexe com as pessoas. Número alto pede mais cuidado, mas não quer dizer trabalho ruim nem problema: os problemas estão na lista acima.', en: 'Each number goes from 0 to 100 and measures one thing: how much the machine decides, how much work the technology takes and how much the use affects people. A high number calls for more care, but it does not mean poor work or a problem: the problems are in the list above.' },
+  scaleLow: { pt: '0 a 33: pouco', en: '0 to 33: little' },
+  scaleMid: { pt: '34 a 66: médio', en: '34 to 66: medium' },
+  scaleHigh: { pt: '67 a 100: muito', en: '67 to 100: a lot' },
   gaugeAutonomy:{ pt: 'Autonomia da máquina',                  en: 'Machine autonomy' },
   gaugeTech:    { pt: 'Complexidade da tecnologia',            en: 'Technology complexity' },
   gaugeTechFormal:   { pt: 'Exigência técnica', en: 'Technical demand' },
@@ -1693,6 +1679,15 @@ const UI = {
                   en: 'How much of the creative decision went to the tool. It comes from one answer: who has the final say.' },
   gaugeTechHelp:{ pt: 'Quanto a tecnologia dá trabalho. É a média de quatro respostas: tecnologia, o que ela entrega, onde roda e o maior problema.', en: 'How demanding the technology is. It is the average of four answers: technology, what it delivers, where it runs and the biggest problem.' },
   gaugeSocHelp: { pt: 'Quanto o uso mexe com as pessoas. Não é dinheiro. É a média de cinco respostas: autoria, estereótipos, trabalho, repetir o resultado e aviso ao público.', en: 'How much the use affects people. It is not money. It is the average of five answers: authorship, stereotypes, work, repeating the result and telling the audience.' },
+  autonomySay0: { pt: 'A máquina só ajuda', en: 'The machine only helps' },
+  autonomySay1: { pt: 'A máquina cria junto', en: 'The machine creates alongside' },
+  autonomySay2: { pt: 'A máquina decide quase tudo', en: 'The machine decides almost everything' },
+  techSay0: { pt: 'Dá pouco trabalho', en: 'Takes little work' },
+  techSay1: { pt: 'Dá algum trabalho', en: 'Takes some work' },
+  techSay2: { pt: 'Dá muito trabalho', en: 'Takes a lot of work' },
+  socialSay0: { pt: 'Mexe pouco com as pessoas', en: 'Affects people a little' },
+  socialSay1: { pt: 'Mexe em parte com as pessoas', en: 'Affects people somewhat' },
+  socialSay2: { pt: 'Mexe muito com as pessoas', en: 'Affects people a lot' },
 
   verdictTitle: { pt: 'O que observar em cada tema',                   en: 'What to watch in each topic' },
   routeNow:     { pt: 'Faça agora',                            en: 'Do now' },
@@ -1746,16 +1741,18 @@ const UI = {
   levelOk:      { pt: 'Tranquilo',                             en: 'Clear' },
   levelWarn:    { pt: 'Atenção',                               en: 'Attention' },
   levelAlert:   { pt: 'Crítico',                               en: 'Critical' },
-  badgeLow:     { pt: 'Adoção de baixo custo',                 en: 'Low-cost adoption' },
-  badgeMid:     { pt: 'Adoção com cuidados',                   en: 'Adoption with safeguards' },
-  badgeHigh:    { pt: 'Adoção sensível',                       en: 'Sensitive adoption' },
-  badgeLowD:    { pt: 'As pessoas seguem decidindo e há pouco a resolver. “Custo”, aqui, é o cuidado que o uso pede, não dinheiro.',
-                  en: 'People keep deciding and there is little to settle. “Cost” here is the care the use calls for, not money.' },
+  badgeLow: { pt: 'Pede poucos cuidados', en: 'Calls for little care' },
+  badgeMid: { pt: 'Pede alguns cuidados', en: 'Calls for some care' },
+  badgeHigh: { pt: 'Pede muitos cuidados', en: 'Calls for a lot of care' },
+  badgeLowFormal: { pt: 'Adoção de baixo custo', en: 'Low-cost adoption' },
+  badgeMidFormal: { pt: 'Adoção com cuidados', en: 'Adoption with safeguards' },
+  badgeHighFormal: { pt: 'Adoção sensível', en: 'Sensitive adoption' },
+  badgeLowD: { pt: 'As pessoas seguem decidindo e há pouco a resolver.', en: 'People keep deciding and there is little to settle.' },
   badgeMidD:    { pt: 'Dá para usar, mas há pontos para anotar, combinar com a equipe ou avisar ao público antes de ampliar o uso.',
                   en: 'You can use it, but some points need to be written down, agreed with the team or told to the audience before expanding the use.' },
-  badgeHighD:   { pt: 'A máquina decide demais ou há temas delicados sem solução. Resolva os itens marcados como “Crítico” antes de usar em um trabalho de verdade.', en: 'The machine decides too much or delicate topics are unsolved. Settle the items marked “Critical” before using it on real work.' },
+  badgeHighD: { pt: 'A máquina decide quase tudo ou há temas delicados sem solução. Comece pelo que está em “O que fazer agora”, antes de usar em um trabalho de verdade.', en: 'The machine decides almost everything or delicate topics are unsolved. Start with what is under “What to do now”, before using it on real work.' },
 
-  badgeHow:     { pt: 'Há três resultados possíveis: baixo custo, com cuidados e sensível. O resultado sai da autonomia da máquina e do impacto nas pessoas.', en: 'There are three possible results: low-cost, with safeguards and sensitive. It comes from machine autonomy and impact on people.' },
+  badgeHow: { pt: 'O resultado no topo da ficha (pede poucos, alguns ou muitos cuidados) sai de dois destes números: autonomia da máquina e impacto nas pessoas.', en: 'The result at the top of the sheet (calls for little, some or a lot of care) comes from two of these numbers: machine autonomy and impact on people.' },
 
   dimOp:        { pt: 'Dimensão operacional',                  en: 'Operational dimension' },
   dimTe:        { pt: 'Dimensão técnica',                      en: 'Technical dimension' },
@@ -4749,12 +4746,9 @@ const Cloud = (() => {
     return { autonomy, tech, social, silence: silentIds(answers).length };
   }
 
-  function tone(n) {
-    if (n < 34) return 'good';
-    if (n < 67) return 'warn';
-    return 'bad';
-  }
-  function toneLabel(n) { return ui({ good: 'levelLow', warn: 'levelMid', bad: 'levelHigh' }[tone(n)]); }
+  /* Os números dizem quanto, em palavras próprias e em uma cor só. Verde,
+     amarelo e vermelho ficam para o nível de cada tema. */
+  function sayOf(s, key) { return ui(`${key}Say${s[key] < 34 ? 0 : s[key] < 67 ? 1 : 2}`); }
   function badgeOf(s) {
     if (s.social < 35 && s.autonomy < 50) return 'low';
     if (s.social >= 62 || s.autonomy >= 90) return 'high';
@@ -5006,8 +5000,8 @@ const Cloud = (() => {
         <p class="sample-verdict" data-level="${badgeOf(s)}">${ui('sampleResult')}: <strong>${ui({ low: 'badgeLow', mid: 'badgeMid', high: 'badgeHigh' }[badgeOf(s)])}</strong></p>
         <div class="mini-gauges">
           ${[[s.autonomy, 'gaugeAutonomy'], [s.tech, 'gaugeTech'], [s.social, 'gaugeSocial']].map(([n, key]) => `<div class="mini-g">
-            <div class="n" data-tone="${tone(n)}">${n}</div><div class="l">${ui(key)}</div>
-            <div class="mini-track"><span data-tone="${tone(n)}" style="--v:${n}"></span></div></div>`).join('')}
+            <div class="n">${n}</div><div class="l">${ui(key)}</div>
+            <div class="mini-track"><span style="--v:${n}"></span></div></div>`).join('')}
         </div>
         <div class="sample-chips">
           ${[['stage', 'sampleStage'], ['autonomy', 'sampleRole'], ['output', 'sampleOutput']].map(([id, key]) => `<span class="tag">${ui(key)}: ${formalValue(FACETS.find(f => f.id === id), c.answers)}</span>`).join('')}
@@ -5715,6 +5709,7 @@ const Cloud = (() => {
         ${name ? `<p class="project-kicker" data-raw>${escapeHtml(name)}</p>` : ''}
         <div class="badge" data-level="${badge}">
           <span class="badge-name">${ui(badge === 'low' ? 'badgeLow' : badge === 'high' ? 'badgeHigh' : 'badgeMid')}</span>
+          ${formal(badge === 'low' ? 'badgeLowFormal' : badge === 'high' ? 'badgeHighFormal' : 'badgeMidFormal')}
           <span class="badge-desc">${ui(badge === 'low' ? 'badgeLowD' : badge === 'high' ? 'badgeHighD' : 'badgeMidD')}</span>
         </div>
         <section class="todo-block">
@@ -5734,29 +5729,29 @@ const Cloud = (() => {
 
       <div class="caveat">
         <h2>${ui('scaleTitle')}</h2>
-        <p class="badge-how">${ui('badgeHow')}</p>
         <p>${ui('scaleBody')}</p>
-        <p class="scale">${[['good', 'scaleLow'], ['warn', 'scaleMid'], ['bad', 'scaleHigh']].map(([to, key]) => `<span><i data-tone="${to}"></i>${ui(key)}</span>`).join('')}</p>
+        <p class="scale">${['scaleLow', 'scaleMid', 'scaleHigh'].map(key => `<span>${ui(key)}</span>`).join('')}</p>
+        <p class="badge-how">${ui('badgeHow')}</p>
       </div>
       <div class="gauges">
-        <article class="gauge" data-tone="${tone(s.autonomy)}">
+        <article class="gauge">
           ${gaugeSVG(s.autonomy)}
           <h3>${ui('gaugeAutonomy')}</h3>
-          <span class="level-pill">${toneLabel(s.autonomy)}</span>
+          <p class="gauge-say">${sayOf(s, 'autonomy')}</p>
           <p>${ui('gaugeAutoHelp')}</p>
         </article>
-        <article class="gauge" data-tone="${tone(s.tech)}">
+        <article class="gauge">
           ${gaugeSVG(s.tech)}
           <h3>${ui('gaugeTech')}</h3>
           ${formal('gaugeTechFormal')}
-          <span class="level-pill">${toneLabel(s.tech)}</span>
+          <p class="gauge-say">${sayOf(s, 'tech')}</p>
           <p>${ui('gaugeTechHelp')}</p>
         </article>
-        <article class="gauge" data-tone="${tone(s.social)}">
+        <article class="gauge">
           ${gaugeSVG(s.social)}
           <h3>${ui('gaugeSocial')}</h3>
           ${formal('gaugeSocialFormal')}
-          <span class="level-pill">${toneLabel(s.social)}</span>
+          <p class="gauge-say">${sayOf(s, 'social')}</p>
           <p>${ui('gaugeSocHelp')}</p>
         </article>
       </div>

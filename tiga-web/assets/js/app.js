@@ -785,12 +785,9 @@
     return { autonomy, tech, social, silence: silentIds(answers).length };
   }
 
-  function tone(n) {
-    if (n < 34) return 'good';
-    if (n < 67) return 'warn';
-    return 'bad';
-  }
-  function toneLabel(n) { return ui({ good: 'levelLow', warn: 'levelMid', bad: 'levelHigh' }[tone(n)]); }
+  /* Os números dizem quanto, em palavras próprias e em uma cor só. Verde,
+     amarelo e vermelho ficam para o nível de cada tema. */
+  function sayOf(s, key) { return ui(`${key}Say${s[key] < 34 ? 0 : s[key] < 67 ? 1 : 2}`); }
   function badgeOf(s) {
     if (s.social < 35 && s.autonomy < 50) return 'low';
     if (s.social >= 62 || s.autonomy >= 90) return 'high';
@@ -1042,8 +1039,8 @@
         <p class="sample-verdict" data-level="${badgeOf(s)}">${ui('sampleResult')}: <strong>${ui({ low: 'badgeLow', mid: 'badgeMid', high: 'badgeHigh' }[badgeOf(s)])}</strong></p>
         <div class="mini-gauges">
           ${[[s.autonomy, 'gaugeAutonomy'], [s.tech, 'gaugeTech'], [s.social, 'gaugeSocial']].map(([n, key]) => `<div class="mini-g">
-            <div class="n" data-tone="${tone(n)}">${n}</div><div class="l">${ui(key)}</div>
-            <div class="mini-track"><span data-tone="${tone(n)}" style="--v:${n}"></span></div></div>`).join('')}
+            <div class="n">${n}</div><div class="l">${ui(key)}</div>
+            <div class="mini-track"><span style="--v:${n}"></span></div></div>`).join('')}
         </div>
         <div class="sample-chips">
           ${[['stage', 'sampleStage'], ['autonomy', 'sampleRole'], ['output', 'sampleOutput']].map(([id, key]) => `<span class="tag">${ui(key)}: ${formalValue(FACETS.find(f => f.id === id), c.answers)}</span>`).join('')}
@@ -1751,6 +1748,7 @@
         ${name ? `<p class="project-kicker" data-raw>${escapeHtml(name)}</p>` : ''}
         <div class="badge" data-level="${badge}">
           <span class="badge-name">${ui(badge === 'low' ? 'badgeLow' : badge === 'high' ? 'badgeHigh' : 'badgeMid')}</span>
+          ${formal(badge === 'low' ? 'badgeLowFormal' : badge === 'high' ? 'badgeHighFormal' : 'badgeMidFormal')}
           <span class="badge-desc">${ui(badge === 'low' ? 'badgeLowD' : badge === 'high' ? 'badgeHighD' : 'badgeMidD')}</span>
         </div>
         <section class="todo-block">
@@ -1770,29 +1768,29 @@
 
       <div class="caveat">
         <h2>${ui('scaleTitle')}</h2>
-        <p class="badge-how">${ui('badgeHow')}</p>
         <p>${ui('scaleBody')}</p>
-        <p class="scale">${[['good', 'scaleLow'], ['warn', 'scaleMid'], ['bad', 'scaleHigh']].map(([to, key]) => `<span><i data-tone="${to}"></i>${ui(key)}</span>`).join('')}</p>
+        <p class="scale">${['scaleLow', 'scaleMid', 'scaleHigh'].map(key => `<span>${ui(key)}</span>`).join('')}</p>
+        <p class="badge-how">${ui('badgeHow')}</p>
       </div>
       <div class="gauges">
-        <article class="gauge" data-tone="${tone(s.autonomy)}">
+        <article class="gauge">
           ${gaugeSVG(s.autonomy)}
           <h3>${ui('gaugeAutonomy')}</h3>
-          <span class="level-pill">${toneLabel(s.autonomy)}</span>
+          <p class="gauge-say">${sayOf(s, 'autonomy')}</p>
           <p>${ui('gaugeAutoHelp')}</p>
         </article>
-        <article class="gauge" data-tone="${tone(s.tech)}">
+        <article class="gauge">
           ${gaugeSVG(s.tech)}
           <h3>${ui('gaugeTech')}</h3>
           ${formal('gaugeTechFormal')}
-          <span class="level-pill">${toneLabel(s.tech)}</span>
+          <p class="gauge-say">${sayOf(s, 'tech')}</p>
           <p>${ui('gaugeTechHelp')}</p>
         </article>
-        <article class="gauge" data-tone="${tone(s.social)}">
+        <article class="gauge">
           ${gaugeSVG(s.social)}
           <h3>${ui('gaugeSocial')}</h3>
           ${formal('gaugeSocialFormal')}
-          <span class="level-pill">${toneLabel(s.social)}</span>
+          <p class="gauge-say">${sayOf(s, 'social')}</p>
           <p>${ui('gaugeSocHelp')}</p>
         </article>
       </div>
