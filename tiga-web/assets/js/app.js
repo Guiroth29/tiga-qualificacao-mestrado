@@ -496,7 +496,6 @@
         <div class="stepper-label"><span class="stepper-num">${s.n}</span><span class="stepper-text">${t(s.label)}</span></div>
       </li>`;
     }).join('');
-    $('#step-count').textContent = ui('stepOf').replace('{n}', state.step).replace('{total}', '5');
   }
 
   /* No modo estudo, troca rótulo e descrição pela versão em terceira pessoa. */
@@ -531,8 +530,8 @@
     const cols = facet.options.length > 3 ? 2 : 1;
     const hintBits = [
       facet.required ? '' : `<span class="tag">${ui('optional')}</span>`,
-      facet.multi && !facet.ranked ? `<span class="tag">${ui('multiHint')}</span>` : `<span class="tag">${ui('singleHint')}</span>`,
-      facet.options.some(o => o.id === 'unknown' || o.silence) ? `<span class="tag">${ui('dontKnowOk')}</span>` : ''
+      // A pergunta das etapas já diz "marque todas" na própria dica.
+      facet.multi && !facet.ranked && facet.id !== 'stage' ? `<span class="tag">${ui('multiHint')}</span>` : ''
     ].join('');
     const other = facet.allowOther ? `
       <div class="other-field">
@@ -590,16 +589,10 @@
     renderStepper();
     const facets = facetsFor(state.step);
     const titles = {
-      1: { pt: 'Em que momento a IA entra', en: 'When AI comes in' },
-      2: { pt: 'Quem dá a palavra final', en: 'Who has the final say' },
+      1: { pt: 'Etapa da produção', en: 'Production stage' },
+      2: { pt: 'Decisão criativa', en: 'Creative decision' },
       3: { pt: 'O que a ferramenta exige', en: 'What the tool demands' },
       4: { pt: 'O que isso custa para as pessoas', en: 'What that costs people' }
-    };
-    const leads = {
-      1: { pt: 'Comece pela etapa da produção. É o que delimita o objeto da ficha.', en: 'Start with the production stage. That delimits the object of the sheet.' },
-      2: { pt: 'Esta é a pergunta de maior poder discriminante da taxonomia.', en: 'This is the taxonomy’s most discriminating question.' },
-      3: { pt: 'Tecnologia, modelo, saída, infraestrutura e o gargalo do dia a dia.', en: 'Technology, model, output, infrastructure and the everyday bottleneck.' },
-      4: { pt: 'Autoria, viés, trabalho, reprodutibilidade e sinalização ao público.', en: 'Authorship, bias, labour, reproducibility and disclosure to the audience.' }
     };
     const nameField = state.step === 1 ? `
       <div class="qblock">
@@ -609,10 +602,10 @@
     const last = state.step === 4;
     $('#form-root').innerHTML = `
       <header class="step-head">
-        <p class="eyebrow">${ui(state.study ? 'formTitleStudy' : 'formTitle')}</p>
+        <p class="eyebrow">${ui(state.study ? 'formTitleStudy' : 'formTitle')} · ${ui('stepOf').replace('{n}', state.step).replace('{total}', STEPS.length)}</p>
         <h1 class="step-title">${t(titles[state.step])}</h1>
-        <p class="step-lead">${t(leads[state.step])}</p>
-        <p class="expert-note">${ui('expertNudge')}</p>
+        ${state.step === 4 ? `<p class="step-lead">${ui('silenceLead')}</p>` : ''}
+        ${state.step === 1 ? `<p class="expert-note">${ui('expertNudge')}</p>` : ''}
         ${state.resumed ? `<p class="step-resume">${ui('resumed')} <button type="button" class="btn btn-quiet" data-restart>${ui('restart')}</button></p>` : ''}
       </header>
       ${nameField}
