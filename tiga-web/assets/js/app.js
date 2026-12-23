@@ -88,7 +88,9 @@
     components: '',
     study: false,
     error: false,
-    resumed: false
+    resumed: false,
+    open: null,   // exemplo ou ficha guardada em exibição: { kind, id }
+    draft: null   // respostas da pessoa enquanto outra ficha está aberta
   };
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -122,12 +124,19 @@
       });
     } catch (_) { /* ignore */ }
   }
+  /* Sem espaço ou com o armazenamento bloqueado, a ferramenta segue sem salvar. */
+  function store(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; }
+  }
+  function currentDraft() {
+    const { answers, projectName, otherModel, components, study } = state;
+    return { answers, projectName, otherModel, components, study };
+  }
   function persist() {
-    localStorage.setItem(STORAGE, JSON.stringify({
+    store(STORAGE, {
       lang: state.lang, theme: state.theme, expert: state.expert,
-      answers: state.answers, projectName: state.projectName, otherModel: state.otherModel,
-      components: state.components, study: state.study
-    }));
+      ...(state.draft || currentDraft())
+    });
   }
 
   function fingerprint(answers, name, other, components) {
@@ -141,7 +150,7 @@
     } catch (_) { return []; }
   }
   function writeHistory(list) {
-    localStorage.setItem(HISTORY, JSON.stringify(list.slice(0, 40)));
+    return store(HISTORY, list.slice(0, 40));
   }
   function saveCurrentSheet() {
     const s = scores(state.answers);
@@ -155,24 +164,56 @@
       projectName: state.projectName,
       otherModel: state.otherModel,
       components: state.components,
+      study: state.study,
       answers: JSON.parse(JSON.stringify(state.answers)),
       scores: s,
       badge: badgeOf(s)
     };
     if (existing >= 0) list.splice(existing, 1);
     list.unshift(entry);
-    writeHistory(list);
-    return entry;
+    return writeHistory(list);
   }
-  function openHistory(id) {
+
+  /* Exemplo e ficha guardada abrem por cima do rascunho, sem apagá-lo. */
+  function sheetData({ kind, id }) {
+    if (kind === 'case') {
+      const c = CASES.find(x => x.id === id);
+      return c && { answers: { ...c.answers }, projectName: c.name, otherModel: '', components: '', study: true };
+    }
     const item = loadHistory().find(x => x.id === id);
-    if (!item) return;
-    state.answers = normalize(item.answers);
-    state.projectName = item.projectName || '';
-    state.otherModel = item.otherModel || '';
-    state.components = item.components || '';
-    persist();
-    showView('result');
+    return item && {
+      answers: normalize(item.answers || {}),
+      projectName: item.projectName || '',
+      otherModel: item.otherModel || '',
+      components: item.components || '',
+      study: !!item.study
+    };
+  }
+  function openSheet(ref, opts) {
+    const data = sheetData(ref);
+    if (!data) return false;
+    leaveSheet();
+    state.draft = currentDraft();
+    state.open = ref;
+    Object.assign(state, data);
+    showView('result', null, opts);
+    return true;
+  }
+  function leaveSheet() {
+    if (!state.open) return;
+    Object.assign(state, state.draft);
+    state.open = state.draft = null;
+  }
+  /* "Rever respostas" em ficha aberta: ela passa a ser o rascunho. */
+  function editSheet() {
+    if (state.open) {
+      const mine = state.draft.answers;
+      const replaces = hasAnswers(mine) && JSON.stringify(mine) !== JSON.stringify(state.answers);
+      if (replaces && !confirm(ui('adoptConfirm'))) return;
+      state.open = state.draft = null;
+      persist();
+    }
+    goStep(1);
   }
   function deleteHistory(id) {
     writeHistory(loadHistory().filter(x => x.id !== id));
@@ -927,16 +968,37 @@
           <button type="button" class="btn btn-ghost" data-csv>${ui('csvSheet')}</button>
           <button type="button" class="btn btn-ghost" data-print>${ui('printSheet')}</button>
           <button type="button" class="btn btn-ghost" data-edit>${ui('edit')}</button>
-          <button type="button" class="btn btn-quiet" data-restart>${ui('restart')}</button>
+          ${state.open
+            ? `<button type="button" class="btn btn-quiet" data-go="form">${ui('heroCta')}</button>`
+            : `<button type="button" class="btn btn-quiet" data-restart>${ui('restart')}</button>`}
         </div>
       </section>`;
   }
 
   /* --- Navigation ------------------------------------------------------ */
+  /* Cada tela e cada passo entram no histórico, para o botão voltar do
+     navegador (e do celular) não tirar a pessoa do site. */
+  function pushNav(hash) {
+    const entry = { view: state.view, step: state.step, open: state.open, hash: hash || null };
+    try { history.pushState(entry, ''); } catch (_) { /* moldura sem histórico */ }
+  }
+  function restoreNav(entry, opts) {
+    leaveSheet();
+    if (entry.open && openSheet(entry.open, opts)) return;
+    let view = document.getElementById(`view-${entry.view}`) ? entry.view : 'home';
+    state.step = FORM_STEPS.includes(entry.step) ? entry.step : 1;
+    const gap = FORM_STEPS.find(n => !stepValid(n));
+    if (view === 'result' && (gap || entry.open)) view = entry.open ? 'history' : 'form';
+    if (view === 'form' && gap && gap < state.step) state.step = gap;
+    showView(view, entry.hash, opts);
+  }
+
   function showView(name, hash, opts) {
     opts = opts || {};
+    if (name !== 'result') leaveSheet();
     state.view = name;
     state.error = false;
+    if (!opts.nav) pushNav(hash);
     $$('.view').forEach(v => { v.hidden = v.id !== `view-${name}`; });
     $$('.header-nav button').forEach(b => {
       const on = b.dataset.go === name && (!b.dataset.hash || b.dataset.hash === hash);
@@ -968,17 +1030,6 @@
     try { heading.focus({ preventScroll: true }); } catch (_) { heading.focus(); }
   }
 
-  function loadCase(id) {
-    const c = CASES.find(x => x.id === id);
-    if (!c) return;
-    state.answers = { ...c.answers };
-    state.projectName = c.name;
-    state.otherModel = '';
-    state.components = '';
-    persist();
-    showView('result');
-  }
-
   function restart() {
     if (!confirm(ui('restartConfirm'))) return;
     state.answers = {};
@@ -989,13 +1040,17 @@
     goStep(1);
   }
 
-  async function copySheet() {
+  function flash(btn, done, label) {
+    btn.textContent = ui(done);
+    setTimeout(() => { btn.textContent = ui(label); }, 1800);
+  }
+
+  async function copySheet(btn) {
     const s = scores(state.answers);
     const text = sheetText(state.answers, s);
     try {
       await navigator.clipboard.writeText(text);
-      const btn = $('[data-copy]');
-      if (btn) { btn.textContent = ui('copied'); setTimeout(() => { btn.textContent = ui('copySheet'); }, 1800); }
+      flash(btn, 'copied', 'copySheet');
     } catch (_) {
       alert(ui('copyFail'));
     }
@@ -1012,7 +1067,15 @@
     $('#expert-toggle').checked = state.expert;
     document.documentElement.dataset.expert = state.expert ? 'on' : 'off';
 
+    window.addEventListener('popstate', e => { if (e.state?.view) restoreNav(e.state, { nav: true }); });
+
     document.addEventListener('click', e => {
+      // Âncora comum criaria uma entrada no histórico sem tela associada.
+      if (e.target.closest('.skip-link')) {
+        e.preventDefault();
+        $('#main').focus();
+        return;
+      }
       const go = e.target.closest('[data-go]');
       if (go) {
         if (go.dataset.go === 'form') { startForm(); return; }
@@ -1020,7 +1083,7 @@
         return;
       }
       const ex = e.target.closest('[data-example]');
-      if (ex) { loadCase(ex.dataset.example); return; }
+      if (ex) { openSheet({ kind: 'case', id: ex.dataset.example }); return; }
       const langBtn = e.target.closest('[data-lang]');
       if (langBtn) {
         state.lang = langBtn.dataset.lang;
@@ -1047,22 +1110,20 @@
         else showView('home');
         return;
       }
-      if (e.target.closest('[data-edit]')) { goStep(1); return; }
+      if (e.target.closest('[data-edit]')) { editSheet(); return; }
       if (e.target.closest('[data-restart]')) { restart(); return; }
-      if (e.target.closest('[data-copy]')) { copySheet(); return; }
+      const copy = e.target.closest('[data-copy]');
+      if (copy) { copySheet(copy); return; }
       if (e.target.closest('[data-csv]')) { downloadCsv(); return; }
       if (e.target.closest('[data-print]')) { window.print(); return; }
-      if (e.target.closest('[data-save]')) {
-        saveCurrentSheet();
-        const btn = $('[data-save]');
-        if (btn) {
-          btn.textContent = ui('histSaved');
-          setTimeout(() => { if (btn.isConnected) btn.textContent = ui('histSave'); }, 1800);
-        }
+      const save = e.target.closest('[data-save]');
+      if (save) {
+        if (saveCurrentSheet()) flash(save, 'histSaved', 'histSave');
+        else alert(ui('histFail'));
         return;
       }
       const hop = e.target.closest('[data-hist-open]');
-      if (hop) { openHistory(hop.dataset.histOpen); return; }
+      if (hop) { openSheet({ kind: 'hist', id: hop.dataset.histOpen }); return; }
       const hdel = e.target.closest('[data-hist-del]');
       if (hdel) {
         if (confirm(ui('histDeleteQ'))) deleteHistory(hdel.dataset.histDel);
@@ -1152,5 +1213,8 @@
   bind();
   applyTheme();
   applyLang();
-  showView('home', null, { silent: true });
+  // O estado sobrevive ao recarregar: a pessoa volta para a tela em que estava.
+  try { history.scrollRestoration = 'manual'; } catch (_) { /* moldura sem histórico */ }
+  restoreNav(history.state?.view ? history.state : { view: 'home' }, { nav: true, silent: true });
+  try { history.replaceState(history.state?.view ? history.state : { view: 'home', step: 1 }, ''); } catch (_) { /* idem */ }
 })();

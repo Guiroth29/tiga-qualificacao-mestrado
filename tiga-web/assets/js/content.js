@@ -168,6 +168,8 @@ const UI = {
   componentsLabel: { pt: 'Outros componentes (não entram na faceta)', en: 'Other components (not part of the facet)' },
   componentsPh: { pt: 'Ex.: ControlNet, CLIP, Blender',        en: 'e.g. ControlNet, CLIP, Blender' },
   restartConfirm:{ pt: 'Apagar as respostas e começar de novo?', en: 'Clear the answers and start over?' },
+  adoptConfirm: { pt: 'Isto substitui as respostas que você tinha em andamento. Continuar?', en: 'This replaces the answers you had in progress. Continue?' },
+  histFail:     { pt: 'O navegador não permitiu guardar a ficha.', en: 'The browser did not allow saving the sheet.' },
   close:        { pt: 'Fechar',                                en: 'Close' },
 
   navHistory:   { pt: 'Minhas fichas',                         en: 'My sheets' },
