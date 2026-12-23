@@ -936,6 +936,10 @@ html[data-gloss] .gloss-sheet { transform: none; }
 .ask[open] { animation: ask .24s var(--ease); }
 .ask::backdrop { background: rgba(6, 16, 20, .5); animation: fade .24s; }
 .ask p { font-size: var(--fs-md); overflow-wrap: anywhere; }
+.review h2 { font-size: var(--fs-lg); margin-bottom: var(--sp-3); overflow-wrap: anywhere; }
+.review dl { display: grid; gap: var(--sp-3); margin: 0; max-height: 60vh; overflow-y: auto; }
+.review dt { font-size: var(--fs-sm); color: var(--ink-3); }
+.review dd { margin: 0; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
 .ask-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-3); margin-top: var(--sp-5); }
 @keyframes ask { from { opacity: 0; transform: translateY(16px) scale(.97); } }
 @keyframes fade { from { opacity: 0; } }
@@ -1570,6 +1574,14 @@ main { flex: 1 0 auto; }
     </div>
   </aside>
 
+  <dialog class="ask review" id="review" aria-labelledby="review-title">
+    <form method="dialog">
+      <h2 id="review-title"></h2>
+      <dl id="review-list"></dl>
+      <div class="ask-foot"><button class="btn btn-primary" id="review-close"></button></div>
+    </form>
+  </dialog>
+
   <dialog class="ask" id="ask" aria-labelledby="ask-text">
     <form method="dialog">
       <p id="ask-text"></p>
@@ -1826,6 +1838,8 @@ const UI = {
   histSave:     { pt: 'Guardar neste navegador', en: 'Save in this browser' },
   histUpdate:   { pt: 'Salvar alterações',                     en: 'Save changes' },
   histSaveNew:  { pt: 'Salvar como nova',                      en: 'Save as new' },
+  histReview:   { pt: 'Ver respostas',                         en: 'View answers' },
+  reviewTitle:  { pt: 'Respostas',                             en: 'Answers' },
   histEdit:     { pt: 'Editar respostas',                      en: 'Edit answers' },
   editing:      { pt: 'Você está editando uma ficha guardada. As mudanças só valem depois de salvar.', en: 'You are editing a saved sheet. Changes only count once you save them.' },
   histSaved:    { pt: 'Ficha guardada',                        en: 'Sheet saved' },
@@ -4448,6 +4462,31 @@ const Cloud = (() => {
     return new Promise(done => box.addEventListener('close', () => done(box.returnValue === 'yes'), { once: true }));
   }
 
+  /* Só leitura: cada pergunta com o que foi respondido, sem mexer na ficha. */
+  async function openReview(ref) {
+    const d = ref ? await sheetData(ref) : currentDraft();
+    if (!d) return;
+    const study = ref ? d.study : state.study;
+    const rows = FACETS.map(facet => {
+      const value = d.answers[facet.id];
+      const ids = [].concat(value || []);
+      const said = ids.map(id => {
+        const o = optionOf(facet, id);
+        const extra = study && STUDY_OPTIONS[facet.id]?.[id];
+        return o ? t(extra?.label || o.label) : escapeAttr(id);
+      });
+      if (facet.id === 'baseModel' && d.otherModel) said.push(escapeAttr(d.otherModel));
+      const question = t((study ? STUDY[facet.id] : facet).question);
+      return `<div><dt>${question}</dt><dd>${said.length ? said.join('; ') : ui('notAnswered')}</dd></div>`;
+    });
+    if (d.components) rows.push(`<div><dt>${ui('componentsLabel')}</dt><dd>${escapeAttr(d.components)}</dd></div>`);
+    $('#review-title').textContent = d.projectName ? `${ui('reviewTitle')}: ${d.projectName}` : ui('reviewTitle');
+    $('#review-list').innerHTML = rows.join('');
+    $('#review-close').textContent = ui('close');
+    $('#review').showModal();
+    $('#review-list').scrollTop = 0;
+  }
+
   /* Exemplo e ficha guardada abrem por cima do rascunho, sem apagá-lo. */
   async function sheetData({ kind, id }) {
     if (kind === 'case') {
@@ -4589,6 +4628,7 @@ const Cloud = (() => {
         <p class="hist-when">${ui('histCreated').replace('{d}', born)}${changed}</p>
         <div class="hist-foot">
           <button type="button" class="btn btn-primary" data-hist-open="${id}">${ui('histOpen')}</button>
+          <button type="button" class="btn btn-ghost" data-review="${id}">${ui('histReview')}</button>
           <button type="button" class="btn btn-ghost" data-hist-edit="${id}">${ui('histEdit')}</button>
           <button type="button" class="btn btn-quiet" data-hist-del="${id}">${ui('histDelete')}</button>
         </div>
@@ -5878,6 +5918,7 @@ const Cloud = (() => {
       !kept && state.sheetId ? btn('data-save-new', 'ghost', 'histSaveNew') : '',
       full ? btn('data-copy', 'ghost', 'copySheet') + btn('data-get="csv"', 'ghost', 'csvSheet') + btn('data-get="xlsx"', 'ghost', 'xlsxSheet') : '',
       btn('data-print', 'ghost', 'printSheet'),
+      btn('data-review=""', 'ghost', 'histReview'),
       kept ? '' : btn('data-edit', 'ghost', 'edit'),
       full ? (state.open ? btn('data-go="form"', 'quiet', 'heroCta') : btn('data-restart', 'quiet', 'restart')) : ''
     ].join('');
@@ -6284,6 +6325,8 @@ const Cloud = (() => {
       if (save) { pressSave(save, save.hasAttribute('data-save-new')); return; }
       const hop = e.target.closest('[data-hist-open]');
       if (hop) { openSheet({ kind: 'hist', id: hop.dataset.histOpen }); return; }
+      const review = e.target.closest('[data-review]');
+      if (review) { openReview(review.dataset.review ? { kind: 'hist', id: review.dataset.review } : null); return; }
       const hedit = e.target.closest('[data-hist-edit]');
       if (hedit) { editSheet(hedit.dataset.histEdit); return; }
       const hname = e.target.closest('[data-hist-name]');
