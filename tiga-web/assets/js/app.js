@@ -534,7 +534,7 @@
         <span>
           <span class="opt-label">${t(opt.label)}</span>
           <span class="opt-desc">${t(opt.desc)}</span>
-          <span class="opt-foot${corpus ? '' : ' expert-only'}">${corpus}${formal}</span>
+          ${corpus || formal ? `<span class="opt-foot${corpus ? '' : ' expert-only'}">${corpus}${formal}</span>` : ''}
         </span>
       </span>
     </label>`;
@@ -682,7 +682,7 @@
   function renderRadar(answers) {
     const items = VERDICTS;
     const n = items.length;
-    const cx = 160, cy = 158, r = 86;
+    const cx = 170, cy = 140, r = 100;
     const polar = (i, pct) => {
       const ang = -Math.PI / 2 + (i * 2 * Math.PI / n);
       const rr = (pct / 100) * r;
@@ -703,10 +703,10 @@
       return `<circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5"/>`;
     }).join('');
     const labels = items.map((v, i) => {
-      const [x, y] = polar(i, 124);
+      const [x, y] = polar(i, 122);
       return `<text class="lbl" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle">${escapeHtml(t(RADAR_SHORT[v.id] || v.title))}</text>`;
     }).join('');
-    return `<svg class="radar-svg" viewBox="0 0 320 316" role="img" aria-label="${ui('radarTitle')}">
+    return `<svg class="radar-svg" viewBox="0 0 340 280" role="img" aria-label="${ui('radarTitle')}">
       ${web}${axes}
       <polygon class="fill" points="${poly}"/>
       ${dots}${labels}
@@ -723,7 +723,12 @@
       </div>`).join('')}</div>`;
   }
 
-  function renderCompareBars(s) {
+  /* Um exemplo aberto não se compara com ele mesmo. */
+  function casesToCompare() {
+    return CASES.filter(c => !(state.open?.kind === 'case' && state.open.id === c.id));
+  }
+
+  function renderCompareBars(s, cases) {
     const metrics = [
       { key: 'autonomy', label: ui('gaugeAutonomyShort') },
       { key: 'tech', label: ui('gaugeTechShort') },
@@ -731,11 +736,11 @@
     ];
     const series = [
       { cls: 'you', name: ui('mapYou'), scores: s },
-      ...CASES.map((c, i) => ({ cls: 'c' + i, name: c.name, scores: scores(c.answers) }))
+      ...cases.map((c, i) => ({ cls: 'c' + i, name: c.name, scores: scores(c.answers) }))
     ];
-    const W = 520, H = 228, p = { l: 28, r: 8, t: 12, b: 38 };
+    const W = 520, H = 300, p = { l: 8, r: 8, t: 24, b: 38 };
     const groupW = (W - p.l - p.r) / metrics.length;
-    const barW = 16, gap = 4;
+    const barW = 32, gap = 5;
     const nBars = series.length;
     const cluster = nBars * barW + (nBars - 1) * gap;
     const yScale = v => H - p.b - (Math.max(0, Math.min(100, v)) / 100) * (H - p.t - p.b);
@@ -747,7 +752,8 @@
         const y = yScale(val);
         const h = Math.max(1, H - p.b - y);
         return `<rect class="${ser.cls}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW}" height="${h.toFixed(1)}" rx="2">
-          <title>${escapeHtml(ser.name)} - ${escapeHtml(m.label)}: ${val}</title></rect>`;
+          <title>${escapeHtml(ser.name)}, ${escapeHtml(m.label)}: ${val}</title></rect>
+          <text class="val" x="${(x + barW / 2).toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle">${val}</text>`;
       }).join('');
       const lx = p.l + gi * groupW + groupW / 2;
       return `${rects}<text class="lbl" x="${lx.toFixed(1)}" y="${H - 14}" text-anchor="middle">${escapeHtml(m.label)}</text>`;
@@ -784,11 +790,18 @@
     }).join('')}</div>`;
   }
 
-  function renderMap(s) {
+  function renderMap(s, cases) {
     const W = 420, H = 300, p = { l: 48, r: 18, t: 18, b: 42 };
     const x = v => p.l + (v / 100) * (W - p.l - p.r);
     const y = v => H - p.b - (v / 100) * (H - p.t - p.b);
-    const dots = CASES.map(c => {
+    const youX = x(s.autonomy), youY = y(s.social);
+    const youRight = youX > W * 0.62;
+    // Perto de um estudo, o rótulo desce para não ficar em cima do outro nome.
+    const crowded = cases.some(c => {
+      const cs = scores(c.answers);
+      return Math.abs(x(cs.autonomy) - youX) < 90 && Math.abs(y(cs.social) - youY) < 24;
+    });
+    const dots = cases.map(c => {
       const cs = scores(c.answers);
       const cx = x(cs.autonomy), cy = y(cs.social);
       const right = cx > W * 0.62;
@@ -803,19 +816,19 @@
         <line class="grid" x1="${x(0)}" y1="${y(50)}" x2="${x(100)}" y2="${y(50)}"/>
         <line class="axis" x1="${p.l}" y1="${H - p.b}" x2="${W - p.r}" y2="${H - p.b}"/>
         <line class="axis" x1="${p.l}" y1="${H - p.b}" x2="${p.l}" y2="${p.t}"/>
-        <text class="lbl" x="${W / 2}" y="${H - 8}">${ui('mapAxisX')}</text>
-        <text class="lbl" x="14" y="${H / 2}" transform="rotate(-90 14 ${H / 2})">${ui('mapAxisY')}</text>
-        <text class="lbl" x="${x(2)}" y="${H - p.b + 16}">${ui('mapLow')}</text>
-        <text class="lbl" x="${x(88)}" y="${H - p.b + 16}">${ui('mapHigh')}</text>
+        <text class="lbl" x="${x(50)}" y="${H - 6}" text-anchor="middle">${ui('mapAxisX')}</text>
+        <text class="lbl" x="14" y="${y(50)}" text-anchor="middle" transform="rotate(-90 14 ${y(50)})">${ui('mapAxisY')}</text>
+        <text class="lbl" x="${x(0)}" y="${H - p.b + 16}">${ui('mapLow')}</text>
+        <text class="lbl" x="${x(100)}" y="${H - p.b + 16}" text-anchor="end">${ui('mapHigh')}</text>
         ${dots}
-        <circle class="dot-you" cx="${x(s.autonomy)}" cy="${y(s.social)}" r="8">
+        <circle class="dot-you" cx="${youX}" cy="${youY}" r="8">
           <title>${ui('mapYou')}</title></circle>
-        <text class="lbl lbl-you" x="${x(s.autonomy) > W * 0.62 ? x(s.autonomy) - 12 : x(s.autonomy) + 12}"
-          y="${y(s.social) + 4}" text-anchor="${x(s.autonomy) > W * 0.62 ? 'end' : 'start'}">${ui('mapYou')}</text>
+        <text class="lbl lbl-you" x="${youRight ? youX - 12 : youX + 12}"
+          y="${youY + (crowded ? 20 : 4)}" text-anchor="${youRight ? 'end' : 'start'}">${ui('mapYou')}</text>
       </svg>
       <div class="map-legend">
         <span><i class="you"></i>${ui('mapYou')}</span>
-        <span><i class="case"></i>${ui('compareTitle')}</span>
+        <span><i class="case"></i>${ui('mapCases')}</span>
       </div>
     </div>`;
   }
@@ -869,7 +882,8 @@
     const recHTML = recs.length
       ? recs.map(r => `<article class="rec" data-tone="${r.tone}"><h3>${t(r.title)}</h3><p>${t(r.body)}</p></article>`).join('')
       : `<p class="rec-empty">${ui('recEmpty')}</p>`;
-    const cases = CASES.map(c => {
+    const others = casesToCompare();
+    const cases = others.map(c => {
       const cs = scores(c.answers);
       const auto = optionOf(FACETS.find(f => f.id === 'autonomy'), c.answers.autonomy);
       return `<article class="case-card">
@@ -882,6 +896,9 @@
         <button type="button" class="btn btn-quiet" data-example="${c.id}">${ui('openCase')}</button>
       </article>`;
     }).join('');
+    const save = `<button type="button" class="btn btn-primary" data-save>${ui('histSave')}</button>`;
+    const print = `<button type="button" class="btn btn-ghost" data-print>${ui('printSheet')}</button>`;
+    const edit = `<button type="button" class="btn btn-ghost" data-edit>${ui('edit')}</button>`;
 
     $('#result-root').innerHTML = `
       <header class="result-head">
@@ -892,6 +909,7 @@
           <span class="badge-name">${ui(badge === 'low' ? 'badgeLow' : badge === 'high' ? 'badgeHigh' : 'badgeMid')}</span>
           <span class="badge-desc">${ui(badge === 'low' ? 'badgeLowD' : badge === 'high' ? 'badgeHighD' : 'badgeMidD')}</span>
         </div>
+        <div class="sheet-actions">${save}${print}${edit}</div>
       </header>
 
       <div class="gauges">
@@ -907,7 +925,7 @@
         </article>
         <article class="gauge" data-tone="${tone(s.social)}">
           ${gaugeSVG(s.social)}
-          <h3>${ui('costLabel')}</h3>
+          <h3>${ui('gaugeSocial')}</h3>
           <p>${ui('gaugeSocHelp')}</p>
         </article>
       </div>
@@ -917,28 +935,27 @@
         <div class="silence-n">${s.silence}</div>
         <div>
           <h3>${ui('silenceTitle')}</h3>
-          <p>${s.silence ? ui('silenceOf').replace('{n}', s.silence).replace('{total}', SILENCE_IDS.length) : ui('silenceNone')} ${ui('silenceHelp')}</p>
+          <p>${s.silence ? `${ui('silenceOf').replace('{n}', s.silence).replace('{total}', SILENCE_IDS.length)} ${ui('silenceHelp')}` : ui('silenceNone')}</p>
         </div>
       </div>
 
       <div class="viz-grid">
         <article class="viz-card">
-          <h3>${ui('radarTitle')}</h3>
+          <h3>${ui('pipeTitle')}</h3>
+          ${renderPipe(answers)}
+          <h3 class="viz-next">${ui('radarTitle')}</h3>
           <p class="lead">${ui('radarLead')}</p>
           ${renderRadar(answers)}
         </article>
         <article class="viz-card">
-          <h3>${ui('pipeTitle')}</h3>
-          ${renderPipe(answers)}
-          <h3 style="margin-top:1.5rem">${ui('barsTitle')}</h3>
-          <p class="lead">${ui('barsLead')}</p>
-          ${renderCompareBars(s)}
+          <h3>${ui('facetTitle')}</h3>
+          <p class="lead">${ui('facetLead')}</p>
+          ${renderFacetBars(answers)}
         </article>
       </div>
 
       <section class="result-block">
         <h2>${ui('verdictTitle')}</h2>
-        <p class="lead">${ui('verdictLead')}</p>
         <div class="verdicts">${verdicts}</div>
       </section>
 
@@ -948,41 +965,31 @@
       </section>
 
       <section class="result-block">
-        <h2>${ui('mapTitle')}</h2>
-        <p class="lead">${ui('mapLead')}</p>
-        ${renderMap(s)}
-      </section>
-
-      <section class="result-block">
         <h2>${ui('compareTitle')}</h2>
         <p class="lead">${ui('compareLead')}</p>
-        <div class="compare">
-          <div class="you-strip"><strong>${ui('youVs')}</strong>
-            <span class="tag">${ui('gaugeAutonomy')} ${s.autonomy}</span>
-            <span class="tag">${ui('gaugeTech')} ${s.tech}</span>
-            <span class="tag">${ui('gaugeSocial')} ${s.social}</span>
-          </div>
-          ${cases}
+        <div class="viz-grid">
+          <article class="viz-card">
+            <h3>${ui('mapTitle')}</h3>
+            ${renderMap(s, others)}
+          </article>
+          <article class="viz-card">
+            <h3>${ui('barsTitle')}</h3>
+            ${renderCompareBars(s, others)}
+          </article>
         </div>
-      </section>
-
-      <section class="result-block">
-        <h2>${ui('facetTitle')}</h2>
-        <p class="lead">${ui('facetLead')}</p>
-        ${renderFacetBars(answers)}
+        <div class="compare">${cases}</div>
       </section>
 
       <section class="result-block">
         <h2>${ui('sheetTitle')}</h2>
         <p class="lead">${ui('sheetLead')}</p>
-        <p class="expert-note">${ui('expertNudge')}</p>
         ${sheetHTML(answers)}
         <div class="sheet-actions">
-          <button type="button" class="btn btn-primary" data-save>${ui('histSave')}</button>
+          ${save}
           <button type="button" class="btn btn-ghost" data-copy>${ui('copySheet')}</button>
           <button type="button" class="btn btn-ghost" data-csv>${ui('csvSheet')}</button>
-          <button type="button" class="btn btn-ghost" data-print>${ui('printSheet')}</button>
-          <button type="button" class="btn btn-ghost" data-edit>${ui('edit')}</button>
+          ${print}
+          ${edit}
           ${state.open
             ? `<button type="button" class="btn btn-quiet" data-go="form">${ui('heroCta')}</button>`
             : `<button type="button" class="btn btn-quiet" data-restart>${ui('restart')}</button>`}
