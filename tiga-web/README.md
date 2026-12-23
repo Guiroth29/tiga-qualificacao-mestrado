@@ -57,9 +57,9 @@ construída?" ficam em `BUILT` e vêm da dissertação.
 Três índices de 0 a 100, todos derivados das respostas:
 
 - **Autonomia**: o quanto da decisão criativa foi delegado à ferramenta.
-- **Exigência técnica**: média simples de família arquitetural, saída,
+- **Complexidade da tecnologia** (exigência técnica): média simples de família arquitetural, saída,
   infraestrutura e gargalo.
-- **Custo sociotécnico**: média simples de autoria, viés, impacto no trabalho,
+- **Impacto nas pessoas** (custo sociotécnico): média simples de autoria, viés, impacto no trabalho,
   reprodutibilidade e perceptibilidade.
 
 Resposta sem pontuação (por exemplo, "não sei dizer") fica fora da média.
@@ -68,11 +68,15 @@ Duas decisões de projeto que valem registro:
 
 1. *Não reportado* nunca vale como risco baixo: ausência de menção não é ausência
    de risco. Foi um dos refinamentos que a aplicação a estudos reais exigiu.
-2. Quando a autonomia é alta e o custo declarado é baixo, a ficha emite um alerta
+2. Quando a autonomia é alta e o impacto declarado é baixo, a ficha emite um alerta
    de subdeclaração, em vez de aceitar o número.
 
 O resultado não avalia qualidade artística nem técnica, e a tela de resultado diz
 isso.
+
+A ficha mostra primeiro o resultado e até três ações. O resto fica em "Ver
+detalhes". Em projeto próprio, a ferramenta marcada sugere a família
+arquitetural, que a pessoa pode trocar.
 
 ## O que fica salvo no navegador
 
