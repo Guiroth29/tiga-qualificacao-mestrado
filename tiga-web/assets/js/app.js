@@ -1369,7 +1369,7 @@
         <h3>${c.name}</h3>
         <p class="note">${t(c.note)}</p>
         <div class="case-meta">
-          <span class="tag">${auto ? t(auto.label) : ''}</span>
+          <span class="tag">${auto ? t(auto.formal) : ''}</span>
           <span class="tag">${ui('gaugeSocial')} ${cs.social}</span>
         </div>
         <button type="button" class="btn btn-quiet" data-example="${c.id}">${ui('openCase')}</button>
