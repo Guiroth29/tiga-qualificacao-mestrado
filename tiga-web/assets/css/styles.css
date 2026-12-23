@@ -362,22 +362,6 @@ a:hover { color: var(--accent-hover); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-6); align-items: center; }
 .hero-time { font-size: var(--fs-sm); color: var(--ink-3); }
 
-.pipeline-strip {
-  display: flex; gap: 1px; margin-top: var(--sp-7);
-  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--line);
-  overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin;
-  overscroll-behavior-x: contain;
-}
-.pipeline-strip { min-width: 0; }
-.pipeline-cell {
-  background: var(--surface); padding: var(--sp-3) var(--sp-4);
-  flex: 1 0 11rem; min-width: 0; scroll-snap-align: start;
-}
-@media (min-width: 62rem) { .pipeline-strip { overflow: hidden; } .pipeline-cell { flex: 1 1 0; } }
-.pipeline-cell .num { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--accent); }
-.pipeline-cell .lbl { display: block; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-sm); margin-top: 2px; }
-.pipeline-cell .sub { display: block; font-size: var(--fs-xs); color: var(--ink-3); margin-top: 2px; }
-
 /* --- Stepper ------------------------------------------------------------ */
 .stepper { margin-bottom: var(--sp-6); }
 .stepper-track { display: flex; gap: var(--sp-2); list-style: none; margin: 0 0 var(--sp-3); padding: 0; }
@@ -549,7 +533,6 @@ a:hover { color: var(--accent-hover); }
 .what-is {
   margin-top: var(--sp-6); padding: var(--sp-5);
   background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: var(--r-lg);
-  max-width: 46rem;
 }
 .what-is h2 { font-size: var(--fs-lg); margin-bottom: var(--sp-2); }
 .what-is p { color: var(--ink-2); }
@@ -848,7 +831,7 @@ html[data-expert="on"] p.expert-only { display: block !important; }
 .fbar .fill[data-tone="bad"]  { background: var(--bad); }
 .fbar .n { font-family: var(--font-mono); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; color: var(--ink-3); min-width: 2.2rem; text-align: end; }
 
-.hist-list { display: grid; gap: var(--sp-3); }
+.hist-list { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); }
 .hist-card {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
   padding: var(--sp-4) var(--sp-5); display: grid; gap: var(--sp-3);
@@ -856,7 +839,7 @@ html[data-expert="on"] p.expert-only { display: block !important; }
 .hist-card h3 { font-size: var(--fs-md); }
 .hist-meta { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .hist-foot { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-.hist-empty { color: var(--ink-2); }
+.hist-empty { color: var(--ink-2); margin-bottom: var(--sp-5); }
 
 @media print {
   .hist-foot, [data-save] { display: none !important; }

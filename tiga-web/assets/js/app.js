@@ -231,7 +231,8 @@
     if (!root) return;
     const list = loadHistory();
     if (!list.length) {
-      root.innerHTML = `<p class="hist-empty">${ui('histEmpty')}</p>`;
+      root.innerHTML = `<p class="hist-empty">${ui('histEmpty')}</p>
+        <button type="button" class="btn btn-primary" data-go="form">${ui('heroCta')}</button>`;
       return;
     }
     root.innerHTML = `<div class="hist-list">${list.map(item => {
@@ -273,9 +274,7 @@
 
   function applyLang() {
     document.documentElement.lang = state.lang === 'en' ? 'en' : 'pt-BR';
-    document.title = state.lang === 'en'
-      ? 'TIGA: Taxonomy of AI in Audiovisual'
-      : 'TIGA: Taxonomia da IA no Audiovisual';
+    document.title = `TIGA: ${ui('brandFull')}`;
     $$('[data-i18n]').forEach(el => { el.textContent = ui(el.dataset.i18n); });
     $$('[data-i18n-aria]').forEach(el => {
       if (el.id === 'theme-toggle') return; // rótulo definido em applyTheme, conforme o estado
@@ -441,14 +440,6 @@
   }
 
   /* --- Home extras ----------------------------------------------------- */
-  function renderPipeline() {
-    $('#pipeline-strip').innerHTML = HOW_STEPS.map(s => `
-      <div class="pipeline-cell">
-        <span class="num">${s.n}</span>
-        <span class="lbl">${t(s.title)}</span>
-        <span class="sub">${t(STEPS[Number(s.n) - 1].label)}</span>
-      </div>`).join('');
-  }
   function renderHow() {
     $('#how-grid').innerHTML = HOW_STEPS.map(s => `
       <article class="how-cell">
@@ -460,8 +451,6 @@
   function renderSample() {
     const c = CASES.find(x => x.id === 'magicvfx') || CASES[0];
     const s = scores(c.answers);
-    const auto = FACETS.find(f => f.id === 'autonomy');
-    const opt = optionOf(auto, c.answers.autonomy);
     $('#sample-card').innerHTML = `
       <div class="sample-head">
         <div>
@@ -477,9 +466,7 @@
           <div class="mini-g"><div class="n" data-tone="${tone(s.social)}">${s.social}</div><div class="l">${ui('gaugeSocial')}</div></div>
         </div>
         <div class="sample-chips">
-          <span class="tag">${opt ? t(opt.label) : ''}</span>
-          <span class="tag">${t(DIMS.technical)}</span>
-          <span class="tag">${t(DIMS.risk)}</span>
+          ${['stage', 'autonomy', 'output'].map(id => `<span class="tag">${formalValue(FACETS.find(f => f.id === id), c.answers)}</span>`).join('')}
         </div>
         <p class="sample-note">${ui('sampleNote')}</p>
       </div>
@@ -497,8 +484,7 @@
       <p>${t(ABOUT.p1)}</p>
       <p>${t(ABOUT.p2)}</p>
       <p>${t(ABOUT.p3)}</p>
-      <p class="about-credit">${t(ABOUT.author)}</p>
-      <p><button type="button" class="btn btn-ghost" data-go="home">${ui('backHome')}</button></p>`;
+      <p class="about-credit">${t(ABOUT.author)}</p>`;
   }
 
   /* --- Form ------------------------------------------------------------ */
@@ -1033,7 +1019,7 @@
     if (name === 'glossary') renderGloss();
     if (name === 'about') renderAbout();
     if (name === 'history') renderHistory();
-    if (name === 'home') { renderPipeline(); renderHow(); renderSample(); }
+    if (name === 'home') { renderHow(); renderSample(); }
     if (opts.silent) return;
     const target = hash ? document.getElementById(hash) : $('#main');
     const el = target || $('#main');
@@ -1223,7 +1209,7 @@
   function refresh() {
     applyLang();
     applyTheme();
-    if (state.view === 'home') { renderPipeline(); renderHow(); renderSample(); }
+    if (state.view === 'home') { renderHow(); renderSample(); }
     else if (state.view === 'form') renderForm();
     else if (state.view === 'result') renderResult(state.answers);
     else if (state.view === 'glossary') renderGloss();
