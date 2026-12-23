@@ -473,6 +473,8 @@
 
   function renderAccountButton() {
     const btn = $('#account-btn');
+    if (state.view === 'account') btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
     const me = Cloud.user();
     btn.hidden = !me && !googleReady;
     const name = me ? (me.name || me.email).trim() : '';
@@ -490,9 +492,101 @@
   }
   /* Entrou, saiu ou a sessão caiu: redesenha tudo o que depende disso. */
   function accountChanged() {
+    profileForm = null;
     renderAccountButton();
-    if (state.open?.kind === 'hist') showView('history');
+    if (state.view === 'account' && !Cloud.user()) showView('home');
+    else if (state.open?.kind === 'hist') showView('history');
     refresh();
+    // Quem abriu o site já com a conta ainda não sabe se o botão deve voltar.
+    if (!Cloud.user() && !googleReady) {
+      Cloud.googleOn().then(on => {
+        googleReady = on;
+        renderAccountButton();
+        if (state.view === 'history') renderHistory();
+      });
+    }
+  }
+
+  /* --- Perfil ------------------------------------------------------------ */
+  const PROFILE_FIELDS = [['name', 'profName', 120, 'name'], ['role', 'profRole', 120, 'organization-title'], ['institution', 'profInstitution', 160, 'organization']];
+  let profileForm = null;  // { uid, name, role, institution }, com o que foi digitado
+
+  async function renderAccount() {
+    const root = $('#account-root');
+    const me = Cloud.user();
+    if (!me) return;
+    if (profileForm?.uid !== me.id) {
+      root.innerHTML = `<p class="hist-empty" role="status">${ui('profLoading')}</p>`;
+      let found;
+      try { found = await Cloud.profile(); } catch (_) {
+        // Sem ler o perfil, o formulário não abre: salvar apagaria o que há lá.
+        root.innerHTML = `<div class="notice" data-level="warn" role="status"><p>${ui('profLoadFail')}</p>
+          <button type="button" class="btn btn-ghost" data-profile-retry>${ui('retry')}</button></div>${accountActions(0)}`;
+        return;
+      }
+      if (Cloud.user()?.id !== me.id) return;
+      profileForm = { uid: me.id, role: '', institution: '', ...found, name: found?.name || me.name };
+    }
+    const mine = (await localSheets.list()).length;
+    if (!profileForm) return;
+    root.innerHTML = `
+      <form class="profile-form" id="profile-form">
+        <p class="profile-mail">${ui('profEmail')}: <strong data-raw>${escapeHtml(me.email)}</strong></p>
+        ${PROFILE_FIELDS.map(([key, label, max, auto]) => `<div>
+          <label class="field-label" for="prof-${key}">${ui(label)}</label>
+          <input class="text-input" id="prof-${key}" name="${key}" maxlength="${max}" autocomplete="${auto}" value="${escapeAttr(profileForm[key])}">
+        </div>`).join('')}
+        <div class="account-row"><button class="btn btn-primary">${ui('save')}</button><span id="prof-status" role="status"></span></div>
+      </form>${accountActions(mine)}`;
+    markTerms();
+  }
+  function accountActions(mine) {
+    return `<div class="account-block">
+        <div class="account-row">
+          ${mine ? `<button type="button" class="btn btn-ghost" data-copy-local>${ui('copyLocal').replace('{n}', mine)}</button>` : ''}
+          <button type="button" class="btn btn-ghost" data-signout>${ui('signOut')}</button>
+        </div>
+      </div>
+      <div class="account-block">
+        <h2>${ui('dangerTitle')}</h2>
+        <p>${ui('dangerBody')}</p>
+        <div class="account-row">
+          <button type="button" class="btn btn-ghost" data-delete-sheets>${ui('delSheets')}</button>
+          <button type="button" class="btn btn-danger" data-delete-account>${ui('delAccount')}</button>
+        </div>
+        <p><button type="button" class="link-btn" data-go="privacy">${ui('privacyLink')}</button></p>
+      </div>`;
+  }
+  async function saveProfile(form) {
+    const status = $('#prof-status');
+    const data = Object.fromEntries(PROFILE_FIELDS.map(([key]) => [key, form.elements[key].value.trim()]));
+    status.textContent = ui('profSaving');
+    try { await Cloud.saveProfile(data); } catch (_) {
+      status.textContent = '';
+      ask(ui('profFail'));
+      return;
+    }
+    status.textContent = ui('profSaved');
+    renderAccountButton();
+  }
+  async function deleteSheets() {
+    if (!await ask(ui('delSheetsQ'), ui('delSheets'), true)) return;
+    if (!await Cloud.sheets.removeAll()) { ask(ui('delFail')); return; }
+    leaveSheet();
+    state.sheetId = '';
+    persist();
+    ask(ui('delSheetsDone'));
+  }
+  async function deleteAccount() {
+    if (!await ask(ui('delAccountQ'), ui('delAccount'), true)) return;
+    leaveSheet();
+    const saved = state.sheetId && !await unsaved();
+    try { await Cloud.deleteAccount(); } catch (_) { ask(ui('delFail')); return; }
+    if (saved) Object.assign(state, draftFrom({}));
+    state.sheetId = '';
+    persist();
+    accountChanged();
+    ask(ui('delAccountDone'));
   }
   /* Primeiro acesso (conta ainda sem perfil): oferece copiar as fichas daqui. */
   async function welcome() {
@@ -1660,6 +1754,7 @@
     state.step = FORM_STEPS.includes(entry.step) ? entry.step : 1;
     const gap = FORM_STEPS.find(n => !stepValid(n));
     if (view === 'result' && (gap || entry.open)) view = entry.open ? 'history' : 'form';
+    if (view === 'account' && !Cloud.user()) view = 'home';
     if (view === 'form' && gap && gap < state.step) state.step = gap;
     showView(view, entry.hash, opts);
   }
@@ -1674,6 +1769,7 @@
     if (name !== 'result') leaveSheet();
     state.view = name;
     state.error = false;
+    renderAccountButton();
     if (!opts.nav) pushNav(hash);
     $$('.view').forEach(v => { v.hidden = v.id !== `view-${name}`; });
     $$('.header-nav [data-go]').forEach(b => {
@@ -1683,6 +1779,7 @@
       // No celular o menu rola de lado: o item aberto precisa estar à vista.
       if (on) b.parentElement.scrollTo({ left: b.offsetLeft - b.parentElement.offsetLeft - 16 });
     });
+    if (name === 'account') { profileForm = null; renderAccount(); }
     if (name === 'form') renderForm();
     if (name === 'result') renderResult(state.answers);
     if (name === 'built') renderBuilt();
@@ -1769,7 +1866,12 @@
         openTerm(word);
         return;
       }
-      if (e.target.closest('#account-btn')) { if (Cloud.user()) signOut(); else askSignIn(); return; }
+      if (e.target.closest('#account-btn')) { if (Cloud.user()) showView('account'); else askSignIn(); return; }
+      if (e.target.closest('[data-signout]')) { signOut(); return; }
+      if (e.target.closest('[data-copy-local]')) { copyLocal(); return; }
+      if (e.target.closest('[data-delete-sheets]')) { deleteSheets(); return; }
+      if (e.target.closest('[data-delete-account]')) { deleteAccount(); return; }
+      if (e.target.closest('[data-profile-retry]')) { renderAccount(); return; }
       if (e.target.closest('[data-signin]')) { askSignIn(); return; }
       if (e.target.closest('[data-retry]')) { Cloud.invalidate(); renderHistory(); return; }
       if (e.target.closest('#gloss-toggle')) { toggleGloss(!glossOpen()); return; }
@@ -1830,6 +1932,7 @@
     });
 
     document.addEventListener('submit', e => {
+      if (e.target.id === 'profile-form') { e.preventDefault(); saveProfile(e.target); return; }
       if (!e.target.matches('.hist-rename')) return;
       e.preventDefault();
       closeRename(e.target.elements.name.value.trim());
@@ -1890,6 +1993,7 @@
     GLOSS_COVERS.addEventListener('change', syncGloss);
 
     document.addEventListener('input', e => {
+      if (e.target.form?.id === 'profile-form' && profileForm) { profileForm[e.target.name] = e.target.value; return; }
       if (e.target.id === 'gloss-search') { glossHit = -1; renderGloss(); return; }
       if (e.target.id === 'project-name') {
         state.projectName = e.target.value;
@@ -1935,6 +2039,7 @@
     else if (state.view === 'built') renderBuilt();
     else if (state.view === 'about') renderAbout();
     else if (state.view === 'history') renderHistory();
+    else if (state.view === 'account') renderAccount();
     markTerms();
   }
 
