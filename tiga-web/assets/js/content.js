@@ -1088,20 +1088,20 @@ const VERDICTS = [
     title: { pt: 'Autoria e crédito', en: 'Authorship and credit' },
     level: a => ({ low: 'ok', moderate: 'ok', high: 'alert', unreported: 'warn' })[a.authorship] || 'warn',
     body: {
-      ok:   { pt: 'A decisão criativa continua identificável em uma pessoa, e é isso que sustenta o crédito na peça. Mantenha o registro de quem decidiu o quê.',
-              en: 'The creative decision remains traceable to a person, and that is what sustains the credit on the piece. Keep a record of who decided what.' },
-      warn: { pt: 'A autoria do material gerado ainda não foi tratada. Enquanto isso não estiver combinado, cada entrega abre uma discussão nova sobre quem assina e o que pode ser reutilizado.',
-              en: 'Authorship of the generated material has not been addressed. Until that is agreed, every delivery reopens the discussion of who signs it and what can be reused.' },
-      alert:{ pt: 'O material sai pronto da ferramenta sem atribuição definida. Essa é a configuração de maior exposição: sem saber em que material o modelo se apoiou, você não consegue garantir ao cliente que a peça está livre para uso.',
-              en: 'Material comes out of the tool with no defined attribution. This is the highest-exposure configuration: without knowing what material the model leaned on, you cannot assure the client the piece is clear for use.' }
+      ok:   { pt: 'Dá para dizer qual pessoa tomou as decisões criativas, e é isso que sustenta o crédito na peça. Mantenha anotado quem decidiu o quê.',
+              en: 'You can tell which person made the creative decisions, and that is what sustains the credit on the piece. Keep a note of who decided what.' },
+      warn: { pt: 'Ainda não está combinado de quem é o material gerado. Até lá, cada entrega reabre a discussão sobre quem assina e o que pode ser reutilizado.',
+              en: 'It is not agreed yet whose the generated material is. Until then, every delivery reopens the discussion of who signs it and what can be reused.' },
+      alert:{ pt: 'O material sai pronto da ferramenta e ninguém é o autor definido. É a situação mais arriscada: sem saber em que obras o modelo se apoiou, você não consegue garantir ao cliente que a peça está livre para uso.',
+              en: 'The material comes out finished and nobody is its defined author. This is the riskiest situation: without knowing which works the model leaned on, you cannot assure the client the piece is clear for use.' }
     },
     action: {
-      ok:   { pt: 'Registre no contrato de equipe quem responde pelas decisões assistidas por IA.',
-              en: 'Record in the team contract who answers for AI-assisted decisions.' },
+      ok:   { pt: 'Registre no contrato da equipe quem responde pelas decisões tomadas com ajuda de IA.',
+              en: 'Record in the team contract who answers for decisions made with help from AI.' },
       warn: { pt: 'Antes da próxima entrega, defina em uma linha quem assina o material gerado e o que a produtora pode reutilizar dele.',
               en: 'Before the next delivery, define in one line who signs the generated material and what the studio may reuse from it.' },
-      alert:{ pt: 'Insira uma etapa humana de aprovação com registro, e verifique os termos de licença da ferramenta quanto ao uso comercial da saída.',
-              en: 'Add a human approval step with a record, and check the tool’s licence terms for commercial use of the output.' }
+      alert:{ pt: 'Faça uma pessoa aprovar o material e anote quem foi. Confira também se a licença da ferramenta permite vender o que ela gera.',
+              en: 'Have a person approve the material and note who it was. Also check whether the tool’s licence lets you sell what it generates.' }
     }
   },
   {
@@ -1110,24 +1110,24 @@ const VERDICTS = [
     level: a => ({ assistive: 'ok', reconfiguring: 'warn', substitutive: 'alert' })[a.labor] || 'warn',
     textKey: a => (a.labor === 'unreported' ? 'silent' : null),
     body: {
-      silent: { pt: 'O efeito sobre o trabalho da equipe ainda não foi tratado. Isso é silêncio, e não ausência de impacto.',
-                en: 'The effect on the team’s work has not been addressed. That is silence, not absence of impact.' },
-      ok:   { pt: 'A ferramenta tira peso das tarefas repetitivas sem deslocar a função. É o arranjo com menor atrito interno e o mais fácil de defender diante da equipe.',
-              en: 'The tool takes weight off repetitive tasks without displacing the role. This is the arrangement with the least internal friction and the easiest to defend to the team.' },
-      warn: { pt: 'A função muda de natureza: menos execução, mais curadoria e supervisão. É a transformação mais frequente na literatura, e ela exige combinação explícita, não adaptação silenciosa.',
-              en: 'The role changes in nature: less execution, more curation and supervision. This is the most frequent transformation in the literature, and it calls for an explicit agreement, not silent adaptation.' },
-      alert:{ pt: 'Uma função deixa de ser contratada por causa da ferramenta. Além do efeito sobre as pessoas, isso concentra na produtora um conhecimento que antes estava distribuído na equipe.',
-              en: 'A role stops being hired because of the tool. Beyond the effect on people, this concentrates in the studio knowledge that used to be distributed across the team.' }
+      silent: { pt: 'Ninguém tratou ainda do efeito sobre o trabalho da equipe. Não falar do assunto não quer dizer que não haja efeito.',
+                en: 'Nobody has addressed the effect on the team’s work yet. Not talking about it does not mean there is no effect.' },
+      ok:   { pt: 'A ferramenta tira o peso das tarefas repetitivas e ninguém perde a função. É o uso mais fácil de defender diante da equipe.',
+              en: 'The tool takes the weight off repetitive tasks and nobody loses their role. This is the easiest use to defend to the team.' },
+      warn: { pt: 'A função muda: a pessoa executa menos e escolhe e revisa mais. É a mudança mais comum nos estudos sobre o tema, e precisa ser combinada com quem faz o trabalho.',
+              en: 'The role changes: the person executes less and chooses and reviews more. This is the most common change in studies on the subject, and it must be agreed with whoever does the work.' },
+      alert:{ pt: 'Uma função deixa de ser contratada por causa da ferramenta. Além do efeito sobre as pessoas, a equipe perde quem sabia fazer aquela tarefa.',
+              en: 'A role stops being hired because of the tool. Beyond the effect on people, the team loses whoever knew how to do that task.' }
     },
     action: {
       silent: { pt: 'Converse com quem faz a tarefa hoje e registre o que muda antes de ampliar o uso.',
                 en: 'Talk to whoever does the task today and record what changes before expanding use.' },
       ok:   { pt: 'Meça o tempo economizado e devolva parte dele à etapa criativa, não só ao cronograma.',
               en: 'Measure the time saved and give part of it back to the creative stage, not just to the schedule.' },
-      warn: { pt: 'Nomeie a nova atribuição por escrito e ajuste o cachê e a descrição da função à competência que passou a ser exigida.',
-              en: 'Name the new assignment in writing and adjust the rate and job description to the competence now required.' },
-      alert:{ pt: 'Verifique acordos sindicais e contratuais aplicáveis antes de firmar a mudança, e considere requalificação em vez de dispensa.',
-              en: 'Check applicable union and contractual agreements before making the change permanent, and consider reskilling instead of dismissal.' }
+      warn: { pt: 'Escreva qual é a nova função e ajuste o pagamento ao que passou a ser exigido.',
+              en: 'Write down what the new role is and adjust the pay to what is now required.' },
+      alert:{ pt: 'Confira contratos e acordos do sindicato antes de confirmar a mudança, e pense em treinar a pessoa para outra função em vez de dispensar.',
+              en: 'Check contracts and union agreements before confirming the change, and consider training the person for another role instead of dismissal.' }
     }
   },
   {
@@ -1135,18 +1135,18 @@ const VERDICTS = [
     title: { pt: 'Conseguir repetir o resultado', en: 'Being able to repeat the result' },
     level: a => ({ high: 'ok', partial: 'warn', low: 'alert' })[a.reproducibility] || 'warn',
     body: {
-      ok:   { pt: 'Seu processo está documentado o suficiente para ser retomado depois. Numa produção seriada, é isso que permite manter a mesma identidade visual entre episódios.',
-              en: 'Your process is documented well enough to be resumed later. On a series, this is what keeps the same visual identity across episodes.' },
-      warn: { pt: 'Parte do caminho está anotada, mas o resultado depende de um serviço que muda sem aviso. Uma atualização do fornecedor pode alterar o material no meio do projeto.',
-              en: 'Part of the path is written down, but the result depends on a service that changes without notice. A vendor update can shift the material mid-project.' },
-      alert:{ pt: 'O processo não é recuperável. Se o cliente pedir uma alteração daqui a três meses, ou se a peça precisar de uma versão nova, você vai começar do zero e o material não vai casar com o que já foi entregue.',
-              en: 'The process is not recoverable. If the client asks for a change in three months, or the piece needs a new version, you start from scratch and the material will not match what was already delivered.' }
+      ok:   { pt: 'Seu processo está bem anotado e pode ser retomado depois. Em uma série, é isso que mantém o mesmo visual entre os episódios.',
+              en: 'Your process is well recorded and can be resumed later. On a series, this is what keeps the same look across episodes.' },
+      warn: { pt: 'Parte do caminho está anotada, mas o resultado pode mudar. Uma atualização da ferramenta no meio do projeto já basta para o material sair diferente.',
+              en: 'Part of the path is written down, but the result may change. A tool update mid-project is enough for the material to come out different.' },
+      alert:{ pt: 'Não dá para refazer o caminho. Se o cliente pedir uma mudança daqui a três meses, você começa do zero e o material novo não vai combinar com o que já foi entregue.',
+              en: 'The path cannot be retraced. If the client asks for a change in three months, you start from scratch and the new material will not match what was already delivered.' }
     },
     action: {
-      ok:   { pt: 'Guarde o registro junto do projeto de edição, não em uma pasta pessoal.',
-              en: 'Keep the record alongside the edit project, not in a personal folder.' },
-      warn: { pt: 'Fixe a versão da ferramenta quando ela permitir e arquive as saídas aprovadas em resolução máxima.',
-              en: 'Pin the tool version where possible and archive approved outputs at maximum resolution.' },
+      ok:   { pt: 'Guarde essas anotações junto do projeto de edição, não em uma pasta pessoal.',
+              en: 'Keep those notes alongside the edit project, not in a personal folder.' },
+      warn: { pt: 'Anote a versão da ferramenta, evite atualizar no meio do projeto e guarde os arquivos aprovados na maior resolução.',
+              en: 'Note the tool version, avoid updating mid-project and keep the approved files at the highest resolution.' },
       alert:{ pt: 'Comece hoje um registro simples: comando usado, data, versão da ferramenta e arquivo gerado. Quatro colunas em uma planilha já resolvem.',
               en: 'Start a simple log today: prompt used, date, tool version and generated file. Four columns in a spreadsheet are enough.' }
     }
@@ -1156,25 +1156,25 @@ const VERDICTS = [
     title: { pt: 'Avisar o público', en: 'Telling the audience' },
     level: a => ({ explicit: 'ok', unreported: 'warn', absent: 'alert' })[a.perceptibility] || 'warn',
     body: {
-      ok:   { pt: 'A origem do material é assumida. Isso protege a peça de questionamentos posteriores e é o regime que melhor acompanha as regras de proveniência que já começaram a ser exigidas.',
-              en: 'The material’s origin is owned. That protects the piece from later challenges and is the regime that best tracks the provenance rules already coming into force.' },
-      warn: { pt: 'A decisão sobre sinalizar ficou em aberto, como em quase metade dos 60 estudos do mapeamento. O problema do silêncio é que ele vira decisão por omissão no dia da entrega.',
-              en: 'The disclosure decision was left open, as in nearly half of the 60 mapped studies. The trouble with silence is that it becomes a decision by omission on delivery day.' },
-      alert:{ pt: 'O objetivo é que o espectador não distinga o material gerado. Esse é o regime que concentra a maior exposição ética e regulatória, e ela cresce junto com a qualidade técnica: quanto melhor o resultado, maior o peso de não sinalizar.',
-              en: 'The goal is for the viewer not to tell the generated material apart. This regime concentrates the greatest ethical and regulatory exposure, and it grows with technical quality: the better the result, the heavier the weight of not disclosing.' }
+      ok:   { pt: 'O público sabe que houve IA. Isso protege a peça de questionamentos depois e acompanha as regras que já começaram a exigir esse aviso.',
+              en: 'The audience knows AI was used. That protects the piece from later challenges and keeps up with rules that have begun to require such notice.' },
+      warn: { pt: 'Ainda não se decidiu se o público será avisado. Quase metade dos 60 estudos da pesquisa também não diz. O risco é a decisão acontecer sozinha no dia da entrega.',
+              en: 'It is not decided yet whether the audience will be told. Nearly half of the 60 studies in the research do not say either. The risk is the decision making itself on delivery day.' },
+      alert:{ pt: 'A ideia é que ninguém perceba o que foi feito com IA. É a escolha que mais expõe a peça a críticas e a problemas com regras, e quanto mais real o resultado, mais pesa não avisar.',
+              en: 'The idea is that nobody notices what was made with AI. This choice exposes the piece the most to criticism and rule problems, and the more real the result, the heavier it is not to tell.' }
     },
     action: {
-      ok:   { pt: 'Padronize a forma do aviso, em cartela final ou ficha técnica, para todas as peças.',
-              en: 'Standardise the notice, in an end card or spec sheet, across all pieces.' },
+      ok:   { pt: 'Use o mesmo aviso em todas as peças, nos créditos finais ou na ficha técnica.',
+              en: 'Use the same notice on every piece, in the end credits or the spec sheet.' },
       warn: { pt: 'Decida agora, e não na entrega. Uma linha na ficha técnica costuma bastar e evita a discussão depois.',
               en: 'Decide now, not at delivery. One line in the spec sheet usually suffices and heads off the later argument.' },
-      alert:{ pt: 'Confirme as regras de sinalização do veículo, da plataforma e do anunciante antes de finalizar, e registre internamente o que foi gerado.',
-              en: 'Confirm disclosure rules from the outlet, the platform and the advertiser before finishing, and keep an internal record of what was generated.' }
+      alert:{ pt: 'Antes de finalizar, confira o que o canal, a plataforma e o anunciante exigem de aviso, e guarde uma lista do que foi gerado.',
+              en: 'Before finishing, check what notice the channel, the platform and the advertiser require, and keep a list of what was generated.' }
     }
   },
   {
     id: 'bottleneck', icon: 'alert',
-    title: { pt: 'Gargalo técnico', en: 'Technical bottleneck' },
+    title: { pt: 'Maior problema técnico', en: 'Biggest technical problem' },
     level: a => {
       const b = a.bottleneck || [];
       if (!b.length || (b.length === 1 && b[0] === 'none')) return 'ok';
@@ -1182,25 +1182,25 @@ const VERDICTS = [
       return 'warn';
     },
     body: {
-      ok:   { pt: 'Nenhum gargalo declarado para o uso atual. Quando o escopo crescer, este costuma ser o primeiro item a mudar.',
-              en: 'No declared bottleneck for current use. When scope grows, this is usually the first item to change.' },
-      warn: { pt: 'Há atrito, mas ele é contornável com ajuste de fluxo. O importante é não descobrir o limite no meio de uma finalização com prazo.',
-              en: 'There is friction, but it is workable with a flow adjustment. What matters is not discovering the limit in the middle of a deadline finish.' },
-      alert:{ pt: 'A coerência entre quadros é o obstáculo nomeado dominante do corpus, presente em 16 dos 60 estudos, e é justamente o que separa uma peça experimental de uma peça entregável. Enquanto ele não for resolvido, a geração autônoma fica confinada a trechos curtos ou assumidamente estilizados.',
-              en: 'Frame-to-frame coherence is the corpus’s dominant named obstacle, present in 16 of 60 studies, and it is precisely what separates an experimental piece from a deliverable one. Until it is solved, autonomous generation stays confined to short or openly stylised segments.' }
+      ok:   { pt: 'Você não apontou problema sério no uso atual. Se o projeto crescer, este costuma ser o primeiro ponto a mudar.',
+              en: 'You reported no serious problem in the current use. If the project grows, this is usually the first point to change.' },
+      warn: { pt: 'Existe um problema, mas dá para contornar mudando o jeito de trabalhar. O importante é não descobrir o limite na véspera da entrega.',
+              en: 'There is a problem, but you can work around it by changing how you work. What matters is not finding the limit the day before delivery.' },
+      alert:{ pt: 'A imagem muda de um quadro para o outro: rosto, roupa ou luz não se mantêm. É o problema técnico específico mais comum na pesquisa (16 dos 60 estudos) e o que mais separa um teste de um vídeo que dá para entregar.',
+              en: 'The image changes from one frame to the next: face, clothing or light do not hold. It is the most common specific technical problem in the research (16 of 60 studies) and what most separates a test from a video you can deliver.' }
     },
     action: {
-      ok:   { pt: 'Faça um teste de estresse com a duração real da peça antes de fechar o cronograma.',
-              en: 'Run a stress test at the piece’s real duration before locking the schedule.' },
-      warn: { pt: 'Reserve tempo de retrabalho no cronograma para o item marcado, em vez de tratá-lo como imprevisto.',
-              en: 'Budget rework time in the schedule for the flagged item, instead of treating it as a surprise.' },
-      alert:{ pt: 'Trabalhe com planos curtos, cortes mais frequentes e material estilizado; fixe a semente quando a ferramenta permitir e mantenha uma etapa humana de conformação de continuidade.',
-              en: 'Work with short shots, more frequent cuts and stylised material; fix the seed where the tool allows and keep a human continuity pass.' }
+      ok:   { pt: 'Antes de fechar o cronograma, teste a ferramenta com a duração real da peça.',
+              en: 'Before locking the schedule, test the tool at the piece’s real duration.' },
+      warn: { pt: 'Reserve tempo no cronograma para refazer o que sair errado por causa desse problema.',
+              en: 'Set aside time in the schedule to redo whatever goes wrong because of this problem.' },
+      alert:{ pt: 'Use planos curtos, mais cortes e visual estilizado. Se a ferramenta permitir, repita a mesma semente, e deixe uma pessoa revisar a continuidade no fim.',
+              en: 'Use short shots, more cuts and a stylised look. If the tool allows it, reuse the same seed, and have a person review continuity at the end.' }
     }
   },
   {
     id: 'dependency', icon: 'server',
-    title: { pt: 'Dependência de fornecedores', en: 'Vendor dependency' },
+    title: { pt: 'Dependência de outras empresas', en: 'Dependence on other companies' },
     level: a => {
       const closed = (a.baseModel || []).filter(m => ['gpt', 'mj', 'dalle', 'video'].includes(m)).length;
       const unknown = (a.baseModel || []).includes('unknown') || a.family === 'unknown';
@@ -1209,20 +1209,20 @@ const VERDICTS = [
       return 'ok';
     },
     body: {
-      ok:   { pt: 'Nenhum serviço fechado foi declarado, e ao menos parte do processamento fica sob o seu controle. É a configuração com menor risco de interrupção por decisão de terceiros.',
-              en: 'No closed service was declared, and at least part of the processing stays under your control. It is the configuration least at risk of interruption by someone else’s decision.' },
-      warn: { pt: 'Uma parte do seu fluxo depende de um serviço que você não controla: preço, disponibilidade e comportamento do modelo podem mudar sem aviso, no meio do projeto.',
-              en: 'Part of your flow depends on a service you do not control: price, availability and model behaviour can change without notice, mid-project.' },
-      alert:{ pt: 'O fluxo depende de serviço fechado. Qualquer um acessa a interface, mas a capacidade de gerar continua concentrada em poucos fornecedores, e é nessa base que a sua entrega se apoia.',
-              en: 'The flow depends on closed services. Anyone can reach the interface, but generation capacity remains concentrated in a few vendors, and that is the base your delivery rests on.' }
+      ok:   { pt: 'Você não marcou serviço fechado, e pelo menos parte roda na sua máquina. É a situação em que a decisão de outra empresa menos atrapalha.',
+              en: 'You ticked no closed service, and at least part runs on your machine. It is the situation where another company’s decision gets in the way the least.' },
+      warn: { pt: 'Parte do trabalho pode depender de um serviço que você não controla: preço, acesso e resultado podem mudar sem aviso no meio do projeto.',
+              en: 'Part of the work may depend on a service you do not control: price, access and results can change without notice mid-project.' },
+      alert:{ pt: 'Sua entrega se apoia em serviços fechados, que pertencem a poucas empresas. Se uma delas mudar o preço, as regras ou sair do ar, o projeto para.',
+              en: 'Your delivery rests on closed services owned by a few companies. If one of them changes its price or rules, or goes offline, the project stops.' }
     },
     action: {
-      ok:   { pt: 'Documente os requisitos de máquina para que outra estação da produtora reproduza o ambiente.',
-              en: 'Document machine requirements so another studio workstation can reproduce the environment.' },
-      warn: { pt: 'Baixe e arquive as saídas aprovadas em resolução máxima, sem depender de a peça continuar disponível na plataforma.',
-              en: 'Download and archive approved outputs at maximum resolution, without relying on the piece staying available on the platform.' },
-      alert:{ pt: 'Mapeie o custo mensal por fornecedor e teste um caminho alternativo para a etapa mais crítica antes de assumir prazo com cliente.',
-              en: 'Map the monthly cost per vendor and test an alternative path for the most critical stage before committing to a client deadline.' }
+      ok:   { pt: 'Anote que computador e que programas são necessários, para outra máquina conseguir repetir o trabalho.',
+              en: 'Note which computer and programs are needed, so that another machine can repeat the work.' },
+      warn: { pt: 'Baixe e guarde os arquivos aprovados na maior resolução. Não conte com eles continuarem na plataforma.',
+              en: 'Download and keep the approved files at the highest resolution. Do not count on them staying on the platform.' },
+      alert:{ pt: 'Some quanto cada serviço custa por mês e teste uma alternativa para a etapa mais importante antes de prometer prazo ao cliente.',
+              en: 'Add up what each service costs per month and test an alternative for the most important stage before promising the client a deadline.' }
     }
   }
 ];
