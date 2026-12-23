@@ -129,6 +129,7 @@ const UI = {
   teamCopied:   { pt: 'Copiado. Agora é só colar.', en: 'Copied. Now just paste it.' },
   teamDone:     { pt: 'feito', en: 'done' },
   teamUnnamed:  { pt: 'meu projeto', en: 'my project' },
+  sampleResult: { pt: 'Resultado', en: 'Result' },
   todoNone:     { pt: 'Nenhum ponto pede ação agora. Guarde a ficha e refaça se algo mudar no uso.', en: 'Nothing calls for action now. Keep the sheet and redo it if the use changes.' },
   detailsOpen:  { pt: 'Ver detalhes: números, gráficos e explicações', en: 'See details: numbers, charts and explanations' },
   familyAuto:   { pt: 'Sugerimos esta resposta pela ferramenta que você marcou. Pode trocar.', en: 'We suggested this answer from the tool you ticked. You can change it.' },
