@@ -8,6 +8,14 @@
   const HISTORY = 'tiga-web-history-v1';
   const DRAFT = 'tiga-web-draft-v1'; // sessionStorage: vale só para esta aba
   const FORM_STEPS = [1, 2, 3, 4];
+  const byName = (a, b) => (a.projectName || ui('histUntitled')).localeCompare(b.projectName || ui('histUntitled'), state.lang, { numeric: true, sensitivity: 'base' });
+  const byDate = (a, b) => String(a.createdAt).localeCompare(String(b.createdAt));
+  const SORTS = {
+    newest: { key: 'sortNewest', by: (a, b) => byDate(b, a) },
+    oldest: { key: 'sortOldest', by: byDate },
+    az:     { key: 'sortAZ', by: byName },
+    za:     { key: 'sortZA', by: (a, b) => byName(b, a) }
+  };
   const RADAR_SHORT = {
     authorship:      { pt: 'Autoria',      en: 'Authorship' },
     labor:           { pt: 'Trabalho',     en: 'Labour' },
@@ -88,6 +96,7 @@
     otherModel: '',
     components: '',
     study: null,  // null = ainda sem escolha entre projeto e estudo
+    sort: 'newest',
     sheetId: '',  // ficha guardada que estas respostas atualizam ao salvar
     error: false,
     open: null,   // exemplo ou ficha guardada em exibição: { kind, id }
@@ -117,6 +126,7 @@
     state.lang = prefs.lang || 'pt';
     state.theme = prefs.theme || 'system';
     state.expert = !!prefs.expert;
+    state.sort = SORTS[prefs.sort] ? prefs.sort : 'newest';
     Object.assign(state, draftFrom(read('sessionStorage', DRAFT)));
   }
   function draftFrom(saved) {
@@ -138,7 +148,7 @@
     return { answers, projectName, otherModel, components, study, sheetId };
   }
   function persist() {
-    store(STORAGE, { lang: state.lang, theme: state.theme, expert: state.expert });
+    store(STORAGE, { lang: state.lang, theme: state.theme, expert: state.expert, sort: state.sort });
     store(DRAFT, state.draft || currentDraft(), 'sessionStorage');
   }
 
@@ -263,8 +273,29 @@
     const text = ui('histDeleteQ').replace('{name}', () => item.projectName || ui('histUntitled'));
     if (!await ask(text, ui('histDelete'), true)) return;
     if (!await sheets.remove(id)) { ask(ui('histFail')); return; }
-    await renderHistory();
+    if (state.sheetId === id) { state.sheetId = ''; persist(); }
+    await renderHistory(true);
     ($('.hist-card .btn') || $('#history-root .btn')).focus();
+  }
+  let renaming = '';  // ficha com o nome aberto para edição
+  async function openRename(id) {
+    renaming = id;
+    await renderHistory();
+    $('.hist-rename input')?.select();
+  }
+  async function closeRename(name) {
+    const id = renaming;
+    const item = (await sheets.list()).find(x => x.id === id);
+    renaming = '';
+    if (item && name != null && name !== item.projectName) {
+      const next = { ...item, projectName: name, savedAt: new Date().toISOString() };
+      next.fp = fingerprint(next);
+      if (!await sheets.save(next)) ask(ui('histFail'));
+      // Rascunho desta mesma ficha: sem isto, salvar traria o nome antigo de volta.
+      else if (state.sheetId === id) { state.projectName = name; persist(); }
+    }
+    await renderHistory(true);
+    $$('[data-hist-name]').find(b => b.dataset.histName === id)?.focus();
   }
   function formatWhen(iso) {
     try {
@@ -273,36 +304,58 @@
       });
     } catch (_) { return iso; }
   }
-  async function renderHistory() {
+  /* Com move, os cartões deslizam do lugar antigo para o novo. */
+  async function renderHistory(move) {
     const root = $('#history-root');
-    const list = await sheets.list();
+    const list = (await sheets.list()).sort(SORTS[state.sort].by);
+    const from = new Map(move && moving() ? $$('.hist-card', root).map(c => [c.dataset.id, c.getBoundingClientRect()]) : []);
     if (!list.length) {
       root.innerHTML = `<p class="hist-empty">${ui('histEmpty')}</p>
         <button type="button" class="btn btn-primary" data-go="form">${ui('heroCta')}</button>`;
       markTerms();
       return;
     }
-    root.innerHTML = `<div class="hist-list">${list.map(item => {
+    const bar = list.length > 1 ? `<div class="hist-bar">
+      <label class="hist-sort">${ui('sortBy')}
+        <select class="text-input" id="hist-sort">${Object.entries(SORTS).map(([id, s]) => `<option value="${id}"${id === state.sort ? ' selected' : ''}>${ui(s.key)}</option>`).join('')}</select>
+      </label>
+    </div>` : '';
+    root.innerHTML = `${bar}<div class="hist-list">${list.map(item => {
       const name = item.projectName || ui('histUntitled');
+      const id = escapeAttr(item.id);
       const badge = item.badge || 'mid';
       const sc = item.scores || {};
-      return `<article class="hist-card">
-        <h3 data-raw>${escapeHtml(name)}</h3>
+      const title = item.id === renaming ? `<form class="hist-rename">
+          <input class="text-input" name="name" value="${escapeAttr(item.projectName || '')}" aria-label="${ui('histName')}" placeholder="${ui('histUntitled')}" autocomplete="off">
+          <button class="btn btn-primary">${ui('save')}</button>
+          <button type="button" class="btn btn-quiet" data-hist-name="">${ui('cancel')}</button>
+        </form>` : `<div class="hist-top"><h3 data-raw>${escapeHtml(name)}</h3>
+          <button type="button" class="icon-btn" data-hist-name="${id}" title="${ui('histRename')}" aria-label="${escapeAttr(`${ui('histRename')}: ${name}`)}">${icon('pencil')}</button></div>`;
+      const changed = item.savedAt !== item.createdAt ? ` · ${ui('histChanged').replace('{d}', formatWhen(item.savedAt))}` : '';
+      return `<article class="hist-card" data-id="${id}">
+        ${title}
         <div class="hist-meta">
           <span class="tag">${ui(badge === 'low' ? 'badgeLow' : badge === 'high' ? 'badgeHigh' : 'badgeMid')}</span>
           <span class="tag">${ui('gaugeAutonomy')} ${sc.autonomy ?? '-'}</span>
           <span class="tag">${ui('gaugeTech')} ${sc.tech ?? '-'}</span>
           <span class="tag">${ui('gaugeSocial')} ${sc.social ?? '-'}</span>
         </div>
-        <p class="hist-when">${ui('histWhen').replace('{d}', formatWhen(item.savedAt))}</p>
+        <p class="hist-when">${ui('histCreated').replace('{d}', formatWhen(item.createdAt))}${changed}</p>
         <div class="hist-foot">
-          <button type="button" class="btn btn-primary" data-hist-open="${item.id}">${ui('histOpen')}</button>
-          <button type="button" class="btn btn-ghost" data-hist-edit="${item.id}">${ui('histEdit')}</button>
-          <button type="button" class="btn btn-quiet" data-hist-del="${item.id}">${ui('histDelete')}</button>
+          <button type="button" class="btn btn-primary" data-hist-open="${id}">${ui('histOpen')}</button>
+          <button type="button" class="btn btn-ghost" data-hist-edit="${id}">${ui('histEdit')}</button>
+          <button type="button" class="btn btn-quiet" data-hist-del="${id}">${ui('histDelete')}</button>
         </div>
       </article>`;
     }).join('')}</div>`;
     markTerms();
+    for (const card of $$('.hist-card', root)) {
+      const was = from.get(card.dataset.id);
+      const now = card.getBoundingClientRect();
+      if (was && (was.x !== now.x || was.y !== now.y)) {
+        card.animate({ transform: [`translate(${was.x - now.x}px, ${was.y - now.y}px)`, 'none'] }, { duration: 420, easing: EASE });
+      }
+    }
   }
 
   function applyTheme() {
@@ -1422,6 +1475,7 @@
     if (name === 'result') renderResult(state.answers);
     if (name === 'built') renderBuilt();
     if (name === 'about') renderAbout();
+    renaming = '';
     if (name === 'history') renderHistory().then(() => { if (!same) enter($('#history-root')); });
     if (name === 'home') { renderHow(); renderSample(); renderResume(); }
     markTerms();
@@ -1552,11 +1606,25 @@
       if (hop) { openSheet({ kind: 'hist', id: hop.dataset.histOpen }); return; }
       const hedit = e.target.closest('[data-hist-edit]');
       if (hedit) { editSheet(hedit.dataset.histEdit); return; }
+      const hname = e.target.closest('[data-hist-name]');
+      if (hname) { if (hname.dataset.histName) openRename(hname.dataset.histName); else closeRename(); return; }
       const hdel = e.target.closest('[data-hist-del]');
       if (hdel) { deleteHistory(hdel.dataset.histDel); return; }
     });
 
+    document.addEventListener('submit', e => {
+      if (!e.target.matches('.hist-rename')) return;
+      e.preventDefault();
+      closeRename(e.target.elements.name.value.trim());
+    });
+
     document.addEventListener('change', e => {
+      if (e.target.id === 'hist-sort') {
+        state.sort = e.target.value;
+        persist();
+        renderHistory(true).then(() => $('#hist-sort').focus());
+        return;
+      }
       if (e.target.id === 'expert-toggle') {
         state.expert = e.target.checked;
         document.documentElement.dataset.expert = state.expert ? 'on' : 'off';
@@ -1595,6 +1663,7 @@
     });
 
     document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && e.target.closest('.hist-rename')) { closeRename(); return; }
       if (e.key === 'Escape' && glossOpen() && !$('#ask').open) toggleGloss(false);
       if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.term')) {
         e.preventDefault();
