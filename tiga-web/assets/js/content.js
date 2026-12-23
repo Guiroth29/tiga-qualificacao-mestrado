@@ -69,7 +69,7 @@ const UI = {
   projectPhStudy: { pt: 'Ex.: MagicVFX',                       en: 'e.g. MagicVFX' },
   otherPh:      { pt: 'Ex.: Adobe Firefly, ElevenLabs, Suno',  en: 'e.g. Adobe Firefly, ElevenLabs, Suno' },
 
-  resultEyebrow:{ pt: 'Ficha de integração',                   en: 'Integration sheet' },
+  resultEyebrow:{ pt: 'Sua ficha',                   en: 'Your sheet' },
   resultTitle:  { pt: 'Perfil do uso de IA', en: 'AI usage profile' },
   costOf:       { pt: 'de 100',                                en: 'out of 100' },
   scaleTitle:   { pt: 'Como ler os três números', en: 'How to read the three numbers' },
@@ -91,22 +91,26 @@ const UI = {
   gaugeTechHelp:{ pt: 'Quanto a tecnologia dá trabalho. É a média de quatro respostas: tecnologia, o que ela entrega, onde roda e o maior problema.', en: 'How demanding the technology is. It is the average of four answers: technology, what it delivers, where it runs and the biggest problem.' },
   gaugeSocHelp: { pt: 'Quanto o uso mexe com as pessoas. Não é dinheiro. É a média de cinco respostas: autoria, estereótipos, trabalho, repetir o resultado e aviso ao público.', en: 'How much the use affects people. It is not money. It is the average of five answers: authorship, stereotypes, work, repeating the result and telling the audience.' },
 
-  verdictTitle: { pt: 'Veredito por tópico',                   en: 'Verdict by topic' },
+  verdictTitle: { pt: 'O que observar em cada tema',                   en: 'What to watch in each topic' },
   actionLabel:  { pt: 'O que fazer',                           en: 'What to do' },
-  recTitle:     { pt: 'Recomendações para este perfil',        en: 'Recommendations for this profile' },
-  recEmpty:     { pt: 'Nenhum alerta adicional para este perfil.', en: 'No additional alerts for this profile.' },
-  mapTitle:     { pt: 'Autonomia e custo', en: 'Autonomy and cost' },
-  mapCases:     { pt: 'Estudos do corpus',                     en: 'Studies from the corpus' },
+  recTitle:     { pt: 'Recomendações para o seu caso',        en: 'Recommendations for your case' },
+  recEmpty:     { pt: 'Nada a acrescentar: siga o que está em cada tema acima.', en: 'Nothing to add: follow what is in each topic above.' },
+  mapTitle:     { pt: 'Quem decide e quanto cuidado pede', en: 'Who decides and how much care it calls for' },
+  mapCases:     { pt: 'Estudos de exemplo',                     en: 'Example studies' },
   mapYou:       { pt: 'Esta ficha', en: 'This sheet' },
   mapAxisX:     { pt: 'Autonomia da máquina',                  en: 'Machine autonomy' },
   mapAxisY:     { pt: 'Custo sociotécnico',                    en: 'Sociotechnical cost' },
-  mapLow:       { pt: 'baixa',                                 en: 'low' },
-  mapHigh:      { pt: 'alta',                                  en: 'high' },
+  mapLow:       { pt: 'baixo',                                 en: 'low' },
+  mapHigh:      { pt: 'alto',                                  en: 'high' },
+  mapLead:      { pt: 'Cada ponto é uma ficha. Mais à direita, a máquina decide mais. Mais acima, o uso pede mais cuidado.', en: 'Each dot is a sheet. Further right, the machine decides more. Higher up, the use calls for more care.' },
+  barsLead:     { pt: 'De 0 a 100. Quanto mais alta a barra, mais cuidado ou trabalho.', en: 'From 0 to 100. The taller the bar, the more care or work.' },
+  verdictLead:  { pt: 'Tranquilo: siga assim. Atenção: há algo a combinar ou anotar. Crítico: resolva antes de entregar.', en: 'Clear: carry on. Attention: there is something to agree or write down. Critical: settle it before delivering.' },
+  actionsHelp:  { pt: '“Guardar” deixa a ficha em Minhas fichas, só neste navegador: nada é enviado. CSV e Excel são tabelas; para mostrar a alguém, prefira o PDF.', en: '“Save” keeps the sheet under My sheets, only in this browser: nothing is sent. CSV and Excel are tables; to show it to someone, prefer the PDF.' },
   compareTitle: { pt: 'Comparação com estudos reais',          en: 'Comparison with real studies' },
-  compareLead:  { pt: 'Estudos do corpus classificados com a mesma ficha, para servir de régua.', en: 'Studies from the corpus classified with the same sheet, to serve as a yardstick.' },
+  compareLead:  { pt: 'Três estudos científicos passaram pelas mesmas perguntas. Use-os como régua para saber se os seus números são altos ou baixos.', en: 'Three scientific studies went through the same questions. Use them as a yardstick to see whether your numbers are high or low.' },
   sheetTitle:   { pt: 'Ficha técnica completa',                en: 'Full spec sheet' },
-  sheetLead:    { pt: 'A classificação formal, no vocabulário da taxonomia.', en: 'The formal classification, in the taxonomy’s vocabulary.' },
-  copySheet:    { pt: 'Copiar ficha',                          en: 'Copy sheet' },
+  sheetLead:    { pt: 'Suas respostas com o nome acadêmico de cada campo, para usar em um trabalho ou comparar com outras fichas. Em cinza, o que você marcou.', en: 'Your answers with the academic name of each field, to use in a paper or compare with other sheets. In grey, what you ticked.' },
+  copySheet:    { pt: 'Copiar como texto',                          en: 'Copy as text' },
   copied:       { pt: 'Ficha copiada',                         en: 'Sheet copied' },
   copyFail:     { pt: 'Não foi possível copiar. Selecione o texto da ficha e copie manualmente.',
                   en: 'Could not copy. Select the sheet text and copy it manually.' },
@@ -175,7 +179,7 @@ const UI = {
 
   navHistory:   { pt: 'Minhas fichas',                         en: 'My sheets' },
   histTitle:    { pt: 'Minhas fichas', en: 'My sheets' },
-  histLead:     { pt: 'Ficam guardadas só neste navegador. Se você limpar os dados do site, a lista some: baixe uma cópia para garantir.', en: 'They are kept only in this browser. Clearing the site’s data deletes the list, so download a copy to be safe.' },
+  histLead:     { pt: 'Ficam guardadas só neste navegador. Se você limpar os dados do site ou trocar de computador, a lista não vai junto: baixe uma cópia para garantir. Os números vão de 0 a 100, e quanto maior, mais cuidado o uso pede.', en: 'They are kept only in this browser. If you clear the site’s data or change computers, the list does not come along, so download a copy to be safe. Numbers go from 0 to 100, and the higher, the more care the use calls for.' },
   histEmpty:    { pt: 'Nenhuma ficha guardada ainda. No fim da classificação, use “Guardar neste navegador”.', en: 'No sheet saved yet. When you finish classifying, use “Save in this browser”.' },
   histSave:     { pt: 'Guardar neste navegador', en: 'Save in this browser' },
   histUpdate:   { pt: 'Salvar alterações',                     en: 'Save changes' },
@@ -200,14 +204,14 @@ const UI = {
   cancel:       { pt: 'Cancelar',                              en: 'Cancel' },
   close:        { pt: 'Fechar',                                en: 'Close' },
 
-  radarTitle:   { pt: 'Perfil de atenção',                     en: 'Attention profile' },
-  radarLead:    { pt: 'Quanto mais longe do centro, maior o cuidado exigido.', en: 'The farther from the centre, the more care it demands.' },
-  barsTitle:    { pt: 'Os três índices', en: 'The three scores' },
-  pipeTitle:    { pt: 'Onde a IA entra no pipeline',           en: 'Where AI enters the pipeline' },
-  pipeOn:       { pt: 'Em uso',                                en: 'In use' },
-  pipeOff:      { pt: 'Fora',                                  en: 'Off' },
-  facetTitle:   { pt: 'Leitura por faceta',                    en: 'Reading by facet' },
-  facetLead:    { pt: 'Cada resposta convertida em 0 a 100. Não é nota de qualidade: é quanto o campo puxa os índices para cima.', en: 'Each answer converted to 0 to 100. It is not a quality grade: it is how much the field pulls the scores up.' },
+  radarTitle:   { pt: 'Onde está o cuidado',                     en: 'Where the care is needed' },
+  radarLead:    { pt: 'Ponto perto do centro: tranquilo. No meio: atenção. Na borda: crítico. Cada tema é explicado mais abaixo.', en: 'A point near the centre: clear. Halfway: attention. At the edge: critical. Each topic is explained further down.' },
+  barsTitle:    { pt: 'Os três números, lado a lado', en: 'The three numbers, side by side' },
+  pipeTitle:    { pt: 'Em que etapas a IA é usada',           en: 'In which stages AI is used' },
+  pipeOn:       { pt: 'Usa IA',                                en: 'Uses AI' },
+  pipeOff:      { pt: 'Não usa',                                  en: 'Does not' },
+  facetTitle:   { pt: 'De onde vêm os números',                    en: 'Where the numbers come from' },
+  facetLead:    { pt: 'Cada resposta vale de 0 a 100, e os três números são a média delas. Quanto maior a barra, mais cuidado ou trabalho aquela resposta traz.', en: 'Each answer is worth 0 to 100, and the three numbers are their average. The longer the bar, the more care or work that answer brings.' },
 };
 
 /* --- Passos do protocolo (espelham a rubrica da taxonomia) ------------- */
@@ -956,6 +960,23 @@ const FACETS = [
     ]
   }
 ];
+
+/* Nome do dia a dia de cada faceta, para quem não conhece o termo acadêmico. */
+const FACET_PLAIN = {
+  stage:           { pt: 'Em que etapa a IA entra',  en: 'Which stage AI is used in' },
+  autonomy:        { pt: 'Quem dá a palavra final',  en: 'Who has the final say' },
+  interaction:     { pt: 'Como se comanda a ferramenta', en: 'How the tool is driven' },
+  family:          { pt: 'Tipo de tecnologia',       en: 'Type of technology' },
+  baseModel:       { pt: 'Ferramenta que cria o material', en: 'Tool that creates the material' },
+  output:          { pt: 'O que ela entrega',        en: 'What it delivers' },
+  infra:           { pt: 'Onde ela roda',            en: 'Where it runs' },
+  bottleneck:      { pt: 'Maior problema',           en: 'Biggest problem' },
+  authorship:      { pt: 'Autoria e crédito',        en: 'Authorship and credit' },
+  bias:            { pt: 'Estereótipos',             en: 'Stereotypes' },
+  labor:           { pt: 'Trabalho da equipe',       en: 'The team’s work' },
+  reproducibility: { pt: 'Repetir o resultado',      en: 'Repeating the result' },
+  perceptibility:  { pt: 'Aviso ao público',         en: 'Telling the audience' }
+};
 
 /* --- Modo estudo: as mesmas facetas, perguntadas sobre um artigo ------ */
 const STUDY = {

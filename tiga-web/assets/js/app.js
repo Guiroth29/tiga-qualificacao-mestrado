@@ -18,17 +18,11 @@
   };
   const RADAR_SHORT = {
     authorship:      { pt: 'Autoria',      en: 'Authorship' },
-    labor:           { pt: 'Trabalho',     en: 'Labour' },
-    reproducibility: { pt: 'Repetir',      en: 'Repeat' },
-    perceptibility:  { pt: 'Sinalizar',    en: 'Disclose' },
-    bottleneck:      { pt: 'Gargalo',      en: 'Bottleneck' },
-    dependency:      { pt: 'Dependência',  en: 'Dependency' }
-  };
-  const SILENCE_NAMES = {
-    authorship:     { pt: 'autoria e crédito',  en: 'authorship and credit' },
-    bias:           { pt: 'estereótipos',       en: 'stereotypes' },
-    labor:          { pt: 'trabalho da equipe', en: 'the team’s work' },
-    perceptibility: { pt: 'aviso ao público',   en: 'telling the audience' }
+    labor:           { pt: 'Trabalho',     en: 'Work' },
+    reproducibility: { pt: 'Repetir',      en: 'Repeating' },
+    perceptibility:  { pt: 'Público',      en: 'Audience' },
+    bottleneck:      { pt: 'Problema',     en: 'Problem' },
+    dependency:      { pt: 'Dependência',  en: 'Dependence' }
   };
   const SILENCE_IDS = FACETS.filter(f => f.options.some(o => o.silence)).map(f => f.id);
   const RING = 2 * Math.PI * 52;
@@ -924,7 +918,7 @@
       <ol class="cycle">${B.structure.steps.map((s, i) => `<li><span class="n">${i + 1}</span><div><h3>${t(s.title)}</h3><p>${t(s.body)}</p></div></li>`).join('')}</ol>
       <h3>${t(B.structure.outcome)}</h3>
       <div class="dims">${[['operational', 'dimOp'], ['technical', 'dimTe'], ['risk', 'dimRi']].map(([dim, key]) => `<article class="viz-card">
-        <h4>${ui(key)}</h4><ul>${FACETS.filter(f => f.dim === dim).map(f => `<li>${t(f.formalName)}</li>`).join('')}</ul></article>`).join('')}</div>`;
+        <h4>${ui(key)}</h4><ul>${FACETS.filter(f => f.dim === dim).map(f => `<li>${t(f.formalName)} <small>${t(FACET_PLAIN[f.id])}</small></li>`).join('')}</ul></article>`).join('')}</div>`;
 
     const paper = `<p>${t(B.paper.body)}</p>
       <article class="viz-card paper" data-raw>
@@ -1255,16 +1249,16 @@
 
   function renderFacetBars(answers) {
     const groups = [
-      { key: 'operational', title: ui('dimOp') },
-      { key: 'technical', title: ui('dimTe') },
-      { key: 'risk', title: ui('dimRi') }
+      { key: 'operational', title: ui('gaugeAutonomy') },
+      { key: 'technical', title: ui('gaugeTech') },
+      { key: 'risk', title: ui('gaugeSocial') }
     ];
     return `<div class="facet-bars">${groups.map(g => {
       const rows = FACETS.filter(f => f.dim === g.key && f.id !== 'stage').map(f => {
         const n = scoreOf(f, answers);
         if (n == null) return '';
         return `<div class="fbar">
-          <span class="k">${escapeHtml(t(f.formalName))}</span>
+          <span class="k">${escapeHtml(t(FACET_PLAIN[f.id]))}</span>
           <span class="track"><span class="fill" data-tone="${tone(n)}" style="width:${n}%"></span></span>
           <span class="n">${n}</span>
         </div>`;
@@ -1302,6 +1296,8 @@
         <text class="lbl" x="${x(50)}" y="${H - 6}" text-anchor="middle">${ui('mapAxisX')}</text>
         <text class="lbl" x="14" y="${y(50)}" text-anchor="middle" transform="rotate(-90 14 ${y(50)})">${ui('mapAxisY')}</text>
         <text class="lbl" x="${x(0)}" y="${H - p.b + 16}">${ui('mapLow')}</text>
+        <text class="lbl" x="${p.l - 6}" y="${y(0)}" text-anchor="end">${ui('mapLow')}</text>
+        <text class="lbl" x="${p.l - 6}" y="${y(100) + 8}" text-anchor="end">${ui('mapHigh')}</text>
         <text class="lbl" x="${x(100)}" y="${H - p.b + 16}" text-anchor="end">${ui('mapHigh')}</text>
         ${dots}
         <circle class="dot-you" cx="${youX}" cy="${youY}" r="8">
@@ -1316,6 +1312,15 @@
     </div>`;
   }
 
+  /* O que a pessoa marcou, ao lado do nome acadêmico, quando os dois diferem. */
+  function plainValue(facet, answers) {
+    const ids = [answers[facet.id] || []].flat();
+    const labels = ids.map(id => optionOf(facet, id)).filter(Boolean).map(o => t(worded(facet, o).label));
+    const text = labels.join('; ');
+    const same = text.toLowerCase() === formalValue(facet, answers, '').toLowerCase();
+    return text && !same ? `<small class="sheet-plain">${escapeHtml(text)}</small>` : '';
+  }
+
   function sheetHTML(answers) {
     const groups = [
       { key: 'operational', ids: FACETS.filter(f => f.dim === 'operational') },
@@ -1325,7 +1330,7 @@
     return `<div class="sheet">${groups.map(g => `
       <div class="sheet-dim">
         <h3>${ui(g.key === 'operational' ? 'dimOp' : g.key === 'technical' ? 'dimTe' : 'dimRi')}</h3>
-        ${g.ids.map(f => `<div class="sheet-row"><span class="sheet-k">${t(f.formalName)}<span class="tag tag-sq expert-only sheet-sq">${ui('sqLabel')} ${f.sq}</span></span><span class="sheet-v"${f.id === 'baseModel' && state.otherModel ? ' data-raw' : ''}>${escapeHtml(formalValue(f, answers))}</span></div>`).join('')}
+        ${g.ids.map(f => `<div class="sheet-row"><span class="sheet-k">${t(f.formalName)}<span class="tag tag-sq expert-only sheet-sq">${ui('sqLabel')} ${f.sq}</span></span><span class="sheet-v"${f.id === 'baseModel' && state.otherModel ? ' data-raw' : ''}>${escapeHtml(formalValue(f, answers))}${plainValue(f, answers)}</span></div>`).join('')}
         ${g.key === 'technical' && state.components ? `<div class="sheet-row"><span class="sheet-k">${ui('componentsLabel')}</span><span class="sheet-v" data-raw>${escapeHtml(state.components)}</span></div>` : ''}
       </div>`).join('')}</div>`;
   }
@@ -1437,7 +1442,7 @@
         <div class="silence-n">${s.silence}</div>
         <div>
           <h3>${ui('silenceTitle')}</h3>
-          <p>${s.silence ? `${ui('silenceOf').replace('{n}', s.silence).replace('{total}', SILENCE_IDS.length).replace('{list}', silentIds(answers).map(id => t(SILENCE_NAMES[id])).join(', '))} ${ui('silenceHelp')}` : ui('silenceNone')}</p>
+          <p>${s.silence ? `${ui('silenceOf').replace('{n}', s.silence).replace('{total}', SILENCE_IDS.length).replace('{list}', silentIds(answers).map(id => t(FACET_PLAIN[id]).toLowerCase()).join(', '))} ${ui('silenceHelp')}` : ui('silenceNone')}</p>
         </div>
       </div>
 
@@ -1458,6 +1463,7 @@
 
       <section class="result-block">
         <h2>${ui('verdictTitle')}</h2>
+        <p class="lead">${ui('verdictLead')}</p>
         <div class="verdicts">${verdicts}</div>
       </section>
 
@@ -1472,10 +1478,12 @@
         <div class="viz-grid">
           <article class="viz-card">
             <h3>${ui('mapTitle')}</h3>
+            <p class="lead">${ui('mapLead')}</p>
             ${renderMap(s, others)}
           </article>
           <article class="viz-card">
             <h3>${ui('barsTitle')}</h3>
+            <p class="lead">${ui('barsLead')}</p>
             ${renderCompareBars(s, others)}
           </article>
         </div>
@@ -1487,6 +1495,7 @@
         <p class="lead">${ui('sheetLead')}</p>
         ${sheetHTML(answers)}
         <div class="sheet-actions">${actionsHTML(true)}</div>
+        <p class="lead actions-help">${ui('actionsHelp')}</p>
       </section>`;
   }
 
