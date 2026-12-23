@@ -503,8 +503,70 @@
       <p class="lead">${t(ABOUT.lead)}</p>
       <p>${t(ABOUT.p1)}</p>
       <p>${t(ABOUT.p2)}</p>
-      <p>${t(ABOUT.p3)}</p>
+      <p><button type="button" class="btn btn-ghost" data-go="built">${ui('navBuilt')}</button></p>
       <p class="about-credit">${t(ABOUT.author)}</p>`;
+  }
+
+  /* --- Como a TIGA foi construída --------------------------------------- */
+  function renderBuilt() {
+    const B = BUILT;
+    // Na tela estreita os gráficos somam muita rolagem: só o primeiro grupo abre sozinho.
+    const narrow = $('#page').clientWidth < 640;
+    const facetName = id => t(FACETS.find(f => f.id === id).formalName);
+    const section = (id, title, html) => `<section class="built-block" id="${id}" tabindex="-1"><h2>${title}</h2>${html}</section>`;
+
+    const survey = `<p>${t(B.survey.body)}</p>
+      <ol class="funnel">${B.survey.funnel.map(f => `<li style="--v:${f.n / B.survey.funnel[0].n}">
+        <strong class="num">${f.n}</strong><span>${t(f.label)}</span></li>`).join('')}</ol>
+      <dl class="facts">${B.survey.facts.map(f => `<div><dt>${t(f.k)}</dt><dd>${t(f.v)}</dd></div>`).join('')}</dl>`;
+
+    const chart = c => `<article class="viz-card">
+      <h4>${t(c.title)}</h4>
+      <ul class="hbars">${c.rows.map(([n, label, rest]) => `<li${rest ? ' data-rest' : ''} title="${ui('builtOf').replace('{n}', n).replace('{total}', B.total)} (${Math.round(100 * n / B.total)}%)">
+        <span class="k">${t(label)}</span><span class="n">${n}</span>
+        <span class="track"><span class="fill" style="--v:${n / B.total}"></span></span></li>`).join('')}</ul>
+    </article>`;
+    const findings = `<ul class="stats">${B.findings.top.map(s => `<li><strong class="num">${s.n}</strong><span>${t(s.label)}</span></li>`).join('')}</ul>
+      <p>${t(B.findings.note)}</p>
+      ${B.findings.groups.map((g, i) => `<details class="charts-group"${narrow && i ? '' : ' open'}><summary>${ui(g.dim)}</summary><div class="charts">${g.charts.map(chart).join('')}</div></details>`).join('')}`;
+
+    const structure = `<p>${t(B.structure.body)}</p>
+      <ol class="cycle">${B.structure.steps.map((s, i) => `<li><span class="n">${i + 1}</span><div><h3>${t(s.title)}</h3><p>${t(s.body)}</p></div></li>`).join('')}</ol>
+      <h3>${t(B.structure.outcome)}</h3>
+      <div class="dims">${[['operational', 'dimOp'], ['technical', 'dimTe'], ['risk', 'dimRi']].map(([dim, key]) => `<article class="viz-card">
+        <h4>${ui(key)}</h4><ul>${FACETS.filter(f => f.dim === dim).map(f => `<li>${t(f.formalName)}</li>`).join('')}</ul></article>`).join('')}</div>`;
+
+    const paper = `<p>${t(B.paper.body)}</p>
+      <article class="viz-card paper">
+        <h3 lang="en">${B.paper.name}</h3>
+        <p>${B.paper.ref}</p>
+        <a class="btn btn-primary" href="https://doi.org/${B.paper.doi}" target="_blank" rel="noopener">${t(B.paper.open)}</a>
+        <span class="doi">DOI ${B.paper.doi}</span>
+      </article>`;
+
+    const trial = `<p>${t(B.trial.body)}</p>
+      <ul class="stats">${B.trial.stats.map(s => `<li><strong class="num">${t(s.n)}</strong><span>${t(s.label)}</span></li>`).join('')}</ul>
+      <p>${t(B.trial.limits)}</p>
+      <h3>${t(B.trial.facetsTitle)}</h3>
+      <ul class="agree viz-card">${Object.entries(B.trial.equal).map(([id, n]) => `<li><span>${facetName(id)}</span>
+        <span class="dots" aria-hidden="true">${[1, 2, 3].map(i => `<i${i <= n ? ' data-on' : ''}></i>`).join('')}</span><span class="n">${n}/3</span></li>`).join('')}</ul>
+      <h3>${t(B.trial.changesTitle)}</h3>
+      <p>${t(B.trial.changesBody)}</p>
+      <div class="changes">${B.trial.changes.map(c => `<article class="viz-card"><h4>${facetName(c.id)}</h4>
+        <dl><dt>${t(B.trial.before)}</dt><dd>${t(c.before)}</dd><dt>${t(B.trial.after)}</dt><dd>${t(c.after)}</dd></dl></article>`).join('')}</div>`;
+
+    const status = `<ol class="timeline">${B.status.items.map(s => `<li data-state="${s.state}">
+      <span class="tag">${t(B.status[s.state])}</span><h3>${t(s.title)}</h3>${s.body ? `<p>${t(s.body)}</p>` : ''}</li>`).join('')}</ol>`;
+
+    const html = { levantamento: [B.survey, survey], achados: [B.findings, findings], estrutura: [B.structure, structure],
+      artigo: [B.paper, paper], experimento: [B.trial, trial], situacao: [B.status, status] };
+    $('#built-root').innerHTML = `
+      <div class="page-head">
+        <h1>${ui('navBuilt')}</h1>
+        <p class="lead">${t(B.lead)}</p>
+      </div>
+      <nav class="built-nav" aria-label="${ui('builtNav')}"><ol>${B.nav.map(n => `<li><a href="#${n.id}">${t(n.label)}</a></li>`).join('')}</ol></nav>
+      ${B.nav.map(n => section(n.id, t(html[n.id][0].title), html[n.id][1])).join('')}`;
   }
 
   /* --- Form ------------------------------------------------------------ */
@@ -1033,9 +1095,12 @@
       const on = b.dataset.go === name && (!b.dataset.hash || b.dataset.hash === hash);
       if (on) b.setAttribute('aria-current', 'page');
       else b.removeAttribute('aria-current');
+      // No celular o menu rola de lado: o item aberto precisa estar à vista.
+      if (on) b.parentElement.scrollTo({ left: b.offsetLeft - b.parentElement.offsetLeft - 16 });
     });
     if (name === 'form') renderForm();
     if (name === 'result') renderResult(state.answers);
+    if (name === 'built') renderBuilt();
     if (name === 'about') renderAbout();
     if (name === 'history') renderHistory();
     if (name === 'home') { renderHow(); renderSample(); renderResume(); }
@@ -1094,9 +1159,12 @@
 
     document.addEventListener('click', e => {
       // Âncora comum criaria uma entrada no histórico sem tela associada.
-      if (e.target.closest('.skip-link')) {
+      const jump = e.target.closest('a[href^="#"]');
+      if (jump) {
         e.preventDefault();
-        $('#main').focus();
+        const to = $(jump.getAttribute('href'));
+        to.scrollIntoView({ block: 'start' });
+        to.focus({ preventScroll: true });
         return;
       }
       if (e.target.closest('#gloss-toggle')) { toggleGloss(!glossOpen()); return; }
@@ -1236,6 +1304,7 @@
     if (state.view === 'home') { renderHow(); renderSample(); renderResume(); }
     else if (state.view === 'form') renderForm();
     else if (state.view === 'result') renderResult(state.answers);
+    else if (state.view === 'built') renderBuilt();
     else if (state.view === 'about') renderAbout();
     else if (state.view === 'history') renderHistory();
   }
