@@ -275,6 +275,7 @@
       if (el.id === 'theme-toggle') return; // rótulo definido em applyTheme, conforme o estado
       el.setAttribute('aria-label', ui(el.dataset.i18nAria));
     });
+    $$('[data-i18n-placeholder]').forEach(el => { el.placeholder = ui(el.dataset.i18nPlaceholder); });
     $$('[data-i18n-title]').forEach(el => { el.setAttribute('title', ui(el.dataset.i18nTitle)); });
     $$('.flag-btn').forEach(btn => { btn.setAttribute('aria-pressed', btn.dataset.lang === state.lang ? 'true' : 'false'); });
   }
@@ -470,10 +471,33 @@
         <button type="button" class="btn btn-ghost" data-example="${c.id}">${ui('openCase')}</button>
       </div>`;
   }
+
+  /* --- Glossário --------------------------------------------------------
+     Painel ao lado da página, não uma tela: fica aberto ao trocar de tela e de
+     idioma. Só no celular ele cobre tudo, e aí a página de trás fica inerte. */
+  const GLOSS_COVERS = matchMedia('(max-width: 40rem)');
+  const plain = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   function renderGloss() {
-    $('#gloss-list').innerHTML = GLOSSARY.map(g => `
-      <div class="gloss-item"><dt>${t(g.term)}</dt><dd>${t(g.def)}</dd></div>`).join('');
+    const q = plain($('#gloss-search').value.trim());
+    const hits = GLOSSARY.map(g => ({ term: t(g.term), def: t(g.def) }))
+      .filter(g => plain(`${g.term} ${g.def}`).includes(q))
+      .sort((a, b) => a.term.localeCompare(b.term, state.lang));
+    $('#gloss-list').innerHTML = hits.map(g => `
+      <div class="gloss-item"><dt>${g.term}</dt><dd>${g.def}</dd></div>`).join('');
+    $('#gloss-empty').textContent = hits.length ? '' : ui('glossNone');
   }
+  function glossOpen() { return 'gloss' in document.documentElement.dataset; }
+  function syncGloss() { $('#page').inert = glossOpen() && GLOSS_COVERS.matches; }
+  function toggleGloss(open) {
+    const hadFocus = $('#gloss-panel').contains(document.activeElement);
+    document.documentElement.toggleAttribute('data-gloss', open);
+    $('#gloss-toggle').setAttribute('aria-expanded', open);
+    syncGloss();
+    // No celular, focar a busca abriria o teclado por cima dos termos.
+    if (open) $(GLOSS_COVERS.matches ? '#gloss-close' : '#gloss-search').focus({ preventScroll: true });
+    else if (hadFocus) $('#gloss-toggle').focus({ preventScroll: true });
+  }
+
   function renderAbout() {
     $('#about-root').innerHTML = `
       <p class="lead">${t(ABOUT.lead)}</p>
@@ -1007,14 +1031,13 @@
     state.error = false;
     if (!opts.nav) pushNav(hash);
     $$('.view').forEach(v => { v.hidden = v.id !== `view-${name}`; });
-    $$('.header-nav button').forEach(b => {
+    $$('.header-nav [data-go]').forEach(b => {
       const on = b.dataset.go === name && (!b.dataset.hash || b.dataset.hash === hash);
       if (on) b.setAttribute('aria-current', 'page');
       else b.removeAttribute('aria-current');
     });
     if (name === 'form') renderForm();
     if (name === 'result') renderResult(state.answers);
-    if (name === 'glossary') renderGloss();
     if (name === 'about') renderAbout();
     if (name === 'history') renderHistory();
     if (name === 'home') { renderHow(); renderSample(); renderResume(); }
@@ -1078,6 +1101,8 @@
         $('#main').focus();
         return;
       }
+      if (e.target.closest('#gloss-toggle')) { toggleGloss(!glossOpen()); return; }
+      if (e.target.closest('#gloss-close')) { toggleGloss(false); return; }
       const go = e.target.closest('[data-go]');
       if (go) {
         if (go.dataset.go === 'form') { startForm(); return; }
@@ -1171,7 +1196,13 @@
       }
     });
 
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && glossOpen()) toggleGloss(false);
+    });
+    GLOSS_COVERS.addEventListener('change', syncGloss);
+
     document.addEventListener('input', e => {
+      if (e.target.id === 'gloss-search') { renderGloss(); return; }
       if (e.target.id === 'project-name') {
         state.projectName = e.target.value;
         persist();
@@ -1203,10 +1234,10 @@
   function refresh() {
     applyLang();
     applyTheme();
+    renderGloss();
     if (state.view === 'home') { renderHow(); renderSample(); renderResume(); }
     else if (state.view === 'form') renderForm();
     else if (state.view === 'result') renderResult(state.answers);
-    else if (state.view === 'glossary') renderGloss();
     else if (state.view === 'about') renderAbout();
     else if (state.view === 'history') renderHistory();
   }
@@ -1215,6 +1246,7 @@
   bind();
   applyTheme();
   applyLang();
+  renderGloss();
   // O estado sobrevive ao recarregar: a pessoa volta para a tela em que estava.
   try { history.scrollRestoration = 'manual'; } catch (_) { /* moldura sem histórico */ }
   restoreNav(history.state?.view ? history.state : { view: 'home' }, { nav: true, silent: true });
