@@ -345,6 +345,7 @@ a:hover { color: var(--accent-hover); }
 .btn-ghost:hover { background: var(--surface); color: var(--ink); border-color: var(--ink-3); }
 .btn-quiet { background: none; border: 0; color: var(--ink-2); padding: .6rem .5rem; }
 .btn-quiet:hover { color: var(--ink); text-decoration: underline; }
+.btn[hidden] { display: none; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 
 /* --- Views -------------------------------------------------------------- */
@@ -380,7 +381,6 @@ a:hover { color: var(--accent-hover); }
 .step-head { margin-bottom: var(--sp-6); }
 .step-title { font-size: var(--fs-2xl); margin-block: var(--sp-2) var(--sp-3); }
 .step-lead { color: var(--ink-2); max-width: var(--read); }
-.step-resume { font-size: var(--fs-sm); color: var(--ink-2); }
 
 .qblock {
   border: 1px solid var(--line); background: var(--surface);

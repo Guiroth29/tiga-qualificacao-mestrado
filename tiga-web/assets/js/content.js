@@ -32,6 +32,7 @@ const UI = {
                   en: 'Where AI enters your project, and what that costs' },
   heroLead:     { pt: 'Responda a algumas perguntas sobre o seu filme, série, clipe ou peça publicitária e receba uma ficha com o perfil do uso de IA, os pontos de atenção e o que fazer sobre cada um. Não é preciso saber programação.', en: 'Answer a few questions about your film, series, music video or ad and get a sheet with your AI usage profile, the points that need attention and what to do about each one. No programming knowledge needed.' },
   heroCta:      { pt: 'Classificar meu projeto',               en: 'Classify my project' },
+  heroResume:   { pt: 'Continuar a que comecei',               en: 'Continue the one I started' },
   heroTime:     { pt: 'Leva cerca de 4 minutos',               en: 'Takes about 4 minutes' },
 
   sampleLabel:  { pt: 'Exemplo com um estudo real', en: 'Example from a real study' },
@@ -49,7 +50,6 @@ const UI = {
   restart:      { pt: 'Começar de novo',                       en: 'Start over' },
   edit:         { pt: 'Rever respostas',                       en: 'Review answers' },
   required:     { pt: 'Escolha uma opção para continuar.',     en: 'Pick one option to continue.' },
-  resumed:      { pt: 'Você já tinha respostas aqui.',          en: 'You already had answers here.' },
   optional:     { pt: 'opcional',                              en: 'optional' },
   multiHint:    { pt: 'Pode marcar mais de uma.',              en: 'You can pick more than one.' },
   corpusChip:   { pt: '{n} de 60 estudos',                     en: '{n} of 60 studies' },
