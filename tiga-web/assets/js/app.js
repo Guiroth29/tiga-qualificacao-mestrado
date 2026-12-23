@@ -259,6 +259,7 @@
     // SVG não tem a propriedade .hidden: é preciso mexer no atributo.
     $('#icon-moon').toggleAttribute('hidden', dark);
     $('#icon-sun').toggleAttribute('hidden', !dark);
+    flow.paint();
     const btn = $('#theme-toggle');
     if (btn) {
       btn.setAttribute('aria-label', dark ? ui('themeLight') : ui('themeDark'));
@@ -516,6 +517,84 @@
     counting.clear();
     document.getAnimations?.().forEach(a => { try { a.finish(); } catch (_) { a.cancel(); } });
   }
+
+  /* --- Fundo fluido -------------------------------------------------------
+     Manchas de cor que se dobram umas nas outras e correm com a rolagem. São
+     cerca de 6 mil pixels por quadro, sem biblioteca. Parado com movimento
+     reduzido ou aba oculta; na tela de toque, só anda com a rolagem. */
+  const flow = (() => {
+    const canvas = $('#flow');
+    const pen = canvas.getContext('2d');
+    const TOUCH = matchMedia('(pointer: coarse)');
+    let img, colors, frame = 0, last = 0, time = 0, pos = 0;
+    const goal = () => scrollY * .0011;
+    const soft = (lo, hi, v) => { const x = Math.min(1, Math.max(0, (v - lo) / (hi - lo))); return x * x * (3 - 2 * x); };
+    function draw() {
+      const { width: w, height: h, data } = img;
+      const [base, one, two, three] = colors;
+      const { sin } = Math;
+      for (let j = 0, k = 0; j < h; j++) {
+        for (let i = 0; i < w; i++, k += 4) {
+          // Coordenadas pela altura da tela: as formas têm o mesmo tamanho em pé ou deitada.
+          const x = i / h * 1.5, y = j / h * 1.5 + pos;
+          let u = x + .55 * sin(y * 1.9 + time * .23 + 1.3) + .3 * sin(y * .8 - pos * .9);
+          let v = y + .55 * sin(x * 1.7 - time * .19) + .25 * sin(u * 2.3 + pos * 1.4);
+          u += .32 * sin(v * 2.9 + time * .17);
+          v += .32 * sin(u * 2.4 - time * .21);
+          const a = soft(.42, .95, .5 + .5 * sin(u * 1.7 + v * 1.2));
+          const b = soft(.5, 1, .5 + .5 * sin(u * 1.3 - v * 1.9 + 2));
+          const c = soft(.72, 1, .5 + .5 * sin(v * 1.5 - u * .9 + 4)) * .85;
+          for (let n = 0; n < 3; n++) {
+            let q = base[n] + (one[n] - base[n]) * a;
+            q += (two[n] - q) * b;
+            data[k + n] = q + (three[n] - q) * c;
+          }
+          data[k + 3] = 255;
+        }
+      }
+      pen.putImageData(img, 0, 0);
+    }
+    function tick(now) {
+      frame = 0;
+      const gap = goal() - pos;
+      const scrolling = Math.abs(gap) > .0005;
+      // Sem rolagem, a deriva é lenta: 30 quadros por segundo bastam.
+      if (scrolling || now - last > 32) {
+        const dt = Math.min(now - last, 60) / 1000;
+        pos += gap * Math.min(1, dt * 5);
+        time += dt;
+        last = now;
+        draw();
+      }
+      if (scrolling || !TOUCH.matches) wake();
+    }
+    function wake() {
+      if (img && !frame && !CALM.matches && !document.hidden) frame = requestAnimationFrame(tick);
+    }
+    function paint() {
+      if (!pen) return;
+      const css = getComputedStyle(document.documentElement);
+      colors = ['--ground', '--flow-1', '--flow-2', '--flow-3'].map(name => {
+        const hex = css.getPropertyValue(name).trim();
+        return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+      });
+      const ratio = (innerWidth || 1) / (innerHeight || 1);  // zero dentro de moldura oculta
+      const h = Math.round(Math.min(150, Math.max(30, Math.sqrt(6000 / ratio))));
+      const w = Math.round(6000 / h);
+      if (img?.width !== w || img?.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        img = pen.createImageData(w, h);
+      }
+      draw();
+      wake();
+    }
+    addEventListener('resize', paint);
+    addEventListener('scroll', wake, { passive: true });
+    document.addEventListener('visibilitychange', wake);
+    CALM.addEventListener('change', wake);
+    return { paint };
+  })();
 
   /* --- Home extras ----------------------------------------------------- */
   function renderHow() {
