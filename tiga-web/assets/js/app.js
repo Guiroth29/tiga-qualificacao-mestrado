@@ -1703,7 +1703,7 @@
     todoNow = todo.map(x => ({ ...x, key: doneKey(answers, x.id, x.level) }));
     const done = new Set(doneList());
     const todoHTML = todo.length
-      ? `<p class="todo-hint">${ui('todoHint')}</p><ol class="todo">${todoNow.map(x => `<li data-level="${x.level}"><div class="todo-row"><label class="todo-check"><input type="checkbox" data-done="${x.key}"${done.has(x.key) ? ' checked' : ''}><strong>${t(x.title)}</strong></label><span class="level-pill">${levelLabel(x.level)}</span></div><span>${t(x.text)}</span></li>`).join('')}</ol>`
+      ? `<p class="todo-hint">${ui('todoHint')}</p><ol class="todo">${todoNow.map(x => `<li data-level="${x.level}"><div class="todo-row"><label class="todo-check"><input type="checkbox" data-done="${x.key}"${done.has(x.key) ? ' checked' : ''}><strong>${t(x.title)}</strong></label><span class="level-pill">${levelLabel(x.level)}</span></div><span>${t(x.text)}</span></li>`).join('')}</ol><button type="button" class="btn btn-ghost todo-team" data-team>${ui('teamCopy')}</button>`
       : `<p class="rec-empty">${ui('todoNone')}</p>`;
     const formal = key => `<small class="formal-name expert-only">${ui(key)}</small>`;
 
@@ -1913,6 +1913,27 @@
     }
   }
 
+  /* Texto curto para colar numa conversa com a equipe. */
+  async function copyTeam(btn) {
+    const badge = badgeOf(scores(state.answers));
+    const done = new Set(doneList());
+    const text = [
+      `TIGA: ${state.projectName || ui('teamUnnamed')}`,
+      ui(badge === 'low' ? 'badgeLow' : badge === 'high' ? 'badgeHigh' : 'badgeMid'),
+      '',
+      ui('todoTitle') + ':',
+      ...todoNow.map((x, i) => `${i + 1}. ${t(x.title)} (${levelLabel(x.level)}${done.has(x.key) ? `, ${ui('teamDone')}` : ''}): ${t(x.text)}`),
+      '',
+      'https://guiroth29.github.io/tiga-qualificacao-mestrado/'
+    ].join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      flash(btn, 'teamCopied', 'teamCopy');
+    } catch (_) {
+      ask(ui('copyFail'));
+    }
+  }
+
   /* Redesenha o formulário sem tirar o foco de quem navega por teclado. */
   function rerender(input) {
     const key = i => `${i.name}=${i.value}`;
@@ -1997,6 +2018,8 @@
       }
       if (e.target.closest('[data-edit]')) { editSheet(); return; }
       if (e.target.closest('[data-restart]')) { restart(); return; }
+      const team = e.target.closest('[data-team]');
+      if (team) { copyTeam(team); return; }
       const copy = e.target.closest('[data-copy]');
       if (copy) { copySheet(copy); return; }
       const get = e.target.closest('[data-get]');
