@@ -88,6 +88,7 @@
     otherModel: '',
     components: '',
     study: null,  // null = ainda sem escolha entre projeto e estudo
+    sheetId: '',  // ficha guardada que estas respostas atualizam ao salvar
     error: false,
     open: null,   // exemplo ou ficha guardada em exibição: { kind, id }
     draft: null   // respostas da pessoa enquanto outra ficha está aberta
@@ -124,6 +125,7 @@
       projectName: saved.projectName || '',
       otherModel: saved.otherModel || '',
       components: saved.components || '',
+      sheetId: saved.sheetId || '',
       study: typeof saved.study === 'boolean' ? saved.study : null
     };
   }
@@ -132,16 +134,16 @@
     try { window[area].setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; }
   }
   function currentDraft() {
-    const { answers, projectName, otherModel, components, study } = state;
-    return { answers, projectName, otherModel, components, study };
+    const { answers, projectName, otherModel, components, study, sheetId } = state;
+    return { answers, projectName, otherModel, components, study, sheetId };
   }
   function persist() {
     store(STORAGE, { lang: state.lang, theme: state.theme, expert: state.expert });
     store(DRAFT, state.draft || currentDraft(), 'sessionStorage');
   }
 
-  function fingerprint(answers, name, other, components) {
-    return JSON.stringify({ a: answers, n: name || '', o: other || '', c: components || undefined });
+  function fingerprint({ answers, projectName, otherModel, components }) {
+    return JSON.stringify({ a: answers, n: projectName || '', o: otherModel || '', c: components || undefined });
   }
   /* Fichas guardadas: só estas três funções tocam o armazenamento. São
      assíncronas para que trocar o localStorage por um servidor não mude o resto.
@@ -163,12 +165,13 @@
     },
     async remove(id) { return store(HISTORY, (await sheets.list()).filter(x => x.id !== id)); }
   };
-  async function saveCurrentSheet() {
+  /* Atualiza a ficha de onde as respostas vieram; sem ela, ou com asNew, cria outra. */
+  async function saveCurrentSheet(asNew) {
     const s = scores(state.answers);
-    const fp = fingerprint(state.answers, state.projectName, state.otherModel, state.components);
-    const old = (await sheets.list()).find(x => x.fp === fp);
+    const fp = fingerprint(state);
+    const old = asNew ? null : (await sheets.list()).find(x => state.sheetId ? x.id === state.sheetId : x.fp === fp);
     const now = new Date().toISOString();
-    return sheets.save({
+    const sheet = {
       id: old?.id || 'h-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       fp,
       createdAt: old?.createdAt || now,
@@ -180,7 +183,27 @@
       answers: JSON.parse(JSON.stringify(state.answers)),
       scores: s,
       badge: badgeOf(s)
-    });
+    };
+    if (!await sheets.save(sheet)) return false;
+    state.sheetId = sheet.id;
+    persist();
+    return true;
+  }
+  /* Botões de salvar, na ficha e no formulário. */
+  async function pressSave(btn, asNew) {
+    const gap = FORM_STEPS.find(n => !stepValid(n));
+    if (gap) {
+      if (gap !== state.step) goStep(gap);
+      showMissing();
+      return;
+    }
+    if (!await saveCurrentSheet(asNew)) { ask(ui('histFail')); return; }
+    const place = Math.max(0, $$('#result-root .sheet-actions').indexOf(btn.closest('.sheet-actions')));
+    if (state.view === 'form') showView('result');
+    $$('#result-root .sheet-actions').forEach((bar, i) => { bar.innerHTML = actionsHTML(i > 0); });
+    const again = $$('#result-root [data-save]')[place];
+    again.focus({ preventScroll: true });
+    flash(again, 'histSaved', 'histUpdate');
   }
 
   /* Pergunta ou aviso dentro da página. Sem o texto do botão "yes", só avisa. */
@@ -203,7 +226,7 @@
       return c && { answers: { ...c.answers }, projectName: c.name, otherModel: '', components: '', study: true };
     }
     const item = (await sheets.list()).find(x => x.id === id);
-    return item && draftFrom(item);
+    return item && draftFrom({ ...item, sheetId: id });
   }
   async function openSheet(ref, opts) {
     const data = await sheetData(ref);
@@ -220,13 +243,17 @@
     Object.assign(state, state.draft);
     state.open = state.draft = null;
   }
-  /* "Rever respostas" em ficha aberta: ela passa a ser o rascunho. */
-  async function editSheet() {
-    if (state.open) {
-      const mine = state.draft.answers;
-      const replaces = hasAnswers(mine) && JSON.stringify(mine) !== JSON.stringify(state.answers);
-      if (replaces && !await ask(ui('adoptConfirm'), ui('next'))) return;
-      state.open = state.draft = null;
+  /* A ficha aberta, ou a indicada na lista, passa a ser o rascunho. Só pergunta
+     antes quando isso apagaria respostas que ainda não foram guardadas. */
+  async function editSheet(id) {
+    const next = id ? await sheetData({ kind: 'hist', id }) : state.open && currentDraft();
+    if (next) {
+      const mine = state.draft || currentDraft();
+      const kept = (await sheets.list()).some(x => x.id === mine.sheetId && x.fp === fingerprint(mine));
+      if (hasAnswers(mine.answers) && !kept && fingerprint(mine) !== fingerprint(next)
+        && !await ask(ui('adoptConfirm'), ui('next'))) return;
+      leaveSheet();
+      Object.assign(state, next);
       persist();
     }
     goStep(1);
@@ -270,6 +297,7 @@
         <p class="hist-when">${ui('histWhen').replace('{d}', formatWhen(item.savedAt))}</p>
         <div class="hist-foot">
           <button type="button" class="btn btn-primary" data-hist-open="${item.id}">${ui('histOpen')}</button>
+          <button type="button" class="btn btn-ghost" data-hist-edit="${item.id}">${ui('histEdit')}</button>
           <button type="button" class="btn btn-quiet" data-hist-del="${item.id}">${ui('histDelete')}</button>
         </div>
       </article>`;
@@ -972,6 +1000,7 @@
         <p class="eyebrow">${ui(state.study ? 'formTitleStudy' : 'formTitle')} · ${ui('stepOf').replace('{n}', state.step).replace('{total}', STEPS.length)}</p>
         <h1 class="step-title">${t(titles[state.step])}</h1>
         ${state.step === 4 ? `<p class="step-lead">${ui('silenceLead')}</p>` : ''}
+        ${state.sheetId ? `<p class="step-lead">${ui('editing')}</p>` : ''}
         ${state.step === 1 ? `<p class="expert-note">${ui('expertNudge')}</p>` : ''}
       </header>
       ${nameField}
@@ -980,6 +1009,7 @@
       <div class="form-nav">
         <button type="button" class="btn btn-ghost" data-back>${ui('back')}</button>
         <span class="spacer"></span>
+        ${state.sheetId ? `<button type="button" class="btn btn-ghost" data-save>${ui('histUpdate')}</button>` : ''}
         <button type="button" class="btn btn-primary" data-next>${last ? ui('seeResult') : ui('next')}</button>
       </div>`;
     markTerms();
@@ -1212,6 +1242,20 @@
     return lines.filter(Boolean).join('\n');
   }
 
+  /* Ficha guardada em consulta só oferece editar: não há o que salvar nela. */
+  function actionsHTML(full) {
+    const btn = (attr, kind, key) => `<button type="button" class="btn btn-${kind}" ${attr}>${ui(key)}</button>`;
+    const kept = state.open?.kind === 'hist';
+    return [
+      kept ? btn('data-edit', 'primary', 'histEdit') : btn('data-save', 'primary', state.sheetId ? 'histUpdate' : 'histSave'),
+      !kept && state.sheetId ? btn('data-save-new', 'ghost', 'histSaveNew') : '',
+      full ? btn('data-copy', 'ghost', 'copySheet') + btn('data-csv', 'ghost', 'csvSheet') : '',
+      btn('data-print', 'ghost', 'printSheet'),
+      kept ? '' : btn('data-edit', 'ghost', 'edit'),
+      full ? (state.open ? btn('data-go="form"', 'quiet', 'heroCta') : btn('data-restart', 'quiet', 'restart')) : ''
+    ].join('');
+  }
+
   function renderResult(answers) {
     const s = scores(answers);
     const badge = badgeOf(s);
@@ -1247,9 +1291,6 @@
         <button type="button" class="btn btn-quiet" data-example="${c.id}">${ui('openCase')}</button>
       </article>`;
     }).join('');
-    const save = `<button type="button" class="btn btn-primary" data-save>${ui('histSave')}</button>`;
-    const print = `<button type="button" class="btn btn-ghost" data-print>${ui('printSheet')}</button>`;
-    const edit = `<button type="button" class="btn btn-ghost" data-edit>${ui('edit')}</button>`;
 
     $('#result-root').innerHTML = `
       <header class="result-head">
@@ -1260,7 +1301,7 @@
           <span class="badge-name">${ui(badge === 'low' ? 'badgeLow' : badge === 'high' ? 'badgeHigh' : 'badgeMid')}</span>
           <span class="badge-desc">${ui(badge === 'low' ? 'badgeLowD' : badge === 'high' ? 'badgeHighD' : 'badgeMidD')}</span>
         </div>
-        <div class="sheet-actions">${save}${print}${edit}</div>
+        <div class="sheet-actions">${actionsHTML()}</div>
       </header>
 
       <div class="gauges">
@@ -1335,16 +1376,7 @@
         <h2>${ui('sheetTitle')}</h2>
         <p class="lead">${ui('sheetLead')}</p>
         ${sheetHTML(answers)}
-        <div class="sheet-actions">
-          ${save}
-          <button type="button" class="btn btn-ghost" data-copy>${ui('copySheet')}</button>
-          <button type="button" class="btn btn-ghost" data-csv>${ui('csvSheet')}</button>
-          ${print}
-          ${edit}
-          ${state.open
-            ? `<button type="button" class="btn btn-quiet" data-go="form">${ui('heroCta')}</button>`
-            : `<button type="button" class="btn btn-quiet" data-restart>${ui('restart')}</button>`}
-        </div>
+        <div class="sheet-actions">${actionsHTML(true)}</div>
       </section>`;
   }
 
@@ -1514,13 +1546,12 @@
       if (copy) { copySheet(copy); return; }
       if (e.target.closest('[data-csv]')) { downloadCsv(); return; }
       if (e.target.closest('[data-print]')) { window.print(); return; }
-      const save = e.target.closest('[data-save]');
-      if (save) {
-        saveCurrentSheet().then(done => { if (done) flash(save, 'histSaved', 'histSave'); else ask(ui('histFail')); });
-        return;
-      }
+      const save = e.target.closest('[data-save], [data-save-new]');
+      if (save) { pressSave(save, save.hasAttribute('data-save-new')); return; }
       const hop = e.target.closest('[data-hist-open]');
       if (hop) { openSheet({ kind: 'hist', id: hop.dataset.histOpen }); return; }
+      const hedit = e.target.closest('[data-hist-edit]');
+      if (hedit) { editSheet(hedit.dataset.histEdit); return; }
       const hdel = e.target.closest('[data-hist-del]');
       if (hdel) { deleteHistory(hdel.dataset.histDel); return; }
     });
