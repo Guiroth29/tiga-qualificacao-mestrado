@@ -420,16 +420,17 @@
 
   /* Regra em dois passos: primeiro se o tema foi discutido, depois o nível. */
   function gatedBlock(facet) {
+    const gate = { ...facet.gate, ...(state.study && STUDY[facet.id].gate) };
     const value = state.answers[facet.id];
     const open = state.answers[`${facet.id}Gate`] === 'yes' || (!!value && value !== facet.gate.value);
     const closed = value === facet.gate.value;
     const choice = (id, checked) => `<label class="opt" data-multi="false">
       <input class="opt-input" type="radio" name="${facet.id}Gate" value="${id}" ${checked ? 'checked' : ''}>
       <span class="opt-inner"><span class="opt-mark">${icon('check')}</span><span class="opt-glyph">${icon(id === 'yes' ? 'check' : 'minus')}</span>
-        <span><span class="opt-label">${ui(id)}</span></span></span></label>`;
-    return `<p class="field-label opts-title">${t(facet.gate.question)}</p>`
+        <span><span class="opt-label">${ui(id)}</span><span class="opt-desc">${t(gate[id])}</span></span></span></label>`;
+    return `<p class="field-label opts-title">${t(gate.question)}</p>`
       + choice('yes', open) + choice('no', closed)
-      + (open ? `<hr class="opts-title">` + facet.options.filter(o => o.id !== facet.gate.value).map(o => optionCard(facet, o)).join('') : '');
+      + (open ? `<hr class="opts-title"><p class="field-label opts-title">${t(gate.then)}</p>` + facet.options.filter(o => o.id !== facet.gate.value).map(o => optionCard(facet, o)).join('') : '');
   }
 
   function setGate(facet, choice) {
@@ -1071,7 +1072,7 @@
       1: { pt: 'Etapa da produção', en: 'Production stage' },
       2: { pt: 'Decisão criativa', en: 'Creative decision' },
       3: { pt: 'O que a ferramenta exige', en: 'What the tool demands' },
-      4: { pt: 'O que isso custa para as pessoas', en: 'What that costs people' }
+      4: { pt: 'Efeitos sobre as pessoas e o público', en: 'Effects on people and the audience' }
     };
     const nameField = state.step === 1 ? `
       <div class="qblock">
