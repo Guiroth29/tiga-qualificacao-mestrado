@@ -15,6 +15,7 @@ const UI = {
   glossTerm:    { pt: 'Ver no glossário',                      en: 'See in the glossary' },
   navBuilt:     { pt: 'Como a TIGA foi construída?',           en: 'How was TIGA built?' },
   navAbout:     { pt: 'Sobre',                                 en: 'About' },
+  paperLink:    { pt: 'Artigo publicado (DOI)',                en: 'Published paper (DOI)' },
   navContact:   { pt: 'Contato',                               en: 'Contact' },
   navSections:  { pt: 'Seções',                                en: 'Sections' },
   langGroup:    { pt: 'Idioma',                                en: 'Language' },
@@ -367,7 +368,8 @@ const CONTACT = {
     { label: { pt: 'E-mail da universidade', en: 'University e-mail' }, text: 'guilherme.roth@ufpr.br', href: 'mailto:guilherme.roth@ufpr.br' },
     { label: { pt: 'E-mail pessoal', en: 'Personal e-mail' }, text: 'guiroth29@gmail.com', href: 'mailto:guiroth29@gmail.com' },
     { label: { pt: 'Telefone', en: 'Phone' }, text: '+55 (41) 99277-2907', href: 'tel:+5541992772907' },
-    { label: { pt: 'GitHub', en: 'GitHub' }, text: 'github.com/Guiroth29', href: 'https://github.com/Guiroth29' }
+    { label: { pt: 'GitHub', en: 'GitHub' }, text: 'github.com/Guiroth29', href: 'https://github.com/Guiroth29' },
+    { label: { pt: 'Artigo publicado (DOI)', en: 'Published paper (DOI)' }, text: '10.5753/webmedia.2026.29899', href: 'https://doi.org/10.5753/webmedia.2026.29899' }
   ]
 };
 
