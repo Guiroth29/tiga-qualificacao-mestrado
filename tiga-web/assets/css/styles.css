@@ -915,6 +915,11 @@ html[data-expert="on"] .sheet-k { display: flex; flex-wrap: wrap; align-items: c
 
 /* Textos corridos acompanham a largura da página. */
 .about, .about .lead, .how-lead, .gloss-list { max-width: none; }
+.lead, .hero-lead, .step-lead, .result-sub, .sample-note { max-width: none; }
+
+/* Rodapé sempre no fim da janela, mesmo com pouco conteúdo. */
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+main { flex: 1 0 auto; }
 
 /* Telas de 320 px: os vereditos não podem passar da largura. */
 .verdicts { grid-template-columns: minmax(0, 1fr); }
