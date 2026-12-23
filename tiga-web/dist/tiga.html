@@ -1453,6 +1453,7 @@ main { flex: 1 0 auto; }
         <p class="mark">TIGA</p>
         <p data-i18n="footerCredit"></p>
         <p data-i18n="footerAuthor"></p>
+        <p><a class="link-btn" href="https://doi.org/10.5753/webmedia.2026.29899" target="_blank" rel="noopener" data-i18n="paperLink"></a></p>
       </div>
       <div>
         <p data-i18n="footerNote"></p>
@@ -1508,6 +1509,7 @@ const UI = {
   glossTerm:    { pt: 'Ver no glossário',                      en: 'See in the glossary' },
   navBuilt:     { pt: 'Como a TIGA foi construída?',           en: 'How was TIGA built?' },
   navAbout:     { pt: 'Sobre',                                 en: 'About' },
+  paperLink:    { pt: 'Artigo publicado (DOI)',                en: 'Published paper (DOI)' },
   navContact:   { pt: 'Contato',                               en: 'Contact' },
   navSections:  { pt: 'Seções',                                en: 'Sections' },
   langGroup:    { pt: 'Idioma',                                en: 'Language' },
@@ -1860,7 +1862,8 @@ const CONTACT = {
     { label: { pt: 'E-mail da universidade', en: 'University e-mail' }, text: 'guilherme.roth@ufpr.br', href: 'mailto:guilherme.roth@ufpr.br' },
     { label: { pt: 'E-mail pessoal', en: 'Personal e-mail' }, text: 'guiroth29@gmail.com', href: 'mailto:guiroth29@gmail.com' },
     { label: { pt: 'Telefone', en: 'Phone' }, text: '+55 (41) 99277-2907', href: 'tel:+5541992772907' },
-    { label: { pt: 'GitHub', en: 'GitHub' }, text: 'github.com/Guiroth29', href: 'https://github.com/Guiroth29' }
+    { label: { pt: 'GitHub', en: 'GitHub' }, text: 'github.com/Guiroth29', href: 'https://github.com/Guiroth29' },
+    { label: { pt: 'Artigo publicado (DOI)', en: 'Published paper (DOI)' }, text: '10.5753/webmedia.2026.29899', href: 'https://doi.org/10.5753/webmedia.2026.29899' }
   ]
 };
 
@@ -4812,6 +4815,7 @@ const Cloud = (() => {
       <p class="lead">${t(ABOUT.lead)}</p>
       <p>${t(ABOUT.p1)}</p>
       <p>${t(ABOUT.p2)}</p>
+      <p><a href="https://doi.org/10.5753/webmedia.2026.29899" target="_blank" rel="noopener">${ui('paperLink')}: 10.5753/webmedia.2026.29899</a></p>
       <p><button type="button" class="btn btn-ghost" data-go="built">${ui('navBuilt')}</button></p>
       <p class="about-credit">${t(ABOUT.author)}</p>`;
   }

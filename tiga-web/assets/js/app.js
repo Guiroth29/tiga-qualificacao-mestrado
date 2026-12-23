@@ -1127,6 +1127,7 @@
       <p class="lead">${t(ABOUT.lead)}</p>
       <p>${t(ABOUT.p1)}</p>
       <p>${t(ABOUT.p2)}</p>
+      <p><a href="https://doi.org/10.5753/webmedia.2026.29899" target="_blank" rel="noopener">${ui('paperLink')}: 10.5753/webmedia.2026.29899</a></p>
       <p><button type="button" class="btn btn-ghost" data-go="built">${ui('navBuilt')}</button></p>
       <p class="about-credit">${t(ABOUT.author)}</p>`;
   }
