@@ -1728,7 +1728,7 @@
         <p class="note">${t(c.note)}</p>
         <div class="case-meta">
           <span class="tag">${ui('sampleRole')}: ${auto ? t(auto.formal) : ''}</span>
-          <span class="tag">${ui('gaugeSocial')} ${cs.social}</span>
+          <span class="tag">${ui('gaugeSocial')}: ${cs.social} ${ui('costOf')}</span>
         </div>
         <button type="button" class="btn btn-quiet" data-example="${c.id}">${ui('openCase')}</button>
       </article>`;

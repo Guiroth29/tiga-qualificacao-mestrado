@@ -42,7 +42,7 @@ const UI = {
   termHint:     { pt: 'Palavras com pontinhos embaixo, como prompt, têm explicação: clique ou toque nelas.', en: 'Words with dots underneath, like prompt, have an explanation: click or tap them.' },
   heroCta:      { pt: 'Classificar meu projeto',               en: 'Classify my project' },
   heroResume:   { pt: 'Continuar a que comecei',               en: 'Continue the one I started' },
-  heroTime:     { pt: 'Leva cerca de 4 minutos para classificar o seu projeto/ferramenta/artigo', en: 'Takes about 4 minutes to classify your project/tool/paper' },
+  heroTime: { pt: 'Leva cerca de 4 minutos e serve para um projeto seu, uma ferramenta ou um artigo científico', en: 'Takes about 4 minutes and works for a project of yours, a tool or a scientific paper' },
 
   sampleLabel:  { pt: 'Exemplo com um estudo real', en: 'Example from a real study' },
   sampleNote:   { pt: 'De 0 a 100: quanto maior, mais cuidado o uso pede. Sua ficha terá este formato.', en: 'From 0 to 100: the higher, the more care the use calls for. Your sheet will look like this.' },
@@ -53,7 +53,7 @@ const UI = {
   howTitle:     { pt: 'Como funciona',                         en: 'How it works' },
   howLead:      { pt: 'Quatro passos de perguntas de marcar e, no quinto, a ficha pronta.', en: 'Four steps of tick-box questions and, in the fifth, the finished sheet.' },
   whatIsTitle:  { pt: 'O que é uma taxonomia', en: 'What a taxonomy is' },
-  whatIsBody:   { pt: 'Uma ficha técnica padronizada. Como os campos são sempre os mesmos, dá para comparar dois projetos, dois estudos ou duas ferramentas lado a lado.', en: 'A standardised spec sheet. Because the fields are always the same, you can compare two projects, two studies or two tools side by side.' },
+  whatIsBody: { pt: 'Um jeito padronizado de classificar. Como as perguntas e as opções são sempre as mesmas, dá para comparar dois projetos, dois estudos ou duas ferramentas lado a lado.', en: 'A standard way of classifying. Because the questions and the options are always the same, you can compare two projects, two studies or two tools side by side.' },
 
   stepOf:       { pt: 'Passo {n} de {total}',                  en: 'Step {n} of {total}' },
   back:         { pt: 'Voltar',                                en: 'Back' },
@@ -158,7 +158,7 @@ const UI = {
   todoMoreOne: { pt: 'Estes são os 3 pontos mais urgentes. Há mais 1 tema para resolver: {list}.', en: 'These are the 3 most urgent points. There is 1 more topic to settle: {list}.' },
   todoMoreMany: { pt: 'Estes são os 3 pontos mais urgentes. Há mais {n} temas para resolver: {list}.', en: 'These are the 3 most urgent points. There are {n} more topics to settle: {list}.' },
   todoMoreGo: { pt: 'Ver todos os problemas', en: 'See all the problems' },
-  detailsOpen:  { pt: 'Ver detalhes: números, gráficos e explicações', en: 'See details: numbers, charts and explanations' },
+  detailsOpen: { pt: 'Ver detalhes: todos os problemas, os três números e a ficha completa', en: 'See details: all the problems, the three numbers and the full sheet' },
   familyAuto:   { pt: 'Sugerimos esta resposta pela ferramenta que você marcou. Pode trocar.', en: 'We suggested this answer from the tool you ticked. You can change it.' },
 
   glossSearch:  { pt: 'Buscar um termo',                       en: 'Search for a term' },
@@ -204,7 +204,7 @@ const UI = {
   formTitle:    { pt: 'Classificar projeto',                   en: 'Classify a project' },
   formTitleStudy: { pt: 'Classificar estudo',                  en: 'Classify a study' },
   otherLabel:   { pt: 'Outro modelo ou ferramenta que cria o material', en: 'Another model or tool that creates the material' },
-  mainLabel:    { pt: 'Problema principal',                    en: 'Main problem' },
+  mainLabel: { pt: 'Problema principal: escolha um', en: 'Main problem: pick one' },
   secondLabel:  { pt: 'Problema secundário (opcional)',        en: 'Secondary problem (optional)' },
   noSecond:     { pt: 'Nenhum',                                en: 'None' },
   yes:          { pt: 'Sim',                                    en: 'Yes' },
@@ -815,8 +815,8 @@ const FACETS = [
   {
     id: 'baseModel', dim: 'technical', sq: 'SQ13', step: 3, multi: true, required: false,
     icon: 'box', allowOther: true,
-    question: { pt: 'Qual ferramenta ou modelo você usa?',
-                en: 'Which tool or model do you use?' },
+    question: { pt: 'Qual ferramenta de IA você usa?',
+                en: 'Which AI tool do you use?' },
     hint:     { pt: 'Marque só o que cria o material. A versão não importa. Programas que apenas ajudam vão no último campo.',
                 en: 'Tick only what creates the material. The version does not matter. Programs that only help go in the last field.' },
     formalName: { pt: 'Modelo base', en: 'Base model' },
@@ -891,10 +891,10 @@ const FACETS = [
   {
     id: 'infra', dim: 'technical', sq: 'SQ11', step: 3, multi: false, required: true,
     icon: 'server',
-    question: { pt: 'Onde o processamento acontece?',
-                en: 'Where does the processing happen?' },
-    hint:     { pt: 'Onde a IA trabalha, não se você paga. ChatGPT, Claude ou Gemini pelo site ou aplicativo, grátis ou com assinatura: marque a segunda.',
-                en: 'Where the AI does its work, not whether you pay. ChatGPT, Claude or Gemini on the website or app, free or subscribed: pick the second.' },
+    question: { pt: 'Onde a IA funciona: no seu computador ou na internet?',
+                en: 'Where does the AI run: on your computer or online?' },
+    hint:     { pt: 'Não importa se você paga. Se usa ChatGPT, Claude ou Gemini pelo site ou aplicativo, grátis ou com assinatura, marque “Na internet”.',
+                en: 'It does not matter whether you pay. If you use ChatGPT, Claude or Gemini on the website or app, free or subscribed, pick “Online”.' },
     formalName: { pt: 'Infraestrutura', en: 'Infrastructure' },
     help:     { pt: 'Atribuída por onde ocorre o processamento do modelo. Local: roda em máquina do usuário. Nuvem: acessado por API ou serviço remoto. Híbrido: combina os dois.',
                 en: 'Assigned by where model processing occurs. Local: runs on the user’s machine. Cloud: accessed by API or remote service. Hybrid: combines both.' },
@@ -903,7 +903,7 @@ const FACETS = [
         desc: { pt: 'Você baixou a IA e ela funciona até sem internet. Exige placa de vídeo potente.',
                 en: 'You downloaded the AI and it works even offline. Requires a powerful graphics card.' },
         formal: { pt: 'Local', en: 'Local' }, icon: 'desktop', score: 65 },
-      { id: 'cloud', label: { pt: 'Na internet, nos computadores da empresa', en: 'Online, on the company’s computers' },
+      { id: 'cloud', label: { pt: 'Na internet, nos computadores da empresa dona da IA', en: 'Online, on the computers of the company that owns the AI' },
         desc: { pt: 'Você usa por site ou aplicativo, grátis ou pago, e precisa de internet.',
                 en: 'You use it on a website or app, free or paid, and need an internet connection.' },
         formal: { pt: 'Nuvem', en: 'Cloud' }, icon: 'cloud', score: 45 },
@@ -989,8 +989,8 @@ const FACETS = [
                 en: 'Nobody on the team can confidently claim to be its author.' },
         formal: { pt: 'Alto', en: 'High' }, icon: 'ghost', score: 90 },
       { id: 'unreported', label: { pt: 'Ainda não paramos para pensar nisso', en: 'We have not stopped to think about it yet' },
-        desc: { pt: 'Não é o mesmo que risco baixo: é uma frente ainda em aberto.',
-                en: 'This is not the same as low risk: it is a front still left open.' },
+        desc: { pt: 'Não é o mesmo que risco baixo: o assunto continua em aberto.',
+                en: 'This is not the same as low risk: the topic is still open.' },
         formal: { pt: 'Não reportado', en: 'Not reported' }, icon: 'question', score: 65, silence: true }
     ]
   },
@@ -1156,7 +1156,7 @@ const STUDY = {
     hint:     { pt: 'Marque tudo o que ele gera como resultado final.', en: 'Tick everything it generates as a final result.' }
   },
   infra: {
-    question: { pt: 'Onde o processamento acontece, segundo o estudo?', en: 'Where does the processing happen, according to the study?' },
+    question: { pt: 'Onde a IA funciona, segundo o estudo: na máquina de quem usa ou na internet?', en: 'Where does the AI run, according to the study: on the user’s machine or online?' },
     hint:     { pt: 'Placa de vídeo da própria equipe indica máquina local. Serviço on-line ou API indica servidor remoto.', en: 'The team’s own graphics card points to a local machine. An online service or API points to a remote server.' }
   },
   bottleneck: {
