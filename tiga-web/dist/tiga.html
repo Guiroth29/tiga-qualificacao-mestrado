@@ -394,6 +394,7 @@ html[data-scrolled] .app-header::before { opacity: 1; }
   width: 1.6rem; height: 1.6rem; flex: none; display: grid; place-items: center; border-radius: 50%;
   background: var(--accent); color: var(--accent-ink); font-weight: 700;
 }
+.acct-photo { width: 1.6rem; height: 1.6rem; flex: none; border-radius: 50%; object-fit: cover; }
 .acct-label { white-space: nowrap; max-width: 22ch; overflow: hidden; text-overflow: ellipsis; }
 /* Em tela estreita sobra o ícone; o nome do botão segue no aria-label. */
 @container page (max-width: 60rem) {
@@ -1915,8 +1916,8 @@ const PRIVACY = {
   },
   blocks: [
     { title: { pt: 'O que guardamos', en: 'What we store' },
-      body: { pt: 'Só quando você entra com o Google: seu e-mail, seu nome e o endereço da foto da conta Google (a ferramenta não mostra a foto); o perfil que você preencher (nome, função e instituição); e as fichas que você guardar, com o que escreveu nelas. Não recebemos a sua senha. Evite escrever nas fichas dados pessoais de outras pessoas.',
-              en: 'Only when you sign in with Google: your e-mail, your name and the address of your Google account photo (the tool does not display the photo); the profile you fill in (name, role and institution); and the sheets you save, with what you wrote in them. We never receive your password. Avoid writing other people’s personal data in your sheets.' } },
+      body: { pt: 'Só quando você entra com o Google: seu e-mail, seu nome e o endereço da foto da conta Google (a foto é carregada do Google e aparece só para você, no botão da conta); o perfil que você preencher (nome, função e instituição); e as fichas que você guardar, com o que escreveu nelas. Não recebemos a sua senha. Evite escrever nas fichas dados pessoais de outras pessoas.',
+              en: 'Only when you sign in with Google: your e-mail, your name and the address of your Google account photo (the photo is loaded from Google and shown only to you, on the account button); the profile you fill in (name, role and institution); and the sheets you save, with what you wrote in them. We never receive your password. Avoid writing other people’s personal data in your sheets.' } },
     { title: { pt: 'Para quê', en: 'What for' },
       body: { pt: 'Para identificar a sua conta e mostrar as suas fichas em qualquer aparelho. Não há publicidade, venda nem compartilhamento para outros fins.',
               en: 'To identify your account and show your sheets on any device. There is no advertising, sale or sharing for other purposes.' } },
@@ -3553,6 +3554,8 @@ const Cloud = (() => {
   }
 
   /* --- Sessão ----------------------------------------------------------- */
+  // Só aceita a foto se ela vier do próprio Google.
+  const photoOf = url => /^https:\/\/[a-z0-9-]+\.googleusercontent\.com\/[^"'<>\s]+$/i.test(url || '') ? url : '';
   function keep(data) {
     const u = data.user || {};
     const meta = u.user_metadata || {};
@@ -3564,7 +3567,8 @@ const Cloud = (() => {
       user: {
         id: String(u.id),
         email: String(u.email || ''),
-        name: String(before?.name || meta.full_name || meta.name || '')
+        name: String(before?.name || meta.full_name || meta.name || ''),
+        photo: photoOf(meta.avatar_url || meta.picture)
       }
     };
     write(SESSION, session);
@@ -3613,6 +3617,13 @@ const Cloud = (() => {
       await refresh();
       return http(path, { ...opts, token: session.access });
     }
+  }
+
+  /* Quem entrou antes de o botão mostrar a foto: renova a sessão uma vez. */
+  async function syncPhoto() {
+    if (!session || session.user.photo !== undefined) return false;
+    await refresh();
+    return true;
   }
 
   /* --- Entrar e sair ---------------------------------------------------- */
@@ -3819,6 +3830,7 @@ const Cloud = (() => {
   }
 
   return {
+    syncPhoto,
     user, googleOn, signIn, finishSignIn, signOut, sync,
     sheets, profile, saveProfile, deleteAccount,
     takePending, foreignPending,
@@ -4317,6 +4329,15 @@ const Cloud = (() => {
     btn.innerHTML = me
       ? `<span class="acct-initial" data-raw>${escapeHtml([...name][0]?.toUpperCase() || '?')}</span><span class="acct-label" data-raw>${escapeHtml(name.split(/\s+/)[0])}</span>`
       : `${GOOGLE_ICON}<span class="acct-label">${ui('signIn')}</span><span class="acct-short">${ui('signInShort')}</span>`;
+    if (me?.photo) {
+      // A inicial fica até a foto carregar, e continua se ela falhar.
+      const img = new Image();
+      img.className = 'acct-photo';
+      img.alt = '';
+      img.referrerPolicy = 'no-referrer';
+      img.onload = () => btn.querySelector('.acct-initial')?.replaceWith(img);
+      img.src = me.photo;
+    }
   }
   async function askSignIn() {
     if (!await ask(ui('signInNote'), ui('signInGo'), false, { more: true })) return;
@@ -6015,6 +6036,8 @@ const Cloud = (() => {
     };
     narrow.addEventListener('change', placeMenu);
     placeMenu();
+
+    Cloud.syncPhoto().then(ok => { if (ok) renderAccountButton(); }).catch(() => {});
 
     new ResizeObserver(([entry]) => {
       document.documentElement.style.setProperty('--header-h', `${entry.target.offsetHeight}px`);

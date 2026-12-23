@@ -334,8 +334,8 @@ const PRIVACY = {
   },
   blocks: [
     { title: { pt: 'O que guardamos', en: 'What we store' },
-      body: { pt: 'Só quando você entra com o Google: seu e-mail, seu nome e o endereço da foto da conta Google (a ferramenta não mostra a foto); o perfil que você preencher (nome, função e instituição); e as fichas que você guardar, com o que escreveu nelas. Não recebemos a sua senha. Evite escrever nas fichas dados pessoais de outras pessoas.',
-              en: 'Only when you sign in with Google: your e-mail, your name and the address of your Google account photo (the tool does not display the photo); the profile you fill in (name, role and institution); and the sheets you save, with what you wrote in them. We never receive your password. Avoid writing other people’s personal data in your sheets.' } },
+      body: { pt: 'Só quando você entra com o Google: seu e-mail, seu nome e o endereço da foto da conta Google (a foto é carregada do Google e aparece só para você, no botão da conta); o perfil que você preencher (nome, função e instituição); e as fichas que você guardar, com o que escreveu nelas. Não recebemos a sua senha. Evite escrever nas fichas dados pessoais de outras pessoas.',
+              en: 'Only when you sign in with Google: your e-mail, your name and the address of your Google account photo (the photo is loaded from Google and shown only to you, on the account button); the profile you fill in (name, role and institution); and the sheets you save, with what you wrote in them. We never receive your password. Avoid writing other people’s personal data in your sheets.' } },
     { title: { pt: 'Para quê', en: 'What for' },
       body: { pt: 'Para identificar a sua conta e mostrar as suas fichas em qualquer aparelho. Não há publicidade, venda nem compartilhamento para outros fins.',
               en: 'To identify your account and show your sheets on any device. There is no advertising, sale or sharing for other purposes.' } },
