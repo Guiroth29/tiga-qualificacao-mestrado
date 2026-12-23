@@ -137,6 +137,7 @@
       otherModel: saved.otherModel || '',
       components: saved.components || '',
       sheetId: saved.sheetId || '',
+      autoFamily: saved.autoFamily || '',
       study: typeof saved.study === 'boolean' ? saved.study : null
     };
   }
@@ -145,8 +146,8 @@
     try { window[area].setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; }
   }
   function currentDraft() {
-    const { answers, projectName, otherModel, components, study, sheetId } = state;
-    return { answers, projectName, otherModel, components, study, sheetId };
+    const { answers, projectName, otherModel, components, study, sheetId, autoFamily } = state;
+    return { answers, projectName, otherModel, components, study, sheetId, autoFamily };
   }
   function persist() {
     store(STORAGE, { lang: state.lang, theme: state.theme, expert: state.expert, sort: state.sort });
@@ -738,6 +739,24 @@
     persist();
   }
 
+  /* Pelo nome da ferramenta dá para sugerir a tecnologia, a pergunta mais
+     difícil. Vale só para projeto próprio: num estudo, conta o que ele declara. */
+  const FAMILY_OF = { sd: 'diffusion', mj: 'diffusion', dalle: 'diffusion', video: 'diffusion', gpt: 'transformer' };
+  function suggestFamily() {
+    if (state.study) return;
+    const kinds = [...new Set((state.answers.baseModel || []).map(id => FAMILY_OF[id]).filter(Boolean))];
+    const next = kinds.length > 1 ? 'hybrid' : kinds[0] || '';
+    const mine = state.answers.family && state.answers.family !== state.autoFamily;
+    if (mine) return;
+    state.answers.family = next;
+    state.autoFamily = next;
+    const family = FACETS.find(f => f.id === 'family');
+    $$('.opt-input[name="family"]').forEach(i => { i.checked = i.value === next; });
+    const note = $('#family-auto');
+    if (note) note.hidden = !next;
+    if (next && optionOf(family, next)) $('.opt-input[name="family"]')?.closest('.qblock')?.removeAttribute('data-missing');
+  }
+
   function scoreOf(facet, answers) {
     if (facet.multi) {
       const ids = answers[facet.id] || [];
@@ -1288,6 +1307,7 @@
           <p class="dim-chip expert-only">${t(DIMS[facet.dim === 'operational' ? 'operational' : facet.dim === 'technical' ? 'technical' : 'risk'])}</p>
           <h2 class="q-title">${t(ask.question)}</h2>
           <p class="q-hint">${t(ask.hint)}</p>
+          ${facet.id === 'family' ? `<p class="q-hint q-auto" id="family-auto"${state.autoFamily && state.answers.family === state.autoFamily && !state.study ? '' : ' hidden'}>${ui('familyAuto')}</p>` : ''}
           <p class="q-hint expert-only">${t(facet.help)}</p>
           <div class="q-meta">
             ${hintBits}
@@ -1332,7 +1352,8 @@
 
   function renderForm() {
     renderStepper();
-    const facets = facetsFor(state.step);
+    // A ferramenta vem antes da tecnologia, para a sugestão aparecer a tempo.
+    const facets = [...facetsFor(state.step)].sort((x, y) => (y.id === 'baseModel') - (x.id === 'baseModel'));
     const titles = {
       1: { pt: 'Etapa da produção', en: 'Production stage' },
       2: { pt: 'Decisão criativa', en: 'Creative decision' },
@@ -2015,6 +2036,8 @@
           rerender(input);
         } else {
           setAnswer(facet, input.value, input.checked);
+          if (facet.id === 'family') { state.autoFamily = ''; const note = $('#family-auto'); if (note) note.hidden = true; }
+          if (facet.id === 'baseModel') { suggestFamily(); persist(); }
           renderStepper();
           const block = input.closest('.qblock');
           if (answered(facet) && block.hasAttribute('data-missing')) {

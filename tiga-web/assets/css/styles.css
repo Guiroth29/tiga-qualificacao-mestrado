@@ -1289,3 +1289,16 @@ main { flex: 1 0 auto; }
   h2, h3, h4, summary, .lead { break-after: avoid; }
   .charts-group summary::after { display: none; }
 }
+
+/* Ficha: a resposta primeiro, o resto atrás de "Ver detalhes". */
+.todo-block { margin-block: var(--sp-4); }
+.todo-block h2 { font-size: var(--fs-lg); margin-bottom: var(--sp-3); }
+.todo { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
+.todo li { display: grid; gap: var(--sp-1); padding: var(--sp-3) var(--sp-4); border-left: 4px solid var(--warn); background: color-mix(in srgb, var(--warn) 9%, transparent); border-radius: 6px; }
+.todo li[data-level="alert"] { border-left-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+.todo span { color: var(--ink-2); }
+.result-more > summary { cursor: pointer; font-weight: 700; padding: var(--sp-3) var(--sp-4); margin-block: var(--sp-4); border: 1px solid var(--line); border-radius: 8px; }
+.result-more > summary:hover { color: var(--accent); }
+.formal-name { color: var(--ink-3); }
+.q-auto { color: var(--accent); }
+@media print { .result-more > summary { display: none; } }
