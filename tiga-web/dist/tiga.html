@@ -5349,6 +5349,20 @@ const Cloud = (() => {
       </article>`;
     }).join('');
 
+    /* Primeiro a resposta: até três ações, das mais graves para as menos. */
+    const rank = { alert: 0, warn: 1 };
+    const todo = [
+      ...recs.filter(r => r.id === 'underreported').map(r => ({ level: 'alert', title: r.title, text: r.body })),
+      ...VERDICTS.map(v => ({ v, level: v.level(answers) }))
+        .filter(x => x.level in rank)
+        .map(({ v, level }) => ({ level, title: v.title, text: v.action[v.textKey?.(answers) || level] }))
+        .sort((x, y) => rank[x.level] - rank[y.level])
+    ].slice(0, 3);
+    const todoHTML = todo.length
+      ? `<ol class="todo">${todo.map(x => `<li data-level="${x.level}"><strong>${t(x.title)}</strong><span>${t(x.text)}</span></li>`).join('')}</ol>`
+      : `<p class="rec-empty">${ui('todoNone')}</p>`;
+    const formal = key => `<small class="formal-name expert-only">${ui(key)}</small>`;
+
     $('#result-root').innerHTML = `
       <header class="result-head">
         <p class="eyebrow">${ui('resultEyebrow')}</p>
@@ -5357,13 +5371,20 @@ const Cloud = (() => {
         <div class="badge" data-level="${badge}">
           <span class="badge-name">${ui(badge === 'low' ? 'badgeLow' : badge === 'high' ? 'badgeHigh' : 'badgeMid')}</span>
           <span class="badge-desc">${ui(badge === 'low' ? 'badgeLowD' : badge === 'high' ? 'badgeHighD' : 'badgeMidD')}</span>
-          <span class="badge-how">${ui('badgeHow')}</span>
         </div>
+        <section class="todo-block">
+          <h2>${ui('todoTitle')}</h2>
+          ${todoHTML}
+        </section>
         <div class="sheet-actions">${actionsHTML()}</div>
       </header>
 
+      <details class="result-more"${state.details ? ' open' : ''}>
+      <summary>${ui('detailsOpen')}</summary>
+
       <div class="caveat">
         <h2>${ui('scaleTitle')}</h2>
+        <p class="badge-how">${ui('badgeHow')}</p>
         <p>${ui('scaleBody')}</p>
         <p class="scale">${[['good', 'scaleLow'], ['warn', 'scaleMid'], ['bad', 'scaleHigh']].map(([to, key]) => `<span><i data-tone="${to}"></i>${ui(key)}</span>`).join('')}</p>
       </div>
@@ -5377,12 +5398,14 @@ const Cloud = (() => {
         <article class="gauge" data-tone="${tone(s.tech)}">
           ${gaugeSVG(s.tech)}
           <h3>${ui('gaugeTech')}</h3>
+          ${formal('gaugeTechFormal')}
           <span class="level-pill">${toneLabel(s.tech)}</span>
           <p>${ui('gaugeTechHelp')}</p>
         </article>
         <article class="gauge" data-tone="${tone(s.social)}">
           ${gaugeSVG(s.social)}
           <h3>${ui('gaugeSocial')}</h3>
+          ${formal('gaugeSocialFormal')}
           <span class="level-pill">${toneLabel(s.social)}</span>
           <p>${ui('gaugeSocHelp')}</p>
         </article>
@@ -5392,6 +5415,7 @@ const Cloud = (() => {
         <div class="silence-n">${s.silence}</div>
         <div>
           <h3>${ui('silenceTitle')}</h3>
+          ${formal('silenceTitleFormal')}
           <p>${s.silence ? `${ui('silenceOf').replace('{n}', s.silence).replace('{total}', SILENCE_IDS.length).replace('{list}', silentIds(answers).map(id => t(FACET_PLAIN[id]).toLowerCase()).join(', '))} ${ui('silenceHelp')}` : ui('silenceNone')}</p>
         </div>
       </div>
@@ -5446,7 +5470,9 @@ const Cloud = (() => {
         ${sheetHTML(answers)}
         <div class="sheet-actions">${actionsHTML(true)}</div>
         <p class="lead actions-help">${ui('actionsHelp')}</p>
-      </section>`;
+      </section>
+      </details>`;
+    $('.result-more').addEventListener('toggle', e => { state.details = e.target.open; });
   }
 
   /* --- Navigation ------------------------------------------------------ */
@@ -5722,7 +5748,10 @@ const Cloud = (() => {
       }
     });
 
-    window.addEventListener('beforeprint', settle);
+    window.addEventListener('beforeprint', () => {
+      $$('.result-more').forEach(d => { d.open = true; });
+      settle();
+    });
     window.addEventListener('scroll', () => {
       document.documentElement.toggleAttribute('data-scrolled', scrollY > 8);
     }, { passive: true });
