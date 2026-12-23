@@ -27,7 +27,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent
 DIST = ROOT / "dist"
 CSS = "assets/css/styles.css"
-SCRIPTS = ("assets/js/content.js", "assets/js/tables.js", "assets/js/app.js")
+SCRIPTS = ("assets/js/content.js", "assets/js/tables.js",
+           "assets/js/cloud.js", "assets/js/app.js")
 
 
 def read(rel: str) -> str:
