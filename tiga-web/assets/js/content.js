@@ -30,7 +30,9 @@ const UI = {
                   en: 'Shows the formal name of each category and its source sub-question in the mapping.' },
 
   heroTitle:    { pt: 'Ficha técnica de uso de IA',            en: 'AI usage spec sheet' },
-  heroLead:     { pt: 'Responda a algumas perguntas sobre o seu filme, série, clipe ou peça publicitária e receba uma ficha com o perfil do uso de IA, os pontos de atenção e o que fazer sobre cada um. Não é preciso saber programação.', en: 'Answer a few questions about your film, series, music video or ad and get a sheet with your AI usage profile, the points that need attention and what to do about each one. No programming knowledge needed.' },
+  heroLead:     { pt: 'Você usa IA que cria texto, imagem, som ou vídeo no seu filme, série, clipe ou peça publicitária? Responda a algumas perguntas e receba uma ficha com os pontos de atenção e o que fazer sobre cada um. Não é preciso entender de IA nem de cinema.', en: 'Do you use AI that creates text, image, sound or video in your film, series, music video or ad? Answer a few questions and get a sheet with the points that need attention and what to do about each one. You do not need to know about AI or filmmaking.' },
+  heroPrivacy:  { pt: 'Sem cadastro. As respostas ficam só no seu navegador.', en: 'No sign-up. Your answers stay in your browser only.' },
+  termHint:     { pt: 'Palavras com pontinhos embaixo, como prompt, têm explicação: clique ou toque nelas.', en: 'Words with dots underneath, like prompt, have an explanation: click or tap them.' },
   heroCta:      { pt: 'Classificar meu projeto',               en: 'Classify my project' },
   heroResume:   { pt: 'Continuar a que comecei',               en: 'Continue the one I started' },
   heroTime:     { pt: 'Leva cerca de 4 minutos para classificar o seu projeto/ferramenta/artigo', en: 'Takes about 4 minutes to classify your project/tool/paper' },

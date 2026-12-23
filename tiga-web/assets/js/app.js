@@ -874,7 +874,7 @@
         word.dataset.term = id;
         word.tabIndex = 0;
         word.setAttribute('role', 'button');
-        word.title = ui('glossTerm');
+        word.title = `${t(GLOSSARY[id].def)} (${ui('glossTerm')})`;
         const rest = node.splitText(m.index + m[1].length).splitText(m[2].length);
         word.textContent = m[2];
         rest.previousSibling.replaceWith(word);
@@ -1096,6 +1096,7 @@
         ${state.sheetId ? `<p class="step-lead">${ui('editing')}</p>` : ''}
         ${state.step === 1 ? `<p class="expert-note">${ui('expertNudge')}</p>` : ''}
       </header>
+        ${state.step === 1 ? `<p class="step-lead">${ui('termHint')}</p>` : ''}
       ${nameField}
       ${state.step === 1 ? subjectBlock() : ''}
       ${facets.map(questionBlock).join('')}
