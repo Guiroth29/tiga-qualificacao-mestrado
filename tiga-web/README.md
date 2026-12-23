@@ -82,6 +82,7 @@ arquitetural, que a pessoa pode trocar.
 
 - `localStorage`: idioma, tema, modo técnico e as fichas guardadas sem conta.
   Com conta, a sessão e, sem rede, a fila de fichas ainda não enviadas.
+  Também as ações marcadas como feitas, só como um código, sem nome nem resposta.
 - `sessionStorage`: a classificação em andamento, só na aba atual. Uma nova
   classificação começa sempre em branco.
 
