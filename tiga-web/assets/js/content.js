@@ -264,16 +264,16 @@ const DIMS = {
 
 const ABOUT = {
   lead: {
-    pt: 'Esta ferramenta aplica a TIGA, uma taxonomia multidimensional para classificar o uso de inteligência artificial generativa em filme, série, clipe, publicidade e animação linear.',
-    en: 'This tool applies TIGA, a multidimensional taxonomy for classifying the use of generative AI in film, series, music videos, advertising and linear animation.'
+    pt: 'Esta ferramenta aplica a TIGA, uma taxonomia para classificar o uso de IA generativa em filme, série, clipe, publicidade e animação: obras que o público assiste sem interagir.',
+    en: 'This tool applies TIGA, a taxonomy for classifying the use of generative AI in film, series, music videos, advertising and animation: works the audience watches without interacting.'
   },
   p1: {
-    pt: 'Os campos são sempre os mesmos (etapa, autonomia, técnica e risco), para que projetos, estudos e ferramentas possam ser comparados lado a lado. A ficha não dá nota à qualidade da peça: ela aponta quanto cuidado o arranjo exige com autoria, trabalho, reprodutibilidade e sinalização ao público.',
-    en: 'The fields are always the same (stage, autonomy, technique and risk), so that projects, studies and tools can be compared side by side. The sheet does not grade the quality of the piece: it shows how much care the setup demands around authorship, labour, reproducibility and disclosure to the audience.'
+    pt: 'As perguntas são sempre as mesmas, para que projetos, estudos e ferramentas possam ser comparados lado a lado. A ficha não dá nota à qualidade da peça: ela mostra quanto cuidado aquele uso de IA pede com autoria, trabalho das pessoas, chance de repetir o resultado e aviso ao público.',
+    en: 'The questions are always the same, so that projects, studies and tools can be compared side by side. The sheet does not grade the quality of the piece: it shows how much care that use of AI calls for around authorship, people’s work, the chance to repeat the result and telling the audience.'
   },
   p2: {
-    pt: 'Esta é uma versão preliminar, em desenvolvimento no mestrado em Informática da Universidade Federal do Paraná (PPGInf/UFPR). A rubrica usada aqui, a v2, ainda não foi validada: use a ficha como apoio à decisão, não como laudo.',
-    en: 'This is a preliminary version, under development in the Master’s in Computer Science at the Federal University of Paraná (PPGInf/UFPR). The rubric used here, v2, has not been validated yet: use the sheet as decision support, not as a definitive report.'
+    pt: 'Esta é uma versão preliminar, em desenvolvimento no mestrado em Informática da Universidade Federal do Paraná (PPGInf/UFPR). As regras usadas aqui (rubrica v2) ainda não foram validadas: use a ficha para apoiar uma decisão, não como prova ou parecer final.',
+    en: 'This is a preliminary version, under development in the Master’s in Computer Science at the Federal University of Paraná (PPGInf/UFPR). The rules used here (rubric v2) have not been validated yet: use the sheet to support a decision, not as proof or a final opinion.'
   },
   author: {
     pt: 'Pesquisa de Guilherme de Queiroz Lima Roth. Orientação de Natasha Malveira Costa Valentim. Coorientação de Rafael de Andrade de Pereira.',
@@ -289,8 +289,8 @@ const ABOUT = {
 const BUILT = {
   total: 60,
   lead: {
-    pt: 'Do levantamento de 60 estudos científicos até a rubrica usada aqui: um resumo da dissertação de mestrado que deu origem à ferramenta.',
-    en: 'From a survey of 60 scientific studies to the rubric used here: a summary of the master’s dissertation behind this tool.'
+    pt: 'De onde vieram as perguntas desta ferramenta: um resumo da dissertação de mestrado, do levantamento de 60 estudos científicos até as regras usadas aqui. Você não precisa ler isto para usar a ficha.',
+    en: 'Where this tool’s questions came from: a summary of the master’s dissertation, from the survey of 60 scientific studies to the rules used here. You do not need to read this to use the sheet.'
   },
   nav: [
     { id: 'levantamento', label: { pt: 'Levantamento', en: 'Survey' } },
@@ -326,8 +326,8 @@ const BUILT = {
         v: { pt: 'Jogos e outras mídias interativas, usos biomédicos e forenses, textos incompletos ou repetidos e artigos que só revisam a literatura.',
              en: 'Games and other interactive media, biomedical and forensic uses, incomplete or duplicate texts and papers that only review the literature.' } },
       { k: { pt: 'Quem avaliou', en: 'Who assessed' },
-        v: { pt: 'Quatro pesquisadores, cada um por conta própria, nas duas etapas de leitura. A concordância foi substancial nas duas (kappa de 0,730 e 0,645).',
-             en: 'Four researchers, each on their own, in both reading stages. Agreement was substantial in both (kappa of 0.730 and 0.645).' } },
+        v: { pt: 'Quatro pesquisadores, cada um por conta própria, nas duas etapas de leitura. Eles concordaram bastante nas duas: kappa de 0,730 e 0,645, em uma medida em que 1 é concordância total.',
+             en: 'Four researchers, each on their own, in both reading stages. They agreed substantially in both: kappa of 0.730 and 0.645, on a measure where 1 is total agreement.' } },
       { k: { pt: 'O que se perguntou', en: 'What was asked' },
         v: { pt: '17 perguntas a cada estudo: o que ele gera, com que tecnologia, como a pessoa interage, que problemas e que riscos relata.',
              en: '17 questions to each study: what it generates, with which technology, how people interact, which problems and risks it reports.' } }
@@ -343,8 +343,8 @@ const BUILT = {
       { n: 29, label: { pt: 'não dizem se querem que o público perceba o uso de IA', en: 'do not say whether they want the audience to notice the use of AI' } }
     ],
     note: {
-      pt: 'Cada barra mostra quantos dos 60 estudos deram aquela resposta. Um estudo pode ter mais de uma resposta ou nenhuma, por isso a soma nem sempre é 60.',
-      en: 'Each bar shows how many of the 60 studies gave that answer. A study may have more than one answer or none, so the sum is not always 60.'
+      pt: 'Cada barra mostra quantos dos 60 estudos deram aquela resposta. Um estudo pode ter mais de uma resposta ou nenhuma, por isso a soma nem sempre é 60. As barras cinza juntam respostas variadas ou estudos que não informam.',
+      en: 'Each bar shows how many of the 60 studies gave that answer. A study may have more than one answer or none, so the sum is not always 60. Grey bars group miscellaneous answers or studies that do not say.'
     },
     // rest: resposta residual ou ausência de informação, em cor neutra.
     groups: [
@@ -443,24 +443,24 @@ const BUILT = {
   structure: {
     title: { pt: 'Dos resultados à taxonomia', en: 'From results to taxonomy' },
     body: {
-      pt: 'A TIGA seguiu o método de Nickerson e colegas (2013) para criar taxonomias: parte dos dados e melhora a estrutura em ciclos.',
-      en: 'TIGA followed the method by Nickerson and colleagues (2013) for creating taxonomies: it starts from the data and improves the structure in cycles.'
+      pt: 'A TIGA seguiu um método conhecido para criar taxonomias, o de Nickerson e colegas (2013): começar pelos dados e melhorar a estrutura aos poucos, em rodadas.',
+      en: 'TIGA followed a well-known method for creating taxonomies, by Nickerson and colleagues (2013): start from the data and improve the structure little by little, in rounds.'
     },
     steps: [
       { title: { pt: 'Definir o foco', en: 'Set the focus' },
-        body: { pt: 'Tudo na taxonomia precisa dizer algo sobre como a IA generativa se integra à produção audiovisual não interativa.',
-                en: 'Everything in the taxonomy must say something about how generative AI is integrated into non-interactive audiovisual production.' } },
+        body: { pt: 'Cada campo precisa dizer algo sobre como a IA generativa entra na produção de obras que o público só assiste, sem interagir.',
+                en: 'Each field must say something about how generative AI enters the production of works the audience only watches, without interacting.' } },
       { title: { pt: 'Agrupar as respostas', en: 'Group the answers' },
-        body: { pt: 'Das 17 perguntas, 15 tratam dessa integração e deram origem às facetas. As outras duas descrevem o próprio artigo e ficaram de fora.',
-                en: 'Of the 17 questions, 15 deal with that integration and gave rise to the facets. The other two describe the paper itself and were left out.' } },
+        body: { pt: 'Das 17 perguntas, 15 tratam disso e viraram as facetas, que são os campos da ficha. As outras duas descrevem o próprio artigo e ficaram de fora.',
+                en: 'Of the 17 questions, 15 deal with that and became the facets, which are the fields of the sheet. The other two describe the paper itself and were left out.' } },
       { title: { pt: 'Testar em estudos reais', en: 'Test on real studies' },
         body: { pt: 'Três estudos do levantamento foram classificados. Isso trouxe três ajustes: saída em texto, mais de uma resposta por faceta e “não reportado” separado de risco baixo.',
                 en: 'Three studies from the survey were classified. That led to three adjustments: text as an output, more than one answer per facet and “not reported” kept apart from low risk.' } },
       { title: { pt: 'Saber quando parar', en: 'Know when to stop' },
-        body: { pt: 'O ciclo termina quando a taxonomia é concisa, robusta, abrangente, extensível e explicativa.',
-                en: 'The cycle ends when the taxonomy is concise, robust, comprehensive, extensible and explanatory.' } }
+        body: { pt: 'As rodadas terminam quando a taxonomia é curta, separa bem os casos, cobre todos eles, aceita campos novos e ajuda a entender cada um.',
+                en: 'The rounds end when the taxonomy is short, tells cases apart well, covers all of them, accepts new fields and helps to understand each one.' } }
     ],
-    outcome: { pt: 'O resultado: 3 dimensões e 13 facetas', en: 'The outcome: 3 dimensions and 13 facets' }
+    outcome: { pt: 'O resultado: 3 dimensões (grupos) e 13 facetas (campos da ficha)', en: 'The outcome: 3 dimensions (groups) and 13 facets (fields of the sheet)' }
   },
 
   paper: {
@@ -478,12 +478,12 @@ const BUILT = {
   trial: {
     title: { pt: 'Experimento 1: duas pessoas chegam à mesma ficha?', en: 'Experiment 1: do two people reach the same sheet?' },
     body: {
-      pt: 'Dois avaliadores da equipe de pesquisa classificaram, cada um por conta própria, os mesmos três artigos (ReelFramer, GPT4Motion e SadTalker). Com 13 facetas por artigo, foram 39 pares de respostas para comparar.',
-      en: 'Two raters from the research team classified the same three papers (ReelFramer, GPT4Motion and SadTalker), each on their own. With 13 facets per paper, there were 39 pairs of answers to compare.'
+      pt: 'Dois avaliadores da equipe de pesquisa classificaram, cada um por conta própria, os mesmos três artigos sobre ferramentas de IA para vídeo (ReelFramer, GPT4Motion e SadTalker). Com 13 facetas por artigo, foram 39 pares de respostas para comparar.',
+      en: 'Two raters from the research team classified the same three papers on AI video tools (ReelFramer, GPT4Motion and SadTalker), each on their own. With 13 facets per paper, there were 39 pairs of answers to compare.'
     },
     stats: [
       { n: { pt: '30 de 39', en: '30 of 39' }, label: { pt: 'respostas iguais (76,9%)', en: 'identical answers (76.9%)' } },
-      { n: { pt: '0,60', en: '0.60' }, label: { pt: 'de kappa, concordância que desconta o acaso. A meta era 0,61', en: 'kappa, agreement corrected for chance. The target was 0.61' } },
+      { n: { pt: '0,60', en: '0.60' }, label: { pt: 'de kappa, concordância que desconta o acaso. A meta era 0,61: faltou pouco', en: 'kappa, agreement corrected for chance. The target was 0.61: it fell just short' } },
       { n: { pt: '3 de 3', en: '3 of 3' }, label: { pt: 'vereditos gerais iguais', en: 'identical overall verdicts' } },
       { n: { pt: '15 de 18', en: '15 of 18' }, label: { pt: 'vereditos por tópico iguais', en: 'identical topic verdicts' } }
     ],
@@ -494,7 +494,7 @@ const BUILT = {
       pt: 'Foi um piloto, com três artigos e avaliadores da própria equipe: os números são indicativos.',
       en: 'It was a pilot, with three papers and raters from the team itself: the figures are indicative.'
     },
-    changesTitle: { pt: 'O que mudou na rubrica v2, usada nesta ferramenta', en: 'What changed in rubric v2, used in this tool' },
+    changesTitle: { pt: 'O que mudou nas regras (rubrica v2, usada nesta ferramenta)', en: 'What changed in the rules (rubric v2, used in this tool)' },
     changesBody: { pt: 'As seis facetas em que os avaliadores divergiram foram reescritas.', en: 'The six facets on which the raters disagreed were rewritten.' },
     before: { pt: 'Antes', en: 'Before' },
     after: { pt: 'Agora', en: 'Now' },
@@ -1386,8 +1386,8 @@ const GLOSSARY = [
            en: 'The path the work travels: pre-production (script, storyboard), production (shooting or animation) and post-production (editing, effects, colour, sound).' } },
   { term: { pt: 'Custo sociotécnico', en: 'Sociotechnical cost' },
     match: { pt: ["custo sociotécnico"], en: ["sociotechnical cost"] },
-    def: { pt: 'O que a adoção da ferramenta cobra fora da conta técnica: efeitos sobre autoria, sobre o trabalho das pessoas, sobre a possibilidade de repetir o processo e sobre o que o público sabe.',
-           en: 'What adopting the tool charges beyond the technical bill: effects on authorship, on people’s work, on the ability to repeat the process and on what the audience knows.' } },
+    def: { pt: 'Não é dinheiro. É quanto o uso de IA mexe com as pessoas: autoria, estereótipos, trabalho da equipe, chance de repetir o resultado e o que o público fica sabendo.',
+           en: 'It is not money. It is how much the use of AI affects people: authorship, stereotypes, the team’s work, the chance to repeat the result and what the audience gets to know.' } },
   { term: { pt: 'Faceta', en: 'Facet' },
     match: { pt: ["faceta", "facetas"], en: ["facet", "facets"] },
     def: { pt: 'Cada campo da ficha. A taxonomia é facetada porque um mesmo projeto recebe um valor em todos os campos ao mesmo tempo, em vez de ser encaixado em uma única gaveta.',
@@ -1398,7 +1398,7 @@ const GLOSSARY = [
            en: 'A survey run under rules written in advance: where to search, what to include, what to exclude and who assesses. It is what separates a literature review from a personal reading of the subject.' } },
   { term: { pt: "Rubrica", en: "Rubric" },
     match: { pt: ["rubrica"], en: ["rubric"] },
-    def: { pt: "As regras que dizem quando marcar cada alternativa, para que duas pessoas classifiquem o mesmo caso do mesmo jeito.", en: "The rules saying when to tick each option, so two people classify the same case the same way." } },
+    def: { pt: "As regras que dizem quando marcar cada alternativa, para que duas pessoas classifiquem o mesmo caso do mesmo jeito. A v2 é a segunda versão delas.", en: "The rules that say when to tick each option, so that two people classify the same case the same way. v2 is their second version." } },
   { term: { pt: "Grau de autonomia", en: "Degree of autonomy" },
     match: { pt: ["grau de autonomia", "geração autônoma", "geradora autônoma"], en: ["degree of autonomy", "autonomous generation", "autonomous generator"] },
     def: { pt: "Quem dá a palavra final: a ferramenta pode ser assistente (executa uma tarefa conferida por alguém), colaboradora (pessoa e máquina se alternam) ou geradora autônoma (entrega a peça quase pronta).", en: "Who has the final say: the tool may be an assistant (performs a task someone checks), a collaborator (person and machine take turns) or an autonomous generator (delivers a near-finished piece)." } },
@@ -1410,16 +1410,16 @@ const GLOSSARY = [
     def: { pt: "Gera imagem ou vídeo partindo de ruído e limpando aos poucos até chegar ao que foi pedido.", en: "Generates image or video by starting from noise and cleaning it step by step." } },
   { term: { pt: "Transformer", en: "Transformer" },
     match: { pt: ["transformers"], en: ["transformers"] },
-    def: { pt: "Arquitetura por trás dos grandes modelos de linguagem: olha a sequência inteira para decidir o próximo pedaço.", en: "The architecture behind large language models: it looks at the whole sequence to decide the next piece." } },
+    def: { pt: "Tecnologia por trás do ChatGPT e de programas parecidos: olha o texto inteiro para decidir a próxima palavra.", en: "The technology behind ChatGPT and similar programs: it looks at the whole text to decide the next word." } },
   { term: { pt: "GAN", en: "GAN" },
     match: { pt: ["GAN", "GANs"], en: ["GAN", "GANs"] },
-    def: { pt: "Duas redes que competem: uma cria, a outra tenta descobrir se é falso.", en: "Two competing networks: one creates, the other tries to spot the fake." } },
+    def: { pt: "Tecnologia mais antiga, com dois programas que competem: um cria a imagem e o outro tenta descobrir se ela é falsa.", en: "An older technology, with two programs competing: one creates the image and the other tries to tell whether it is fake." } },
   { term: { pt: "Autoencoder", en: "Autoencoder" },
     match: { pt: ["autoencoders"], en: ["autoencoders"] },
-    def: { pt: "Rede que comprime o material em uma versão resumida e depois o reconstrói.", en: "A network that compresses material into a summary and then rebuilds it." } },
+    def: { pt: "Tecnologia que resume o material em uma versão pequena e depois o reconstrói.", en: "A technology that condenses the material into a small version and then rebuilds it." } },
   { term: { pt: "Rede recorrente (RNN)", en: "Recurrent network (RNN)" },
     match: { pt: ["redes recorrentes"], en: ["recurrent networks"] },
-    def: { pt: "Processa a sequência um passo por vez, guardando memória do anterior.", en: "Processes a sequence one step at a time, remembering the previous one." } },
+    def: { pt: "Tecnologia mais antiga, que lê o material aos poucos e guarda na memória o que já leu.", en: "An older technology that reads the material bit by bit and keeps what it has read in memory." } },
   { term: { pt: "Gargalo", en: "Bottleneck" },
     match: { pt: ["gargalo", "gargalos"], en: ["bottleneck", "bottlenecks"] },
     def: { pt: "O problema técnico que mais atrapalha o resultado, como falta de coerência entre quadros ou demora.", en: "The technical problem that most hurts the result, such as incoherence between frames or latency." } },
@@ -1437,7 +1437,7 @@ const GLOSSARY = [
     def: { pt: "Se o público fica sabendo, ou consegue notar, que houve uso de IA.", en: "Whether the audience learns, or can tell, that AI was used." } },
   { term: { pt: "Não reportado e índice de silêncio", en: "Not reported and silence index" },
     match: { pt: ["não reportado", "índice de silêncio"], en: ["not reported", "silence index"] },
-    def: { pt: "Não reportado é o tema que ninguém tratou. O índice de silêncio conta quantas frentes de risco ficaram assim; silêncio não é risco baixo.", en: "Not reported is a topic nobody addressed. The silence index counts such risk fronts; silence is not low risk." } },
+    def: { pt: "Não reportado é o tema que ninguém tratou. O índice de silêncio conta quantos temas de risco ficaram assim. Silêncio não quer dizer risco baixo.", en: "Not reported is a topic nobody addressed. The silence index counts how many risk topics ended up that way. Silence does not mean low risk." } },
   { term: { pt: "Asset", en: "Asset" },
     match: { pt: ["asset"], en: ["asset"] },
     def: { pt: "Peça reaproveitável (modelo 3D, textura, movimento) que ainda será montada em outro software.", en: "A reusable piece (3D model, texture, motion) still to be assembled in other software." } },
@@ -1587,7 +1587,7 @@ const GLOSSARY = [
     def: { pt: "Grupo de facetas sobre o mesmo assunto. São três: operacional, técnica, e de risco e ética.", en: "A group of facets on the same subject. There are three: operational, technical, and risk and ethics." } },
   { term: { pt: "Veredito", en: "Verdict" },
     match: { pt: ["veredito", "vereditos"], en: ["verdict", "verdicts"] },
-    def: { pt: "A leitura que a ferramenta faz de cada tema a partir das respostas: tranquilo, atenção ou crítico.", en: "The tool’s reading of each topic, based on the answers: calm, attention or critical." } },
+    def: { pt: "A leitura que a ficha faz de cada tema a partir das respostas: tranquilo, atenção ou crítico.", en: "The sheet’s reading of each topic based on the answers: clear, attention or critical." } },
   { term: { pt: "Subquestão", en: "Sub-question" },
     match: { pt: ["subquestão"], en: ["sub-question"] },
     def: { pt: "Cada uma das perguntas feitas aos estudos do mapeamento. O número mostra de qual delas a faceta nasceu.", en: "Each of the questions put to the studies in the mapping. The number shows which one the facet came from." } },
@@ -1618,7 +1618,31 @@ const GLOSSARY = [
   { term: { pt: "Trade-off", en: "Trade-off" },
     match: { pt: ["trade-off"], en: ["trade-off"] },
     def: { pt: "Escolha em que ganhar de um lado significa perder de outro, como mais qualidade com mais custo.", en: "A choice where gaining on one side means losing on another, such as more quality at a higher cost." } },
+  { term: { pt: "Autonomia da máquina", en: "Machine autonomy" },
+    match: { pt: ["autonomia da máquina"], en: ["machine autonomy"] },
+    def: { pt: "Quanto da decisão criativa ficou com a ferramenta, de 0 a 100. Número baixo: as pessoas decidem.", en: "How much of the creative decision went to the tool, from 0 to 100. A low number means people decide." } },
+  { term: { pt: "Exigência técnica", en: "Technical demand" },
+    match: { pt: ["exigência técnica"], en: ["technical demand"] },
+    def: { pt: "Quanto a tecnologia dá trabalho, de 0 a 100: computador necessário, tipo de material gerado e problemas no caminho.", en: "How demanding the technology is, from 0 to 100: the computer needed, the kind of material generated and problems along the way." } },
+  { term: { pt: "Montagem", en: "Editing" },
+    match: { pt: ["montagem"], en: ["editing"] },
+    def: { pt: "Escolher e juntar os trechos filmados na ordem final. O mesmo que edição.", en: "Choosing and joining the filmed clips in their final order." } },
+  { term: { pt: "Finalização", en: "Finishing" },
+    match: { pt: ["finalização"], en: ["finishing"] },
+    def: { pt: "Últimos ajustes de cor, som e formato antes de entregar a obra.", en: "The last adjustments to colour, sound and format before delivering the work." } },
+  { term: { pt: "Captação", en: "Capture" },
+    match: { pt: ["captação"], en: ["capture"] },
+    def: { pt: "Gravação de imagem e de som.", en: "Recording picture and sound." } },
+  { term: { pt: "Estereótipo", en: "Stereotype" },
+    match: { pt: ["estereótipo", "estereótipos"], en: ["stereotype", "stereotypes"] },
+    def: { pt: "Imagem repetida e simplificada de um grupo de pessoas, como mostrar todo médico como homem.", en: "A repeated, simplified picture of a group of people, such as showing every doctor as a man." } },
+  { term: { pt: "IEEE Xplore e ACM Digital Library", en: "IEEE Xplore and ACM Digital Library" },
+    match: { pt: ["IEEE Xplore", "ACM Digital Library"], en: ["IEEE Xplore", "ACM Digital Library"] },
+    def: { pt: "Sites que reúnem artigos científicos de computação e engenharia.", en: "Websites that gather scientific papers on computing and engineering." } },
+  { term: { pt: "DOI", en: "DOI" },
+    match: { pt: ["DOI"], en: ["DOI"] },
+    def: { pt: "Endereço permanente de um artigo científico na internet.", en: "A permanent internet address for a scientific paper." } },
   { term: { pt: "CSV", en: "CSV" },
-    match: { pt: [], en: [] },
+    match: { pt: ["CSV"], en: ["CSV"] },
     def: { pt: "Arquivo de tabela que abre no Excel e em programas parecidos.", en: "A table file that opens in Excel and similar programs." } }
 ];
