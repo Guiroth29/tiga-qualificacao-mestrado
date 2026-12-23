@@ -1131,6 +1131,14 @@
       <p class="about-credit">${t(ABOUT.author)}</p>`;
   }
 
+  function renderContact() {
+    $('#contact-root').innerHTML = `
+      <p class="lead">${t(CONTACT.lead)}</p>
+      <dl class="contact-list">${CONTACT.items.map(c => `
+        <div><dt>${t(c.label)}</dt><dd><a href="${c.href}"${c.href.startsWith('https:') ? ' target="_blank" rel="noopener"' : ''}>${c.text}</a></dd></div>`).join('')}
+      </dl>`;
+  }
+
   function renderPrivacy() {
     $('#privacy-root').innerHTML = `
       <p class="lead">${t(PRIVACY.lead)}</p>
@@ -1790,6 +1798,7 @@
     if (name === 'result') renderResult(state.answers);
     if (name === 'built') renderBuilt();
     if (name === 'about') renderAbout();
+    if (name === 'contact') renderContact();
     if (name === 'privacy') renderPrivacy();
     renaming = '';
     if (name === 'history') Cloud.invalidate(); // pega o que mudou em outro aparelho
@@ -2046,6 +2055,7 @@
     else if (state.view === 'result') renderResult(state.answers);
     else if (state.view === 'built') renderBuilt();
     else if (state.view === 'about') renderAbout();
+    else if (state.view === 'contact') renderContact();
     else if (state.view === 'privacy') renderPrivacy();
     else if (state.view === 'history') renderHistory();
     else if (state.view === 'account') renderAccount();
