@@ -264,14 +264,22 @@
     Object.assign(state, state.draft);
     state.open = state.draft = null;
   }
+  /* O rascunho da pessoa tem respostas que não estão em nenhuma ficha guardada? */
+  async function unsaved() {
+    const mine = state.draft || currentDraft();
+    return hasAnswers(mine.answers)
+      && !(await sheets.list()).some(x => x.id === mine.sheetId && x.fp === fingerprint(mine));
+  }
+  async function newForm() {
+    if (await unsaved() && !await ask(ui('newConfirm'), ui('restart'), true)) return;
+    startForm();
+  }
   /* A ficha aberta, ou a indicada na lista, passa a ser o rascunho. Só pergunta
      antes quando isso apagaria respostas que ainda não foram guardadas. */
   async function editSheet(id) {
     const next = id ? await sheetData({ kind: 'hist', id }) : state.open && currentDraft();
     if (next) {
-      const mine = state.draft || currentDraft();
-      const kept = (await sheets.list()).some(x => x.id === mine.sheetId && x.fp === fingerprint(mine));
-      if (hasAnswers(mine.answers) && !kept && fingerprint(mine) !== fingerprint(next)
+      if (await unsaved() && fingerprint(state.draft || currentDraft()) !== fingerprint(next)
         && !await ask(ui('adoptConfirm'), ui('next'))) return;
       leaveSheet();
       Object.assign(state, next);
@@ -1592,7 +1600,7 @@
       if (e.target.closest('#gloss-close')) { toggleGloss(false); return; }
       const go = e.target.closest('[data-go]');
       if (go) {
-        if (go.dataset.go === 'form') { startForm(); return; }
+        if (go.dataset.go === 'form') { newForm(); return; }
         if (go.dataset.go === 'resume') { resumeForm(); return; }
         showView(go.dataset.go, go.dataset.hash);
         return;
