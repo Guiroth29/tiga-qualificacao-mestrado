@@ -43,6 +43,7 @@ assets/css/styles.css tokens, os dois temas, componentes, animações e impress�
 assets/js/content.js  textos em pt-BR e inglês, facetas, vereditos, regras,
                       estudos de exemplo, glossário e a página sobre a construção
 assets/js/tables.js   gera os arquivos CSV e Excel, sem biblioteca
+assets/js/cloud.js    login com Google e fichas na nuvem (Supabase por REST)
 assets/js/app.js      formulário, cálculo dos índices, telas e navegação
 build.py              carimba as versões e gera os arquivos únicos
 ```
@@ -75,13 +76,37 @@ isso.
 
 ## O que fica salvo no navegador
 
-- `localStorage`: idioma, tema, modo técnico e as fichas que a pessoa guardou.
-  Só o objeto `sheets`, em `app.js`, lê, grava e apaga essas fichas: para levar
-  o histórico a um servidor, troque as três funções dele.
+- `localStorage`: idioma, tema, modo técnico e as fichas guardadas sem conta.
+  Com conta, a sessão e, sem rede, a fila de fichas ainda não enviadas.
 - `sessionStorage`: a classificação em andamento, só na aba atual. Uma nova
   classificação começa sempre em branco.
 
-Nada é enviado a servidor.
+Sem conta, nada é enviado a servidor.
+
+## Conta e nuvem (opcional)
+
+O login é só com o Google, por OAuth PKCE, e as chamadas vão direto ao REST do
+Supabase, sem biblioteca. A URL e a chave *publishable* em `cloud.js` são
+públicas; o que protege os dados é o RLS por usuário. Nunca coloque ali uma
+chave secreta.
+
+Tabelas: `sheets (user_id, id, data jsonb, updated_at)` e
+`profiles (id, name, role, institution, updated_at)`, mais a função
+`delete_my_account()`.
+
+O botão só aparece se `/auth/v1/settings` disser que o Google está ligado, e nunca
+no arquivo único aberto por `file://`. Para ligar:
+
+1. No Google Cloud, crie um cliente OAuth do tipo aplicativo da Web, com o URI de
+   redirecionamento `https://yoeaayltqieopguhxjwc.supabase.co/auth/v1/callback`.
+2. No Supabase, em Authentication, ligue o provedor Google com o ID e o segredo
+   desse cliente.
+3. Em URL Configuration, use
+   `https://guiroth29.github.io/tiga-qualificacao-mestrado/` como Site URL e
+   inclua o mesmo endereço em Redirect URLs.
+
+O aviso de privacidade fica em `PRIVACY`, em `content.js`, e abre direto em
+`#privacidade`.
 
 ## Acessibilidade
 

@@ -32,7 +32,8 @@ const UI = {
 
   heroTitle:    { pt: 'Ficha técnica de uso de IA',            en: 'AI usage spec sheet' },
   heroLead:     { pt: 'Você usa IA que cria texto, imagem, som ou vídeo no seu filme, série, clipe ou peça publicitária? Responda a algumas perguntas e receba uma ficha com os pontos de atenção e o que fazer sobre cada um. Não é preciso entender de IA nem de cinema.', en: 'Do you use AI that creates text, image, sound or video in your film, series, music video or ad? Answer a few questions and get a sheet with the points that need attention and what to do about each one. You do not need to know about AI or filmmaking.' },
-  heroPrivacy:  { pt: 'Sem cadastro. As respostas ficam só no seu navegador.', en: 'No sign-up. Your answers stay in your browser only.' },
+  heroPrivacy:  { pt: 'Não precisa de cadastro: sem conta, as respostas ficam só no seu navegador.', en: 'No sign-up needed: without an account, your answers stay in your browser only.' },
+  heroPrivacyCloud: { pt: 'As fichas que você guardar ficam na sua conta.', en: 'The sheets you save are kept in your account.' },
   termHint:     { pt: 'Palavras com pontinhos embaixo, como prompt, têm explicação: clique ou toque nelas.', en: 'Words with dots underneath, like prompt, have an explanation: click or tap them.' },
   heroCta:      { pt: 'Classificar meu projeto',               en: 'Classify my project' },
   heroResume:   { pt: 'Continuar a que comecei',               en: 'Continue the one I started' },
@@ -104,7 +105,8 @@ const UI = {
   barsLead:     { pt: 'De 0 a 100. Quanto mais alta a barra, mais cuidado ou trabalho.', en: 'From 0 to 100. The taller the bar, the more care or work.' },
   verdictLead:  { pt: 'Tranquilo: siga assim. Atenção: há algo a combinar ou anotar. Crítico: resolva antes de entregar.', en: 'Clear: carry on. Attention: there is something to agree or write down. Critical: settle it before delivering.' },
   verdictStudy: { pt: 'Os conselhos abaixo falam com quem for usar a ferramenta do estudo em uma produção.', en: 'The advice below is for anyone who will use the study’s tool in a production.' },
-  actionsHelp:  { pt: '“Guardar” deixa a ficha em Minhas fichas, só neste navegador: nada é enviado. CSV e Excel são tabelas; para mostrar a alguém, prefira o PDF.', en: '“Save” keeps the sheet under My sheets, only in this browser: nothing is sent. CSV and Excel are tables; to show it to someone, prefer the PDF.' },
+  actionsHelp:  { pt: '“Guardar” deixa a ficha em Minhas fichas, só neste navegador: sem conta, nada é enviado. CSV e Excel são tabelas; para mostrar a alguém, prefira o PDF.', en: '“Save” keeps the sheet under My sheets, only in this browser: without an account, nothing is sent. CSV and Excel are tables; to show it to someone, prefer the PDF.' },
+  actionsHelpCloud: { pt: '“Guardar” deixa a ficha em Minhas fichas, na sua conta. CSV e Excel são tabelas; para mostrar a alguém, prefira o PDF.', en: '“Save” keeps the sheet under My sheets, in your account. CSV and Excel are tables; to show it to someone, prefer the PDF.' },
   compareTitle: { pt: 'Comparação com estudos reais',          en: 'Comparison with real studies' },
   compareLead:  { pt: 'Três estudos científicos passaram pelas mesmas perguntas. Use-os como régua para saber se os seus números são altos ou baixos.', en: 'Three scientific studies went through the same questions. Use them as a yardstick to see whether your numbers are high or low.' },
   sheetTitle:   { pt: 'Ficha técnica completa',                en: 'Full spec sheet' },
@@ -179,6 +181,7 @@ const UI = {
   navHistory:   { pt: 'Minhas fichas',                         en: 'My sheets' },
   histTitle:    { pt: 'Minhas fichas', en: 'My sheets' },
   histLead:     { pt: 'Ficam guardadas só neste navegador. Se você limpar os dados do site ou trocar de computador, a lista não vai junto: baixe uma cópia para garantir. Os números vão de 0 a 100, e quanto maior, mais cuidado o uso pede.', en: 'They are kept only in this browser. If you clear the site’s data or change computers, the list does not come along, so download a copy to be safe. Numbers go from 0 to 100, and the higher, the more care the use calls for.' },
+  histLeadCloud: { pt: 'Ficam guardadas na sua conta e aparecem em qualquer aparelho em que você entrar. Os números vão de 0 a 100, e quanto maior, mais cuidado o uso pede.', en: 'They are kept in your account and show up on any device you sign in to. Numbers go from 0 to 100, and the higher, the more care the use calls for.' },
   histEmpty:    { pt: 'Nenhuma ficha guardada ainda. No fim da classificação, use “Guardar neste navegador”.', en: 'No sheet saved yet. When you finish classifying, use “Save in this browser”.' },
   histSave:     { pt: 'Guardar neste navegador', en: 'Save in this browser' },
   histUpdate:   { pt: 'Salvar alterações',                     en: 'Save changes' },
@@ -303,6 +306,31 @@ const HOW_STEPS = [
              en: 'Three scores, the topics that call for care and what to do about each one.' }
   }
 ];
+
+/* --- Aviso de privacidade (LGPD) --------------------------------------- */
+const PRIVACY = {
+  lead: {
+    pt: 'A conta é opcional. Sem ela, nada do que você responde sai do seu navegador. Este aviso não trata de coleta de dados da pesquisa: entrar na ferramenta não faz de você participante do estudo, e as suas fichas não são usadas como dados dele.',
+    en: 'The account is optional. Without it, nothing you answer leaves your browser. This notice is not about research data collection: signing in does not make you a study participant, and your sheets are not used as study data.'
+  },
+  blocks: [
+    { title: { pt: 'O que guardamos', en: 'What we store' },
+      body: { pt: 'Só quando você entra com o Google: seu e-mail, seu nome e o endereço da foto da conta Google (a ferramenta não mostra a foto); o perfil que você preencher (nome, função e instituição); e as fichas que você guardar, com o que escreveu nelas. Não recebemos a sua senha. Evite escrever nas fichas dados pessoais de outras pessoas.',
+              en: 'Only when you sign in with Google: your e-mail, your name and the address of your Google account photo (the tool does not display the photo); the profile you fill in (name, role and institution); and the sheets you save, with what you wrote in them. We never receive your password. Avoid writing other people’s personal data in your sheets.' } },
+    { title: { pt: 'Para quê', en: 'What for' },
+      body: { pt: 'Para identificar a sua conta e mostrar as suas fichas em qualquer aparelho. Não há publicidade, venda nem compartilhamento para outros fins.',
+              en: 'To identify your account and show your sheets on any device. There is no advertising, sale or sharing for other purposes.' } },
+    { title: { pt: 'Onde fica', en: 'Where it is kept' },
+      body: { pt: 'Em um banco de dados do Supabase, na região de São Paulo. O login é feito pelo Google. A página é servida pelo GitHub Pages e as fontes vêm do Google Fonts, que registram dados técnicos do acesso, como o endereço IP. No seu navegador fica a sessão aberta, que some quando você sai. Sem conexão, uma ficha ainda não enviada também espera ali.',
+              en: 'In a Supabase database, in the São Paulo region. Sign-in is handled by Google. The page is served by GitHub Pages and the fonts come from Google Fonts, which log technical access data such as your IP address. Your browser keeps the open session, removed when you sign out. When offline, a sheet not yet sent also waits there.' } },
+    { title: { pt: 'Quem vê', en: 'Who can see it' },
+      body: { pt: 'Na ferramenta, cada pessoa só vê os próprios dados. O pesquisador responsável administra o banco e tem acesso técnico a ele, para manter o serviço. O Supabase hospeda os dados em nosso nome.',
+              en: 'Within the tool, each person only sees their own data. The researcher in charge administers the database and has technical access to it, to keep the service running. Supabase hosts the data on our behalf.' } },
+    { title: { pt: 'Como apagar', en: 'How to delete' },
+      body: { pt: 'Em “Minha conta” você apaga todas as fichas ou a conta inteira, na hora. Os dados ficam guardados até você apagar. Para pedir acesso, correção ou exclusão, ou tirar dúvidas, escreva para guilherme.roth@ufpr.br (Guilherme de Queiroz Lima Roth, PPGInf/UFPR).',
+              en: 'Under “My account” you can delete all sheets or the whole account, immediately. Data is kept until you delete it. To request access, correction or deletion, or to ask a question, write to guilherme.roth@ufpr.br (Guilherme de Queiroz Lima Roth, PPGInf/UFPR).' } }
+  ]
+};
 
 const DIMS = {
   operational: { pt: 'Operacional', en: 'Operational' },

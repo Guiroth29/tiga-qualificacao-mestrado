@@ -393,6 +393,8 @@ html[data-scrolled] .app-header::before { opacity: 1; }
 .tag-unsent { background: var(--warn-soft); color: var(--warn); }
 .acct-btn[aria-current="page"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .profile-form { display: grid; gap: var(--sp-4); max-width: var(--read); }
+.profile-form .field-label { display: block; margin-bottom: var(--sp-2); }
+.about h2 { font-size: var(--fs-lg); margin-top: var(--sp-3); }
 .profile-mail { color: var(--ink-2); overflow-wrap: anywhere; }
 .account-block { display: grid; gap: var(--sp-3); max-width: var(--read); margin-top: var(--sp-6); padding-top: var(--sp-5); border-top: 1px solid var(--line); }
 .account-block h2 { font-size: var(--fs-lg); }
