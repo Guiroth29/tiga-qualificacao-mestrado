@@ -157,6 +157,8 @@ const UI = {
   homeHow:      { pt: 'Cinco passos',                          en: 'Five steps' },
   formTitle:    { pt: 'Classificar projeto',                   en: 'Classify a project' },
   otherLabel:   { pt: 'Outro modelo ou ferramenta',            en: 'Another model or tool' },
+  componentsLabel: { pt: 'Outros componentes (não entram na faceta)', en: 'Other components (not part of the facet)' },
+  componentsPh: { pt: 'Ex.: ControlNet, MiniLM, Blender',      en: 'e.g. ControlNet, MiniLM, Blender' },
   restartConfirm:{ pt: 'Apagar as respostas e começar de novo?', en: 'Clear the answers and start over?' },
   close:        { pt: 'Fechar',                                en: 'Close' },
 
@@ -273,18 +275,18 @@ const FACETS = [
     hint:     { pt: 'Marque todas as fases em que a ferramenta é usada.',
                 en: 'Tick every phase where the tool is used.' },
     formalName: { pt: 'Etapa do pipeline', en: 'Pipeline stage' },
-    help:     { pt: 'Atribuída pela fase em que a saída da ferramenta é efetivamente utilizada. Admite mais de um valor.',
-                en: 'Assigned by the phase in which the tool’s output is actually used. Accepts more than one value.' },
+    help:     { pt: 'Em estudos, pela tarefa que o próprio estudo diz substituir ou apoiar, com todas as declaradas marcadas. Se o estudo só traz aplicações genéricas, pela fase em que a saída gerada entra no pipeline. Admite mais de um valor.',
+                en: 'In studies, by the task the study itself says it replaces or supports, ticking every declared one. If the study only gives generic applications, by the phase in which the generated output enters the pipeline. Accepts more than one value.' },
     options: [
       { id: 'pre',  label: { pt: 'Pré-produção', en: 'Pre-production' },
         desc: { pt: 'Roteiro, concept art, storyboard, animatic, pesquisa visual.',
                 en: 'Script, concept art, storyboard, animatic, visual research.' }, icon: 'pencil' },
       { id: 'prod', label: { pt: 'Produção', en: 'Production' },
-        desc: { pt: 'Filmagem, captação, animação dos personagens, iluminação.',
-                en: 'Shooting, capture, character animation, lighting.' }, icon: 'camera' },
+        desc: { pt: 'Filmagem, captação, iluminação e criação do movimento dos personagens.',
+                en: 'Shooting, capture, lighting and creating character movement.' }, icon: 'camera' },
       { id: 'post', label: { pt: 'Pós-produção', en: 'Post-production' },
-        desc: { pt: 'Montagem, efeitos visuais, cor, som, dublagem, finalização.',
-                en: 'Editing, VFX, colour, sound, dubbing, finishing.' }, icon: 'layers' }
+        desc: { pt: 'Montagem, efeitos visuais, cor, som, dublagem (inclusive o ajuste da boca à nova fala), finalização.',
+                en: 'Editing, VFX, colour, sound, dubbing (including matching lips to the new line), finishing.' }, icon: 'layers' }
     ]
   },
 
@@ -387,11 +389,11 @@ const FACETS = [
     icon: 'box', allowOther: true,
     question: { pt: 'Qual ferramenta ou modelo você usa?',
                 en: 'Which tool or model do you use?' },
-    hint:     { pt: 'Marque quantas usar. Isso define o quanto você depende de fornecedores externos.',
-                en: 'Tick as many as you use. This defines how much you depend on outside vendors.' },
+    hint:     { pt: 'Marque só os modelos que geram o material. Versões contam como a mesma família (SDXL é Stable Diffusion). Apoios como ControlNet ou Blender vão em outros componentes.',
+                en: 'Tick only the models that generate the material. Versions count as the same family (SDXL is Stable Diffusion). Helpers such as ControlNet or Blender go under other components.' },
     formalName: { pt: 'Modelo base', en: 'Base model' },
-    help:     { pt: 'Atribuída pelos modelos nominais empregados. Registrar todos quando houver orquestração de vários modelos. Distingue regime de acesso aberto e fechado.',
-                en: 'Assigned by the nominal models employed. Record all of them when several models are orchestrated. Distinguishes open and closed access regimes.' },
+    help:     { pt: 'Pelos modelos generativos que produzem a saída, no nível de família (SDXL conta como Stable Diffusion). Registrar todos quando houver orquestração de vários modelos generativos. Módulos de condicionamento (ControlNet), modelos auxiliares (MiniLM) e ferramentas não generativas (Blender) ficam fora da faceta, em outros componentes.',
+                en: 'By the generative models that produce the output, at family level (SDXL counts as Stable Diffusion). Record all of them when several generative models are orchestrated. Conditioning modules (ControlNet), auxiliary models (MiniLM) and non-generative tools (Blender) stay out of the facet, under other components.' },
     options: [
       { id: 'sd', label: { pt: 'Stable Diffusion', en: 'Stable Diffusion' },
         desc: { pt: 'Código e pesos abertos: dá para inspecionar, ajustar e rodar por conta própria.',
@@ -867,6 +869,14 @@ const RULES = [
     title: { pt: 'Geração pesada em máquina própria', en: 'Heavy generation on your own machine' },
     body: { pt: 'Gerar vídeo ou animação localmente é o cenário que mais exige placa de vídeo, e é por isso que a pesquisa da área se concentra em poucos laboratórios. A vantagem real é que o material não sai da produtora; a desvantagem é o tempo de máquina parada. Vale medir quantas horas de render o projeto consome antes de fechar o orçamento.',
             en: 'Generating video or animation locally is the scenario that demands the most GPU, which is why research in the field concentrates in a few labs. The real advantage is that material never leaves the studio; the drawback is machine downtime. Worth measuring how many render hours the project consumes before locking the budget.' }
+  },
+  {
+    id: 'videoStage',
+    when: a => (a.output || []).includes('video'),
+    tone: 'info',
+    title: { pt: 'Vídeo pronto: confira a etapa marcada', en: 'Finished video: check the stage you ticked' },
+    body: { pt: 'Um vídeo completo pode parecer servir a qualquer fase. Marque a etapa pela tarefa que ele de fato substitui ou apoia, e não por um uso hipotético.',
+            en: 'A full video can look like it fits any phase. Tick the stage by the task it actually replaces or supports, not by a hypothetical use.' }
   },
   {
     id: 'assistantSolid',

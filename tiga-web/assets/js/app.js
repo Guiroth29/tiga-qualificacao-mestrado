@@ -85,6 +85,7 @@
     answers: {},
     projectName: '',
     otherModel: '',
+    components: '',
     error: false
   };
 
@@ -113,19 +114,21 @@
         expert: !!saved.expert,
         answers: saved.answers || {},
         projectName: saved.projectName || '',
-        otherModel: saved.otherModel || ''
+        otherModel: saved.otherModel || '',
+        components: saved.components || ''
       });
     } catch (_) { /* ignore */ }
   }
   function persist() {
     localStorage.setItem(STORAGE, JSON.stringify({
       lang: state.lang, theme: state.theme, expert: state.expert,
-      answers: state.answers, projectName: state.projectName, otherModel: state.otherModel
+      answers: state.answers, projectName: state.projectName, otherModel: state.otherModel,
+      components: state.components
     }));
   }
 
-  function fingerprint(answers, name, other) {
-    return JSON.stringify({ a: answers, n: name || '', o: other || '' });
+  function fingerprint(answers, name, other, components) {
+    return JSON.stringify({ a: answers, n: name || '', o: other || '', c: components || undefined });
   }
   function loadHistory() {
     try {
@@ -139,7 +142,7 @@
   }
   function saveCurrentSheet() {
     const s = scores(state.answers);
-    const fp = fingerprint(state.answers, state.projectName, state.otherModel);
+    const fp = fingerprint(state.answers, state.projectName, state.otherModel, state.components);
     const list = loadHistory();
     const existing = list.findIndex(x => x.fp === fp);
     const entry = {
@@ -148,6 +151,7 @@
       savedAt: new Date().toISOString(),
       projectName: state.projectName,
       otherModel: state.otherModel,
+      components: state.components,
       answers: JSON.parse(JSON.stringify(state.answers)),
       scores: s,
       badge: badgeOf(s)
@@ -163,6 +167,7 @@
     state.answers = { ...item.answers };
     state.projectName = item.projectName || '';
     state.otherModel = item.otherModel || '';
+    state.components = item.components || '';
     persist();
     showView('result');
   }
@@ -424,6 +429,8 @@
       <div class="other-field">
         <label class="field-label" for="other-${facet.id}">${ui('otherLabel')}</label>
         <input class="text-input" id="other-${facet.id}" data-other="${facet.id}" value="${escapeAttr(state.otherModel)}" placeholder="${ui('otherPh')}">
+        <label class="field-label" for="components">${ui('componentsLabel')}</label>
+        <input class="text-input" id="components" value="${escapeAttr(state.components)}" placeholder="${ui('componentsPh')}">
       </div>` : '';
     return `<fieldset class="qblock">
       <legend class="sr-only">${t(facet.question)}</legend>
@@ -664,7 +671,8 @@
     return `<div class="sheet">${groups.map(g => `
       <div class="sheet-dim">
         <h3>${ui(g.key === 'operational' ? 'dimOp' : g.key === 'technical' ? 'dimTe' : 'dimRi')}</h3>
-        ${g.ids.map(f => `<div class="sheet-row"><span class="sheet-k">${t(f.formalName)}<span class="tag tag-sq expert-only sheet-sq">${ui('sqLabel')} ${f.sq}</span></span><span class="sheet-v">${formalValue(f, answers)}</span></div>`).join('')}
+        ${g.ids.map(f => `<div class="sheet-row"><span class="sheet-k">${t(f.formalName)}<span class="tag tag-sq expert-only sheet-sq">${ui('sqLabel')} ${f.sq}</span></span><span class="sheet-v">${escapeHtml(formalValue(f, answers))}</span></div>`).join('')}
+        ${g.key === 'technical' && state.components ? `<div class="sheet-row"><span class="sheet-k">${ui('componentsLabel')}</span><span class="sheet-v">${escapeHtml(state.components)}</span></div>` : ''}
       </div>`).join('')}</div>`;
   }
 
@@ -678,6 +686,7 @@
       ''
     ];
     for (const f of FACETS) lines.push(`${t(f.formalName)}: ${formalValue(f, answers)}`);
+    if (state.components) lines.push(`${ui('componentsLabel')}: ${state.components}`);
     return lines.filter(Boolean).join('\n');
   }
 
@@ -861,6 +870,7 @@
     state.answers = { ...c.answers };
     state.projectName = c.name;
     state.otherModel = '';
+    state.components = '';
     persist();
     showView('result');
   }
@@ -870,6 +880,7 @@
     state.answers = {};
     state.projectName = '';
     state.otherModel = '';
+    state.components = '';
     state.step = 1;
     persist();
     showView('form');
@@ -972,6 +983,10 @@
     document.addEventListener('input', e => {
       if (e.target.id === 'project-name') {
         state.projectName = e.target.value;
+        persist();
+      }
+      if (e.target.id === 'components') {
+        state.components = e.target.value;
         persist();
       }
       if (e.target.dataset.other) {
