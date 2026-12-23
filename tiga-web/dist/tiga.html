@@ -255,6 +255,7 @@ html[data-scrolled] .app-header::before { opacity: 1; }
 .app-header .wrap {
   display: flex; align-items: center; gap: var(--sp-4);
   min-height: 4rem; flex-wrap: wrap;
+  padding-block: var(--sp-3); row-gap: var(--sp-2);
 }
 
 .brand {
@@ -282,7 +283,7 @@ html[data-scrolled] .app-header::before { opacity: 1; }
   .brand-mark { display: none; }
   .brand { gap: 0; }
   .brand-name { font-size: var(--fs-lg); }
-  .app-header .wrap { column-gap: var(--sp-2); min-height: 3.25rem; row-gap: 0; }
+  .app-header .wrap { column-gap: var(--sp-2); min-height: 3.25rem; padding-block: var(--sp-2); row-gap: 0; }
 }
 
 .header-nav { display: flex; gap: var(--sp-1); margin-inline-start: auto; }
