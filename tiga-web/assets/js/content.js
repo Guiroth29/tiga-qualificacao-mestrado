@@ -98,6 +98,9 @@ const UI = {
   gaugeSocHelp: { pt: 'Quanto o uso mexe com as pessoas. Não é dinheiro. É a média de cinco respostas: autoria, estereótipos, trabalho, repetir o resultado e aviso ao público.', en: 'How much the use affects people. It is not money. It is the average of five answers: authorship, stereotypes, work, repeating the result and telling the audience.' },
 
   verdictTitle: { pt: 'O que observar em cada tema',                   en: 'What to watch in each topic' },
+  routeNow:     { pt: 'Faça agora',                            en: 'Do now' },
+  routeCheck:   { pt: 'Antes de entregar',                     en: 'Before delivering' },
+  routeElse:    { pt: 'Se não resolver',                       en: 'If it does not work' },
   actionLabel:  { pt: 'O que fazer',                           en: 'What to do' },
   recTitle:     { pt: 'Recomendações para o seu caso',        en: 'Recommendations for your case' },
   recEmpty:     { pt: 'Nada a acrescentar: siga o que está em cada tema acima.', en: 'Nothing to add: follow what is in each topic above.' },
@@ -1215,6 +1218,49 @@ const STUDY_OPTIONS = {
    Seis frentes fixas. O nível (ok | warn | alert) é escolhido pela função
    level(a), que recebe o objeto de respostas.
    ----------------------------------------------------------------------- */
+/* Depois da ação imediata de cada veredito: o que conferir antes de entregar e
+   o que fazer se não resolver. São sugestões práticas, não achados da pesquisa. */
+const ROUTES = {
+  authorship: {
+    warn: [{ pt: 'Mostre essa linha a quem encomendou o trabalho e peça um “de acordo” por escrito.', en: 'Show that line to whoever commissioned the work and ask for a written OK.' },
+           { pt: 'Se não houver acordo, não entregue o material gerado como peça final: use como rascunho e refaça com autoria definida.', en: 'If there is no agreement, do not deliver the generated material as final: use it as a draft and remake it with a defined author.' }],
+    alert: [{ pt: 'Guarde o comando usado, os arquivos gerados e o que uma pessoa mudou depois.', en: 'Keep the prompt, the generated files and what a person changed afterwards.' },
+            { pt: 'Se a licença não permitir vender ou ninguém puder responder pela peça, troque de ferramenta ou faça esse trecho sem IA.', en: 'If the licence does not allow selling or nobody can answer for the piece, change tools or make that part without AI.' }],
+  },
+  labor: {
+    silent: [{ pt: 'Diga à equipe quais tarefas passam para a ferramenta e quem passa a revisar.', en: 'Tell the team which tasks move to the tool and who now reviews.' },
+             { pt: 'Se houver discordância, mantenha o jeito antigo nessa tarefa até combinar.', en: 'If there is disagreement, keep the old way for that task until you agree.' }],
+    warn: [{ pt: 'Confirme com a pessoa se o novo volume de revisão cabe no prazo.', en: 'Confirm with the person that the new review load fits the schedule.' },
+           { pt: 'Se a revisão tomar mais tempo que a tarefa antiga, use a ferramenta só nas partes em que ela ajuda.', en: 'If reviewing takes longer than the old task, use the tool only where it helps.' }],
+    alert: [{ pt: 'Registre por escrito o que foi combinado com a pessoa afetada.', en: 'Put in writing what was agreed with the affected person.' },
+            { pt: 'Se não houver outra função nem acordo, reveja se a troca vale o que a equipe perde.', en: 'If there is no other role or agreement, reconsider whether the switch is worth what the team loses.' }],
+  },
+  reproducibility: {
+    warn: [{ pt: 'Refaça um trecho usando só as anotações e compare com o aprovado.', en: 'Remake one part using only the notes and compare it with the approved one.' },
+           { pt: 'Se sair diferente, não gere de novo o que já foi aprovado: edite o arquivo guardado.', en: 'If it comes out different, do not regenerate what was approved: edit the stored file.' }],
+    alert: [{ pt: 'Peça a outra pessoa da equipe para refazer um trecho com o seu registro.', en: 'Ask someone else on the team to remake one part from your log.' },
+            { pt: 'Se não der para repetir, avise o cliente que mudanças futuras podem exigir refazer a peça inteira.', en: 'If it cannot be repeated, tell the client that later changes may require remaking the whole piece.' }],
+  },
+  perceptibility: {
+    warn: [{ pt: 'Escreva a frase do aviso e combine onde ela aparece.', en: 'Write the notice and agree where it appears.' },
+           { pt: 'Se a equipe não chegar a uma decisão, avise: é a opção que menos expõe a peça.', en: 'If the team cannot decide, disclose: it is the option that exposes the piece least.' }],
+    alert: [{ pt: 'Confira se o aviso está na peça e na descrição de onde ela será publicada.', en: 'Check that the notice is in the piece and in the description where it is published.' },
+            { pt: 'Se não puder avisar e a cena parecer real, não use o material gerado nela.', en: 'If you cannot disclose and the scene looks real, do not use the generated material there.' }],
+  },
+  bottleneck: {
+    warn: [{ pt: 'Teste o trecho mais difícil da peça, na duração e no tamanho finais.', en: 'Test the hardest part of the piece at its final length and size.' },
+           { pt: 'Se o problema continuar, teste outra ferramenta nesse trecho ou faça essa parte sem IA.', en: 'If the problem persists, test another tool for that part or make it without AI.' }],
+    alert: [{ pt: 'Assista à peça inteira quadro a quadro nos cortes e nos rostos, com alguém que não a gerou.', en: 'Watch the whole piece frame by frame at cuts and faces, with someone who did not generate it.' },
+            { pt: 'Se a imagem continuar mudando, teste outra ferramenta nesse trecho ou filme essa parte.', en: 'If the image still changes, test another tool for that part or film it.' }],
+  },
+  dependency: {
+    warn: [{ pt: 'Confirme que os arquivos aprovados estão guardados fora da plataforma.', en: 'Confirm that approved files are stored outside the platform.' },
+           { pt: 'Se o serviço mudar ou sair do ar, tenha anotada uma segunda ferramenta que faça a mesma etapa.', en: 'If the service changes or goes offline, have a second tool noted for the same step.' }],
+    alert: [{ pt: 'Leia o que as regras do serviço dizem sobre preço, uso comercial e guarda dos arquivos.', en: 'Read what the service terms say about price, commercial use and file storage.' },
+            { pt: 'Se não houver alternativa, diga o risco ao cliente e combine o que acontece se o serviço parar.', en: 'If there is no alternative, tell the client the risk and agree what happens if the service stops.' }],
+  },
+};
+
 const VERDICTS = [
   {
     id: 'authorship', icon: 'signature',
