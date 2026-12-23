@@ -808,6 +808,7 @@
     store(DONE, [...doneList().filter(k => k !== key), ...(on ? [key] : [])]);
   }
   let todoNow = [];
+  let todoMore = '';  // aviso dos temas que não couberam nas três ações
 
   function levelLabel(lv) {
     return { ok: ui('levelOk'), warn: ui('levelWarn'), alert: ui('levelAlert') }[lv] || lv;
@@ -1493,15 +1494,20 @@
     </div>`;
   }
 
-  /* Os seis temas, do mais grave ao mais tranquilo, com o motivo de cada nível.
-     "O que fazer agora" mostra só os primeiros; aqui a lista é completa. */
-  function renderTopics(answers) {
-    const order = ['alert', 'warn', 'ok'];
-    const rows = VERDICTS.map(v => {
+  /* Os seis temas, do mais grave ao mais tranquilo. A mesma ordem vale para a
+     lista de problemas, para as explicações e para "O que fazer agora". */
+  const LEVELS = ['alert', 'warn', 'ok'];
+  function rankedTopics(answers) {
+    return VERDICTS.map(v => {
       const level = v.level(answers);
-      return { v, level, why: TOPIC_WHY[v.id][v.textKey?.(answers) || level] };
-    }).sort((x, y) => order.indexOf(x.level) - order.indexOf(y.level));
-    const lines = order.map(level => {
+      return { v, level, key: v.textKey?.(answers) || level };
+    }).sort((x, y) => LEVELS.indexOf(x.level) - LEVELS.indexOf(y.level));
+  }
+
+  /* "O que fazer agora" mostra só os primeiros; aqui a lista é completa. */
+  function renderTopics(answers) {
+    const rows = rankedTopics(answers);
+    const lines = LEVELS.map(level => {
       const n = rows.filter(r => r.level === level).length;
       const sum = TOPIC_SUM[level];
       const text = n === rows.length && sum.all || sum[n === 0 ? 'none' : n === 1 ? 'one' : 'many'];
@@ -1511,7 +1517,7 @@
       <p class="lead">${ui('topicsLead')}</p>
       <ul class="topics">${rows.map(r => `<li data-level="${r.level}">
         <span class="level-pill">${levelLabel(r.level)}</span>
-        <div><h3>${t(r.v.title)}</h3><p>${t(r.why)}</p></div>
+        <div><h3>${t(r.v.title)}</h3><p>${t(TOPIC_WHY[r.v.id][r.key])}</p></div>
       </li>`).join('')}</ul>
       ${answers.bias === 'high' ? `<p class="topics-note">${ui('topicsBias')}</p>` : ''}`;
   }
@@ -1693,20 +1699,9 @@
     const s = scores(answers);
     const badge = badgeOf(s);
     const name = state.projectName;
-    const verdicts = VERDICTS.map(v => {
-      const lv = v.level(answers);
-      const key = v.textKey?.(answers) || lv;
-      return `<article class="verdict" data-level="${lv}">
-        <div class="verdict-top">
-          <span class="verdict-ico">${icon(v.icon)}</span>
-          <h3>${t(v.title)}</h3>
-          <span class="level-pill">${levelLabel(lv)}</span>
-        </div>
-        <p class="verdict-body">${t(v.body[key])}</p>
-        <div class="verdict-action"><strong>${ui('actionLabel')}</strong>${ROUTES[v.id]?.[key] ? routeHTML(v.id, key, v.action[key]) : t(v.action[key])}</div>
-      </article>`;
-    }).join('');
-    const recs = RULES.filter(r => r.when(answers, s));
+    const rules = RULES.filter(r => r.when(answers, s));
+    // Esta regra já abre "O que fazer agora": não se repete nas recomendações.
+    const recs = rules.filter(r => r.id !== 'underreported');
     const recHTML = recs.length
       ? recs.map(r => `<article class="rec" data-tone="${r.tone}"><h3>${t(r.title)}</h3><p>${t(r.body)}</p></article>`).join('')
       : `<p class="rec-empty">${ui('recEmpty')}</p>`;
@@ -1726,19 +1721,35 @@
     }).join('');
 
     /* Primeiro a resposta: até três ações, das mais graves para as menos. */
-    const rank = { alert: 0, warn: 1 };
-    const todo = [
-      ...recs.filter(r => r.id === 'underreported').map(r => ({ id: r.id, level: 'alert', title: r.title, text: r.body })),
-      ...VERDICTS.map(v => ({ v, level: v.level(answers) }))
-        .filter(x => x.level in rank)
-        .map(({ v, level }) => ({ id: v.id, level, title: v.title, text: v.action[v.textKey?.(answers) || level], key: v.textKey?.(answers) || level }))
-        .sort((x, y) => rank[x.level] - rank[y.level])
-    ].slice(0, 3);
+    const topics = rankedTopics(answers);
+    const all = [
+      ...rules.filter(r => r.id === 'underreported').map(r => ({ id: r.id, level: 'alert', title: r.title, text: r.body })),
+      ...topics.filter(x => x.level !== 'ok').map(({ v, level, key }) => ({ id: v.id, level, title: v.title, text: v.action[key], key }))
+    ];
+    const todo = all.slice(0, 3);
+    const rest = all.slice(3).map(x => `“${t(x.title)}”`);
+    todoMore = rest.length
+      ? ui(rest.length === 1 ? 'todoMoreOne' : 'todoMoreMany').replace('{n}', rest.length)
+        .replace('{list}', new Intl.ListFormat(state.lang === 'pt' ? 'pt-BR' : 'en').format(rest))
+      : '';
     todoNow = todo.map(x => ({ ...x, route: ROUTES[x.id]?.[x.key] ? x.key : null, key: doneKey(answers, x.id, x.level) }));
     const done = new Set(doneList());
     const todoHTML = todo.length
-      ? `<p class="todo-hint">${ui('todoHint')}</p><ol class="todo">${todoNow.map(x => `<li data-level="${x.level}"><div class="todo-row"><label class="todo-check"><input type="checkbox" data-done="${x.key}"${done.has(x.key) ? ' checked' : ''}><strong>${t(x.title)}</strong></label><span class="level-pill">${levelLabel(x.level)}</span></div>${x.route ? routeHTML(x.id, x.route, x.text) : `<span>${t(x.text)}</span>`}</li>`).join('')}</ol><button type="button" class="btn btn-ghost todo-team" data-team>${ui('teamCopy')}</button>`
+      ? `<p class="todo-hint">${ui('todoHint')}</p><ol class="todo">${todoNow.map(x => `<li data-level="${x.level}"><div class="todo-row"><label class="todo-check"><input type="checkbox" data-done="${x.key}"${done.has(x.key) ? ' checked' : ''}><strong>${t(x.title)}</strong></label><span class="level-pill">${levelLabel(x.level)}</span></div>${x.route ? routeHTML(x.id, x.route, x.text) : `<span>${t(x.text)}</span>`}</li>`).join('')}</ol>${todoMore ? `<p class="todo-more">${todoMore} <button type="button" class="link-btn" data-topics>${ui('todoMoreGo')}</button></p>` : ''}<button type="button" class="btn btn-ghost todo-team" data-team>${ui('teamCopy')}</button>`
       : `<p class="rec-empty">${ui('todoNone')}</p>`;
+    const verdicts = topics.map(({ v, level, key }) => {
+      const above = todo.some(x => x.id === v.id);
+      const action = ROUTES[v.id]?.[key] ? routeHTML(v.id, key, v.action[key]) : t(v.action[key]);
+      return `<article class="verdict" data-level="${level}">
+        <div class="verdict-top">
+          <span class="verdict-ico">${icon(v.icon)}</span>
+          <h3>${t(v.title)}</h3>
+          <span class="level-pill">${levelLabel(level)}</span>
+        </div>
+        <p class="verdict-body">${t(v.body[key])}</p>
+        <div class="verdict-action">${above ? ui('actionAbove') : `<strong>${ui('actionLabel')}</strong>${action}`}</div>
+      </article>`;
+    }).join('');
     const formal = key => `<small class="formal-name expert-only">${ui(key)}</small>`;
 
     $('#result-root').innerHTML = `
@@ -1761,7 +1772,7 @@
       <details class="result-more"${state.details ? ' open' : ''}>
       <summary>${ui('detailsOpen')}</summary>
 
-      <section class="result-block">
+      <section class="result-block" id="problemas">
         <h2>${ui('topicsTitle')}</h2>
         ${renderTopics(answers)}
       </section>
@@ -1966,6 +1977,7 @@
       '',
       ui('todoTitle') + ':',
       ...todoNow.map((x, i) => `${i + 1}. ${t(x.title)} (${levelLabel(x.level)}${done.has(x.key) ? `, ${ui('teamDone')}` : ''}): ${x.route ? routeSteps(x.id, x.route, x.text).map(([k, v]) => `\n   ${ui(k)}: ${t(v)}`).join('') : t(x.text)}`),
+      ...(todoMore ? ['', todoMore] : []),
       '',
       'https://guiroth29.github.io/tiga-qualificacao-mestrado/'
     ].join('\n');
@@ -2066,6 +2078,12 @@
       }
       if (e.target.closest('[data-edit]')) { editSheet(); return; }
       if (e.target.closest('[data-restart]')) { restart(); return; }
+      if (e.target.closest('[data-topics]')) {
+        $('.result-more').open = true;
+        $('#problemas').scrollIntoView({ block: 'start' });
+        moveFocus($('#problemas'));
+        return;
+      }
       const team = e.target.closest('[data-team]');
       if (team) { copyTeam(team); return; }
       const copy = e.target.closest('[data-copy]');

@@ -1383,7 +1383,9 @@ main { flex: 1 0 auto; }
 .todo li:has(input:checked) strong { text-decoration: line-through; }
 
 .todo-team { margin-top: var(--sp-3); }
-@media print { .todo-team, .todo-hint { display: none; } }
+.todo-more { margin-top: var(--sp-3); color: var(--ink); }
+.todo-more .link-btn { font-size: inherit; }
+@media print { .todo-team, .todo-hint, .todo-more .link-btn { display: none; } }
 
 .sample-verdict[data-level="low"] strong { color: var(--good); }
 .sample-verdict[data-level="mid"] strong { color: var(--warn); }
@@ -1689,11 +1691,12 @@ const UI = {
   socialSay1: { pt: 'Mexe em parte com as pessoas', en: 'Affects people somewhat' },
   socialSay2: { pt: 'Mexe muito com as pessoas', en: 'Affects people a lot' },
 
-  verdictTitle: { pt: 'O que observar em cada tema',                   en: 'What to watch in each topic' },
+  verdictTitle: { pt: 'Explicação de cada tema', en: 'Each topic explained' },
   routeNow:     { pt: 'Faça agora',                            en: 'Do now' },
   routeCheck:   { pt: 'Antes de entregar',                     en: 'Before delivering' },
   routeElse:    { pt: 'Se não resolver',                       en: 'If it does not work' },
   actionLabel:  { pt: 'O que fazer',                           en: 'What to do' },
+  actionAbove: { pt: 'Os passos para este tema estão no começo da ficha, em “O que fazer agora”.', en: 'The steps for this topic are at the start of the sheet, under “What to do now”.' },
   recTitle:     { pt: 'Recomendações para o seu caso',        en: 'Recommendations for your case' },
   recEmpty:     { pt: 'Nada a acrescentar: siga o que está em cada tema acima.', en: 'Nothing to add: follow what is in each topic above.' },
   mapTitle:     { pt: 'Quem decide e quanto cuidado pede', en: 'Who decides and how much care it calls for' },
@@ -1705,7 +1708,7 @@ const UI = {
   mapHigh:      { pt: 'alto',                                  en: 'high' },
   mapLead:      { pt: 'Cada ponto é uma ficha. Mais à direita, a máquina decide mais. Mais acima, o uso pede mais cuidado.', en: 'Each dot is a sheet. Further right, the machine decides more. Higher up, the use calls for more care.' },
   barsLead:     { pt: 'De 0 a 100. Quanto mais alta a barra, mais cuidado ou trabalho.', en: 'From 0 to 100. The taller the bar, the more care or work.' },
-  verdictLead:  { pt: 'Tranquilo: siga assim. Atenção: há algo a combinar ou anotar. Crítico: resolva antes de entregar.', en: 'Clear: carry on. Attention: there is something to agree or write down. Critical: settle it before delivering.' },
+  verdictLead: { pt: 'Do mais grave ao mais tranquilo. Crítico: resolva antes de entregar. Atenção: há algo a combinar ou anotar. Tranquilo: siga assim.', en: 'From the most serious to the clearest. Critical: settle it before delivering. Attention: there is something to agree or write down. Clear: carry on.' },
   verdictStudy: { pt: 'Os conselhos abaixo falam com quem for usar a ferramenta do estudo em uma produção.', en: 'The advice below is for anyone who will use the study’s tool in a production.' },
   actionsHelp:  { pt: '“Guardar” deixa a ficha em Minhas fichas, só neste navegador: sem conta, nada é enviado. CSV e Excel são tabelas; para mostrar a alguém, prefira o PDF.', en: '“Save” keeps the sheet under My sheets, only in this browser: without an account, nothing is sent. CSV and Excel are tables; to show it to someone, prefer the PDF.' },
   actionsHelpCloud: { pt: '“Guardar” deixa a ficha em Minhas fichas, na sua conta. CSV e Excel são tabelas; para mostrar a alguém, prefira o PDF.', en: '“Save” keeps the sheet under My sheets, in your account. CSV and Excel are tables; to show it to someone, prefer the PDF.' },
@@ -1729,6 +1732,9 @@ const UI = {
   teamUnnamed:  { pt: 'meu projeto', en: 'my project' },
   sampleResult: { pt: 'Resultado', en: 'Result' },
   todoNone:     { pt: 'Nenhum ponto pede ação agora. Guarde a ficha e refaça se algo mudar no uso.', en: 'Nothing calls for action now. Keep the sheet and redo it if the use changes.' },
+  todoMoreOne: { pt: 'Estes são os 3 pontos mais urgentes. Falta mais 1 tema: {list}.', en: 'These are the 3 most urgent points. There is 1 more topic: {list}.' },
+  todoMoreMany: { pt: 'Estes são os 3 pontos mais urgentes. Faltam mais {n} temas: {list}.', en: 'These are the 3 most urgent points. There are {n} more topics: {list}.' },
+  todoMoreGo: { pt: 'Ver todos os problemas', en: 'See all the problems' },
   detailsOpen:  { pt: 'Ver detalhes: números, gráficos e explicações', en: 'See details: numbers, charts and explanations' },
   familyAuto:   { pt: 'Sugerimos esta resposta pela ferramenta que você marcou. Pode trocar.', en: 'We suggested this answer from the tool you ticked. You can change it.' },
 
@@ -4769,6 +4775,7 @@ const Cloud = (() => {
     store(DONE, [...doneList().filter(k => k !== key), ...(on ? [key] : [])]);
   }
   let todoNow = [];
+  let todoMore = '';  // aviso dos temas que não couberam nas três ações
 
   function levelLabel(lv) {
     return { ok: ui('levelOk'), warn: ui('levelWarn'), alert: ui('levelAlert') }[lv] || lv;
@@ -5454,15 +5461,20 @@ const Cloud = (() => {
     </div>`;
   }
 
-  /* Os seis temas, do mais grave ao mais tranquilo, com o motivo de cada nível.
-     "O que fazer agora" mostra só os primeiros; aqui a lista é completa. */
-  function renderTopics(answers) {
-    const order = ['alert', 'warn', 'ok'];
-    const rows = VERDICTS.map(v => {
+  /* Os seis temas, do mais grave ao mais tranquilo. A mesma ordem vale para a
+     lista de problemas, para as explicações e para "O que fazer agora". */
+  const LEVELS = ['alert', 'warn', 'ok'];
+  function rankedTopics(answers) {
+    return VERDICTS.map(v => {
       const level = v.level(answers);
-      return { v, level, why: TOPIC_WHY[v.id][v.textKey?.(answers) || level] };
-    }).sort((x, y) => order.indexOf(x.level) - order.indexOf(y.level));
-    const lines = order.map(level => {
+      return { v, level, key: v.textKey?.(answers) || level };
+    }).sort((x, y) => LEVELS.indexOf(x.level) - LEVELS.indexOf(y.level));
+  }
+
+  /* "O que fazer agora" mostra só os primeiros; aqui a lista é completa. */
+  function renderTopics(answers) {
+    const rows = rankedTopics(answers);
+    const lines = LEVELS.map(level => {
       const n = rows.filter(r => r.level === level).length;
       const sum = TOPIC_SUM[level];
       const text = n === rows.length && sum.all || sum[n === 0 ? 'none' : n === 1 ? 'one' : 'many'];
@@ -5472,7 +5484,7 @@ const Cloud = (() => {
       <p class="lead">${ui('topicsLead')}</p>
       <ul class="topics">${rows.map(r => `<li data-level="${r.level}">
         <span class="level-pill">${levelLabel(r.level)}</span>
-        <div><h3>${t(r.v.title)}</h3><p>${t(r.why)}</p></div>
+        <div><h3>${t(r.v.title)}</h3><p>${t(TOPIC_WHY[r.v.id][r.key])}</p></div>
       </li>`).join('')}</ul>
       ${answers.bias === 'high' ? `<p class="topics-note">${ui('topicsBias')}</p>` : ''}`;
   }
@@ -5654,20 +5666,9 @@ const Cloud = (() => {
     const s = scores(answers);
     const badge = badgeOf(s);
     const name = state.projectName;
-    const verdicts = VERDICTS.map(v => {
-      const lv = v.level(answers);
-      const key = v.textKey?.(answers) || lv;
-      return `<article class="verdict" data-level="${lv}">
-        <div class="verdict-top">
-          <span class="verdict-ico">${icon(v.icon)}</span>
-          <h3>${t(v.title)}</h3>
-          <span class="level-pill">${levelLabel(lv)}</span>
-        </div>
-        <p class="verdict-body">${t(v.body[key])}</p>
-        <div class="verdict-action"><strong>${ui('actionLabel')}</strong>${ROUTES[v.id]?.[key] ? routeHTML(v.id, key, v.action[key]) : t(v.action[key])}</div>
-      </article>`;
-    }).join('');
-    const recs = RULES.filter(r => r.when(answers, s));
+    const rules = RULES.filter(r => r.when(answers, s));
+    // Esta regra já abre "O que fazer agora": não se repete nas recomendações.
+    const recs = rules.filter(r => r.id !== 'underreported');
     const recHTML = recs.length
       ? recs.map(r => `<article class="rec" data-tone="${r.tone}"><h3>${t(r.title)}</h3><p>${t(r.body)}</p></article>`).join('')
       : `<p class="rec-empty">${ui('recEmpty')}</p>`;
@@ -5687,19 +5688,35 @@ const Cloud = (() => {
     }).join('');
 
     /* Primeiro a resposta: até três ações, das mais graves para as menos. */
-    const rank = { alert: 0, warn: 1 };
-    const todo = [
-      ...recs.filter(r => r.id === 'underreported').map(r => ({ id: r.id, level: 'alert', title: r.title, text: r.body })),
-      ...VERDICTS.map(v => ({ v, level: v.level(answers) }))
-        .filter(x => x.level in rank)
-        .map(({ v, level }) => ({ id: v.id, level, title: v.title, text: v.action[v.textKey?.(answers) || level], key: v.textKey?.(answers) || level }))
-        .sort((x, y) => rank[x.level] - rank[y.level])
-    ].slice(0, 3);
+    const topics = rankedTopics(answers);
+    const all = [
+      ...rules.filter(r => r.id === 'underreported').map(r => ({ id: r.id, level: 'alert', title: r.title, text: r.body })),
+      ...topics.filter(x => x.level !== 'ok').map(({ v, level, key }) => ({ id: v.id, level, title: v.title, text: v.action[key], key }))
+    ];
+    const todo = all.slice(0, 3);
+    const rest = all.slice(3).map(x => `“${t(x.title)}”`);
+    todoMore = rest.length
+      ? ui(rest.length === 1 ? 'todoMoreOne' : 'todoMoreMany').replace('{n}', rest.length)
+        .replace('{list}', new Intl.ListFormat(state.lang === 'pt' ? 'pt-BR' : 'en').format(rest))
+      : '';
     todoNow = todo.map(x => ({ ...x, route: ROUTES[x.id]?.[x.key] ? x.key : null, key: doneKey(answers, x.id, x.level) }));
     const done = new Set(doneList());
     const todoHTML = todo.length
-      ? `<p class="todo-hint">${ui('todoHint')}</p><ol class="todo">${todoNow.map(x => `<li data-level="${x.level}"><div class="todo-row"><label class="todo-check"><input type="checkbox" data-done="${x.key}"${done.has(x.key) ? ' checked' : ''}><strong>${t(x.title)}</strong></label><span class="level-pill">${levelLabel(x.level)}</span></div>${x.route ? routeHTML(x.id, x.route, x.text) : `<span>${t(x.text)}</span>`}</li>`).join('')}</ol><button type="button" class="btn btn-ghost todo-team" data-team>${ui('teamCopy')}</button>`
+      ? `<p class="todo-hint">${ui('todoHint')}</p><ol class="todo">${todoNow.map(x => `<li data-level="${x.level}"><div class="todo-row"><label class="todo-check"><input type="checkbox" data-done="${x.key}"${done.has(x.key) ? ' checked' : ''}><strong>${t(x.title)}</strong></label><span class="level-pill">${levelLabel(x.level)}</span></div>${x.route ? routeHTML(x.id, x.route, x.text) : `<span>${t(x.text)}</span>`}</li>`).join('')}</ol>${todoMore ? `<p class="todo-more">${todoMore} <button type="button" class="link-btn" data-topics>${ui('todoMoreGo')}</button></p>` : ''}<button type="button" class="btn btn-ghost todo-team" data-team>${ui('teamCopy')}</button>`
       : `<p class="rec-empty">${ui('todoNone')}</p>`;
+    const verdicts = topics.map(({ v, level, key }) => {
+      const above = todo.some(x => x.id === v.id);
+      const action = ROUTES[v.id]?.[key] ? routeHTML(v.id, key, v.action[key]) : t(v.action[key]);
+      return `<article class="verdict" data-level="${level}">
+        <div class="verdict-top">
+          <span class="verdict-ico">${icon(v.icon)}</span>
+          <h3>${t(v.title)}</h3>
+          <span class="level-pill">${levelLabel(level)}</span>
+        </div>
+        <p class="verdict-body">${t(v.body[key])}</p>
+        <div class="verdict-action">${above ? ui('actionAbove') : `<strong>${ui('actionLabel')}</strong>${action}`}</div>
+      </article>`;
+    }).join('');
     const formal = key => `<small class="formal-name expert-only">${ui(key)}</small>`;
 
     $('#result-root').innerHTML = `
@@ -5722,7 +5739,7 @@ const Cloud = (() => {
       <details class="result-more"${state.details ? ' open' : ''}>
       <summary>${ui('detailsOpen')}</summary>
 
-      <section class="result-block">
+      <section class="result-block" id="problemas">
         <h2>${ui('topicsTitle')}</h2>
         ${renderTopics(answers)}
       </section>
@@ -5927,6 +5944,7 @@ const Cloud = (() => {
       '',
       ui('todoTitle') + ':',
       ...todoNow.map((x, i) => `${i + 1}. ${t(x.title)} (${levelLabel(x.level)}${done.has(x.key) ? `, ${ui('teamDone')}` : ''}): ${x.route ? routeSteps(x.id, x.route, x.text).map(([k, v]) => `\n   ${ui(k)}: ${t(v)}`).join('') : t(x.text)}`),
+      ...(todoMore ? ['', todoMore] : []),
       '',
       'https://guiroth29.github.io/tiga-qualificacao-mestrado/'
     ].join('\n');
@@ -6027,6 +6045,12 @@ const Cloud = (() => {
       }
       if (e.target.closest('[data-edit]')) { editSheet(); return; }
       if (e.target.closest('[data-restart]')) { restart(); return; }
+      if (e.target.closest('[data-topics]')) {
+        $('.result-more').open = true;
+        $('#problemas').scrollIntoView({ block: 'start' });
+        moveFocus($('#problemas'));
+        return;
+      }
       const team = e.target.closest('[data-team]');
       if (team) { copyTeam(team); return; }
       const copy = e.target.closest('[data-copy]');
