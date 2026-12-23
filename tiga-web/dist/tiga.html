@@ -1304,6 +1304,19 @@ main { flex: 1 0 auto; }
   .charts-group summary::after { display: none; }
 }
 
+/* Ficha: a resposta primeiro, o resto atrás de "Ver detalhes". */
+.todo-block { margin-block: var(--sp-4); }
+.todo-block h2 { font-size: var(--fs-lg); margin-bottom: var(--sp-3); }
+.todo { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
+.todo li { display: grid; gap: var(--sp-1); padding: var(--sp-3) var(--sp-4); border-left: 4px solid var(--warn); background: color-mix(in srgb, var(--warn) 9%, transparent); border-radius: 6px; }
+.todo li[data-level="alert"] { border-left-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+.todo span { color: var(--ink-2); }
+.result-more > summary { cursor: pointer; font-weight: 700; padding: var(--sp-3) var(--sp-4); margin-block: var(--sp-4); border: 1px solid var(--line); border-radius: 8px; }
+.result-more > summary:hover { color: var(--accent); }
+.formal-name { color: var(--ink-3); }
+.q-auto { color: var(--accent); }
+@media print { .result-more > summary { display: none; } }
+
 </style>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230C1A20'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Archivo,sans-serif' font-size='11' font-weight='800' fill='%23EDF1F2'%3ETIGA%3C/text%3E%3C/svg%3E">
 </head>
@@ -3832,6 +3845,7 @@ const Cloud = (() => {
       otherModel: saved.otherModel || '',
       components: saved.components || '',
       sheetId: saved.sheetId || '',
+      autoFamily: saved.autoFamily || '',
       study: typeof saved.study === 'boolean' ? saved.study : null
     };
   }
@@ -3840,8 +3854,8 @@ const Cloud = (() => {
     try { window[area].setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; }
   }
   function currentDraft() {
-    const { answers, projectName, otherModel, components, study, sheetId } = state;
-    return { answers, projectName, otherModel, components, study, sheetId };
+    const { answers, projectName, otherModel, components, study, sheetId, autoFamily } = state;
+    return { answers, projectName, otherModel, components, study, sheetId, autoFamily };
   }
   function persist() {
     store(STORAGE, { lang: state.lang, theme: state.theme, expert: state.expert, sort: state.sort });
@@ -4433,6 +4447,24 @@ const Cloud = (() => {
     persist();
   }
 
+  /* Pelo nome da ferramenta dá para sugerir a tecnologia, a pergunta mais
+     difícil. Vale só para projeto próprio: num estudo, conta o que ele declara. */
+  const FAMILY_OF = { sd: 'diffusion', mj: 'diffusion', dalle: 'diffusion', video: 'diffusion', gpt: 'transformer' };
+  function suggestFamily() {
+    if (state.study) return;
+    const kinds = [...new Set((state.answers.baseModel || []).map(id => FAMILY_OF[id]).filter(Boolean))];
+    const next = kinds.length > 1 ? 'hybrid' : kinds[0] || '';
+    const mine = state.answers.family && state.answers.family !== state.autoFamily;
+    if (mine) return;
+    state.answers.family = next;
+    state.autoFamily = next;
+    const family = FACETS.find(f => f.id === 'family');
+    $$('.opt-input[name="family"]').forEach(i => { i.checked = i.value === next; });
+    const note = $('#family-auto');
+    if (note) note.hidden = !next;
+    if (next && optionOf(family, next)) $('.opt-input[name="family"]')?.closest('.qblock')?.removeAttribute('data-missing');
+  }
+
   function scoreOf(facet, answers) {
     if (facet.multi) {
       const ids = answers[facet.id] || [];
@@ -4983,6 +5015,7 @@ const Cloud = (() => {
           <p class="dim-chip expert-only">${t(DIMS[facet.dim === 'operational' ? 'operational' : facet.dim === 'technical' ? 'technical' : 'risk'])}</p>
           <h2 class="q-title">${t(ask.question)}</h2>
           <p class="q-hint">${t(ask.hint)}</p>
+          ${facet.id === 'family' ? `<p class="q-hint q-auto" id="family-auto"${state.autoFamily && state.answers.family === state.autoFamily && !state.study ? '' : ' hidden'}>${ui('familyAuto')}</p>` : ''}
           <p class="q-hint expert-only">${t(facet.help)}</p>
           <div class="q-meta">
             ${hintBits}
@@ -5027,7 +5060,8 @@ const Cloud = (() => {
 
   function renderForm() {
     renderStepper();
-    const facets = facetsFor(state.step);
+    // A ferramenta vem antes da tecnologia, para a sugestão aparecer a tempo.
+    const facets = [...facetsFor(state.step)].sort((x, y) => (y.id === 'baseModel') - (x.id === 'baseModel'));
     const titles = {
       1: { pt: 'Etapa da produção', en: 'Production stage' },
       2: { pt: 'Decisão criativa', en: 'Creative decision' },
@@ -5710,6 +5744,8 @@ const Cloud = (() => {
           rerender(input);
         } else {
           setAnswer(facet, input.value, input.checked);
+          if (facet.id === 'family') { state.autoFamily = ''; const note = $('#family-auto'); if (note) note.hidden = true; }
+          if (facet.id === 'baseModel') { suggestFamily(); persist(); }
           renderStepper();
           const block = input.closest('.qblock');
           if (answered(facet) && block.hasAttribute('data-missing')) {
