@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#EDF1F2" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0D171B" media="(prefers-color-scheme: dark)">
-  <title>TIGA: Taxonomia da IA no Audiovisual</title>
+  <title>TIGA: Taxonomia de Integração da IA Generativa no Audiovisual</title>
   <meta name="description" content="Classifique o uso de inteligência artificial generativa no seu filme, série, clipe ou peça publicitária. Receba uma ficha com o perfil, os pontos de atenção e o que fazer sobre cada um.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,7 +40,7 @@
           <span class="expert-label" data-i18n="expertOn"></span>
           <span class="expert-label-short" data-i18n="expertShort" aria-hidden="true"></span>
         </label>
-        <div class="lang-switch" role="group">
+        <div class="lang-switch" role="group" data-i18n-aria="langGroup">
           <button type="button" class="flag-btn" data-lang="pt" aria-pressed="true" data-i18n-aria="langPt">
             <svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="1" fill="#009B3A"/><polygon points="14,2.2 25.4,10 14,17.8 2.6,10" fill="#FEDD00"/><circle cx="14" cy="10" r="4.1" fill="#002776"/></svg>
           </button>
@@ -66,16 +66,13 @@
             <p class="hero-lead" data-i18n="heroLead"></p>
             <div class="hero-actions">
               <button type="button" class="btn btn-primary" data-go="form" data-i18n="heroCta"></button>
-              <button type="button" class="btn btn-ghost" data-example="magicvfx" data-i18n="heroCta2"></button>
               <span class="hero-time" data-i18n="heroTime"></span>
             </div>
-            <div class="pipeline-strip" id="pipeline-strip" aria-hidden="true"></div>
           </div>
-          <aside class="sample-card" id="sample-card" aria-live="polite"></aside>
+          <aside class="sample-card" id="sample-card"></aside>
         </div>
 
         <section class="how" id="como">
-          <p class="eyebrow" data-i18n="homeHow"></p>
           <h2 class="how-title" data-i18n="howTitle"></h2>
           <p class="how-lead" data-i18n="howLead"></p>
           <div class="how-grid" id="how-grid"></div>
@@ -104,7 +101,6 @@
     <section id="view-history" class="view" hidden>
       <div class="wrap">
         <div class="page-head">
-          <p class="eyebrow" data-i18n="navHistory"></p>
           <h1 data-i18n="histTitle"></h1>
           <p class="lead" data-i18n="histLead"></p>
         </div>
@@ -115,7 +111,6 @@
     <section id="view-glossary" class="view" hidden>
       <div class="wrap">
         <div class="page-head">
-          <p class="eyebrow" data-i18n="navGlossary"></p>
           <h1 data-i18n="glossTitle"></h1>
         </div>
         <dl class="gloss-list" id="gloss-list"></dl>
@@ -125,7 +120,6 @@
     <section id="view-about" class="view" hidden>
       <div class="wrap">
         <div class="page-head">
-          <p class="eyebrow" data-i18n="navAbout"></p>
           <h1 data-i18n="aboutTitle"></h1>
         </div>
         <article class="about" id="about-root"></article>

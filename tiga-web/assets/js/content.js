@@ -14,6 +14,7 @@ const UI = {
   navGlossary:  { pt: 'Glossário',                             en: 'Glossary' },
   navAbout:     { pt: 'Sobre',                                 en: 'About' },
   navSections:  { pt: 'Seções',                                en: 'Sections' },
+  langGroup:    { pt: 'Idioma',                                en: 'Language' },
   langPt:       { pt: 'Português (Brasil)',                    en: 'Portuguese (Brazil)' },
   langEn:       { pt: 'Inglês',                                en: 'English' },
   themeToggle:  { pt: 'Alternar modo claro e escuro',          en: 'Toggle light and dark mode' },
@@ -29,22 +30,17 @@ const UI = {
   heroEyebrow:  { pt: 'Ficha técnica de uso de IA',            en: 'AI usage spec sheet' },
   heroTitle:    { pt: 'Onde a inteligência artificial entra no seu projeto, e o que isso custa',
                   en: 'Where AI enters your project, and what that costs' },
-  heroLead:     { pt: 'Responda a algumas perguntas sobre o seu filme, série, clipe ou peça publicitária. No fim, você recebe uma ficha com o perfil do seu uso de IA, os pontos que exigem atenção e o que fazer sobre cada um. Não é preciso entender nada de programação.',
-                  en: 'Answer a few questions about your film, series, music video or ad. At the end you get a spec sheet with the profile of your AI usage, the points that need attention, and what to do about each one.' },
+  heroLead:     { pt: 'Responda a algumas perguntas sobre o seu filme, série, clipe ou peça publicitária e receba uma ficha com o perfil do uso de IA, os pontos de atenção e o que fazer sobre cada um. Não é preciso saber programação.', en: 'Answer a few questions about your film, series, music video or ad and get a sheet with your AI usage profile, the points that need attention and what to do about each one. No programming knowledge needed.' },
   heroCta:      { pt: 'Classificar meu projeto',               en: 'Classify my project' },
-  heroCta2:     { pt: 'Ver um exemplo pronto',                 en: 'See a finished example' },
   heroTime:     { pt: 'Leva cerca de 4 minutos',               en: 'Takes about 4 minutes' },
 
-  sampleLabel:  { pt: 'Exemplo real do corpus',                en: 'Real case from the corpus' },
-  sampleNote:   { pt: 'Ficha gerada a partir de um estudo real analisado no mapeamento. Os seus resultados terão este formato.',
-                  en: 'Sheet generated from a real study analysed in the mapping. Your results will look like this.' },
+  sampleLabel:  { pt: 'Exemplo com um estudo real', en: 'Example from a real study' },
+  sampleNote:   { pt: 'O resultado do seu projeto terá este formato.', en: 'Your project’s result will look like this.' },
 
   howTitle:     { pt: 'Como funciona',                         en: 'How it works' },
-  howLead:      { pt: 'A ferramenta segue o mesmo protocolo de cinco passos da taxonomia. Cada passo pergunta uma coisa de cada vez, na ordem em que uma decisão de produção realmente acontece.',
-                  en: 'The tool follows the same five-step protocol as the taxonomy. Each step asks one thing at a time, in the order a production decision actually happens.' },
-  whatIsTitle:  { pt: 'O que é uma taxonomia, em uma frase',   en: 'What a taxonomy is, in one sentence' },
-  whatIsBody:   { pt: 'É uma ficha técnica padronizada: em vez de descrever o uso de IA com palavras soltas, você preenche sempre os mesmos campos, e aí dá para comparar dois projetos, dois estudos ou duas ferramentas lado a lado.',
-                  en: 'It is a standardised spec sheet: instead of describing AI usage in loose words, you always fill in the same fields, which lets you compare two projects, two studies or two tools side by side.' },
+  howLead:      { pt: 'São os cinco passos do protocolo da taxonomia, na ordem em que as decisões de produção acontecem.', en: 'These are the five steps of the taxonomy’s protocol, in the order production decisions happen.' },
+  whatIsTitle:  { pt: 'O que é uma taxonomia', en: 'What a taxonomy is' },
+  whatIsBody:   { pt: 'Uma ficha técnica padronizada. Como os campos são sempre os mesmos, dá para comparar dois projetos, dois estudos ou duas ferramentas lado a lado.', en: 'A standardised spec sheet. Because the fields are always the same, you can compare two projects, two studies or two tools side by side.' },
 
   stepOf:       { pt: 'Passo {n} de {total}',                  en: 'Step {n} of {total}' },
   back:         { pt: 'Voltar',                                en: 'Back' },
@@ -73,7 +69,6 @@ const UI = {
 
   resultEyebrow:{ pt: 'Ficha de integração',                   en: 'Integration sheet' },
   resultTitle:  { pt: 'Perfil do seu uso de IA',               en: 'Your AI usage profile' },
-  costLabel:    { pt: 'Custo sociotécnico',                    en: 'Sociotechnical cost' },
   costOf:       { pt: 'de 100',                                en: 'out of 100' },
   costCaveat:   { pt: 'Isto não avalia a qualidade artística nem técnica do seu projeto. Mede o quanto ele exige de cuidado com autoria, trabalho das pessoas, transparência e sinalização ao público.',
                   en: 'This does not judge your project’s artistic or technical quality. It measures how much care it demands around authorship, people’s work, transparency and disclosure to the audience.' },
@@ -106,8 +101,6 @@ const UI = {
   mapAxisY:     { pt: 'Custo sociotécnico',                    en: 'Sociotechnical cost' },
   mapLow:       { pt: 'baixa',                                 en: 'low' },
   mapHigh:      { pt: 'alta',                                  en: 'high' },
-  mapLowY:      { pt: 'baixo',                                 en: 'low' },
-  mapHighY:     { pt: 'alto',                                  en: 'high' },
   compareTitle: { pt: 'Comparação com estudos reais',          en: 'Comparison with real studies' },
   compareLead:  { pt: 'Três estudos do corpus, classificados com a mesma ficha. Servem de régua: onde o seu projeto se parece com eles e onde se afasta.',
                   en: 'Three studies from the corpus, classified with the same sheet. Use them as a ruler: where your project resembles them and where it differs.' },
@@ -124,7 +117,6 @@ const UI = {
 
   glossTitle:   { pt: 'Glossário',                             en: 'Glossary' },
   aboutTitle:   { pt: 'Sobre esta ferramenta',                 en: 'About this tool' },
-  backHome:     { pt: 'Voltar ao início',                      en: 'Back to start' },
   levelOk:      { pt: 'Tranquilo',                             en: 'Clear' },
   levelWarn:    { pt: 'Atenção',                               en: 'Attention' },
   levelAlert:   { pt: 'Crítico',                               en: 'Critical' },
@@ -137,7 +129,6 @@ const UI = {
                   en: 'The setup works, but some points need documentation, agreement or disclosure before scaling.' },
   badgeHighD:   { pt: 'O arranjo concentra decisões na máquina e deixa aberta mais de uma frente sensível. Trate os itens críticos antes de usar em produção.',
                   en: 'The setup concentrates decisions in the machine and leaves more than one sensitive front open. Address the critical items before production use.' },
-  resultSaved:  { pt: 'Resultado calculado.',                  en: 'Result calculated.' },
 
   dimOp:        { pt: 'Dimensão operacional',                  en: 'Operational dimension' },
   dimTe:        { pt: 'Dimensão técnica',                      en: 'Technical dimension' },
@@ -146,16 +137,12 @@ const UI = {
                   en: 'Silence is not low risk: it is a decision still left open.' },
   silenceNone:  { pt: 'Todas as frentes de risco foram avaliadas.', en: 'Every risk front was assessed.' },
   silenceOf:    { pt: '{n} de {total} frentes de risco sem avaliação.',            en: '{n} of {total} risk fronts left unassessed.' },
-  footerNote:   { pt: 'Versão preliminar do artefato, para uso em pesquisa e em produção. Não avalia qualidade artística.',
-                  en: 'Preliminary version of the artifact, for research and production use. It does not judge artistic quality.' },
+  footerNote:   { pt: 'Versão preliminar, para uso em pesquisa e em produção.', en: 'Preliminary version, for research and production use.' },
   footerAuthor: { pt: 'Pesquisador: Guilherme de Queiroz Lima Roth', en: 'Researcher: Guilherme de Queiroz Lima Roth' },
   footerCredit: { pt: 'Pesquisa de mestrado · PPGInf / UFPR',  en: 'Master’s research · PPGInf / UFPR' },
   projectOptional:{ pt: 'opcional, aparece na ficha',          en: 'optional, shown on the sheet' },
-  howCta:       { pt: 'Começar a classificar',                 en: 'Start classifying' },
   openCase:     { pt: 'Abrir esta ficha',                      en: 'Open this sheet' },
   youVs:        { pt: 'O seu projeto',                         en: 'Your project' },
-  printTitle:   { pt: 'Ficha TIGA',                            en: 'TIGA sheet' },
-  homeHow:      { pt: 'Cinco passos',                          en: 'Five steps' },
   formTitle:    { pt: 'Classificar projeto',                   en: 'Classify a project' },
   formTitleStudy: { pt: 'Classificar estudo',                  en: 'Classify a study' },
   otherLabel:   { pt: 'Outro modelo ou ferramenta',            en: 'Another model or tool' },
@@ -175,15 +162,12 @@ const UI = {
   restartConfirm:{ pt: 'Apagar as respostas e começar de novo?', en: 'Clear the answers and start over?' },
   adoptConfirm: { pt: 'Isto substitui as respostas que você tinha em andamento. Continuar?', en: 'This replaces the answers you had in progress. Continue?' },
   histFail:     { pt: 'O navegador não permitiu guardar a ficha.', en: 'The browser did not allow saving the sheet.' },
-  close:        { pt: 'Fechar',                                en: 'Close' },
 
   navHistory:   { pt: 'Minhas fichas',                         en: 'My sheets' },
-  histTitle:    { pt: 'Fichas guardadas neste aparelho',       en: 'Sheets saved on this device' },
-  histLead:     { pt: 'As classificações ficam só neste navegador, neste computador. Não há conta nem senha: é o jeito mais simples de guardar o histórico sem servidor. Se você limpar os dados do site, a lista some.',
-                  en: 'Classifications stay only in this browser, on this computer. There is no account or password: the simplest way to keep a history without a server. Clearing the site’s data deletes the list.' },
-  histEmpty:    { pt: 'Ainda não há ficha guardada. Classifique um projeto ou abra um exemplo, e use “Guardar nesta máquina”.',
-                  en: 'No sheet saved yet. Classify a project or open an example, then use “Save on this device”.' },
-  histSave:     { pt: 'Guardar nesta máquina',                 en: 'Save on this device' },
+  histTitle:    { pt: 'Minhas fichas', en: 'My sheets' },
+  histLead:     { pt: 'Ficam guardadas só neste navegador. Se você limpar os dados do site, a lista some.', en: 'They are kept only in this browser. Clearing the site’s data deletes the list.' },
+  histEmpty:    { pt: 'Nenhuma ficha guardada ainda. No fim da classificação, use “Guardar neste navegador”.', en: 'No sheet saved yet. When you finish classifying, use “Save in this browser”.' },
+  histSave:     { pt: 'Guardar neste navegador', en: 'Save in this browser' },
   histSaved:    { pt: 'Ficha guardada',                        en: 'Sheet saved' },
   histOpen:     { pt: 'Abrir',                                 en: 'Open' },
   histDelete:   { pt: 'Apagar',                                en: 'Delete' },
@@ -218,32 +202,32 @@ const HOW_STEPS = [
   {
     n: '01',
     title: { pt: 'Onde a IA entra', en: 'Where AI comes in' },
-    body:  { pt: 'Você marca as etapas da produção em que a ferramenta é usada. Isso delimita o objeto da ficha.',
-             en: 'You tick the production stages where the tool is used. That delimits the object of the sheet.' }
+    body:  { pt: 'Você marca as etapas da produção em que a ferramenta é usada.',
+             en: 'You tick the production stages where the tool is used.' }
   },
   {
     n: '02',
     title: { pt: 'Quem decide', en: 'Who decides' },
-    body:  { pt: 'A pergunta do grau de autonomia. É a que mais muda o resultado, porque subordina as demais escolhas.',
-             en: 'The degree-of-autonomy question. It is the one that most changes the result, because it subordinates the other choices.' }
+    body:  { pt: 'O grau de autonomia da ferramenta, a resposta que mais muda o resultado.',
+             en: 'The tool’s degree of autonomy, the answer that changes the result the most.' }
   },
   {
     n: '03',
     title: { pt: 'O que a ferramenta exige', en: 'What the tool demands' },
-    body:  { pt: 'Tecnologia, modelo, tipo de saída, onde processa e o gargalo que realmente atrapalha o trabalho.',
-             en: 'Technology, model, output type, where it processes, and the bottleneck that actually gets in the way.' }
+    body:  { pt: 'Tecnologia, modelo, tipo de saída, onde processa e o gargalo que mais atrapalha.',
+             en: 'Technology, model, output type, where it processes and the bottleneck that hurts the most.' }
   },
   {
     n: '04',
     title: { pt: 'O que isso custa', en: 'What that costs' },
-    body:  { pt: 'Autoria, viés, trabalho da equipe, possibilidade de repetir o processo e se o público será avisado.',
-             en: 'Authorship, bias, the team’s work, whether the process can be repeated, and whether the audience will be told.' }
+    body:  { pt: 'Autoria, viés, trabalho da equipe, repetição do processo e aviso ao público.',
+             en: 'Authorship, bias, the team’s work, repeatability and telling the audience.' }
   },
   {
     n: '05',
     title: { pt: 'Ler a ficha', en: 'Read the sheet' },
-    body:  { pt: 'Os três perfis juntos (operacional, técnico e de risco) e o que fazer sobre cada ponto de atenção.',
-             en: 'The three profiles together (operational, technical and risk) and what to do about each attention point.' }
+    body:  { pt: 'O perfil operacional, técnico e de risco, e o que fazer sobre cada ponto.',
+             en: 'The operational, technical and risk profile, and what to do about each point.' }
   }
 ];
 
@@ -259,16 +243,16 @@ const ABOUT = {
     en: 'This tool applies TIGA, a multidimensional taxonomy for classifying the use of generative AI in film, series, music videos, advertising and linear animation.'
   },
   p1: {
-    pt: 'O propósito não é dar nota à qualidade da peça. É preencher sempre os mesmos campos (etapa, autonomia, técnica e risco) para que dois projetos, dois estudos ou duas ferramentas possam ser comparados lado a lado. No fim, a ficha aponta o quanto aquele arranjo exige de cuidado com autoria, trabalho, reprodutibilidade e sinalização ao público.',
-    en: 'The purpose is not to grade the quality of the piece. It is to fill in the same fields every time (stage, autonomy, technique and risk) so that two projects, two studies or two tools can be compared side by side. At the end, the sheet shows how much care that setup demands around authorship, labour, reproducibility and disclosure to the audience.'
+    pt: 'Os campos são sempre os mesmos (etapa, autonomia, técnica e risco), para que projetos, estudos e ferramentas possam ser comparados lado a lado. A ficha não dá nota à qualidade da peça: ela aponta quanto cuidado o arranjo exige com autoria, trabalho, reprodutibilidade e sinalização ao público.',
+    en: 'The fields are always the same (stage, autonomy, technique and risk), so that projects, studies and tools can be compared side by side. The sheet does not grade the quality of the piece: it shows how much care the setup demands around authorship, labour, reproducibility and disclosure to the audience.'
   },
   p2: {
-    pt: 'A estrutura veio de um mapeamento sistemático da literatura com 60 estudos primários recuperados na IEEE Xplore e na ACM Digital Library, numa busca que cobriu publicações de 2022 a 2025 (de 1º de janeiro de 2022 até a exportação, em 26 de abril de 2025). Nenhum estudo de 2022 passou pelos critérios de seleção, e 2025 entra só em parte. Cada pergunta desta ficha corresponde a uma faceta da taxonomia, e cada faceta rastreia uma subquestão daquele mapeamento.',
-    en: 'The structure comes from a systematic mapping of the literature with 60 primary studies retrieved from IEEE Xplore and the ACM Digital Library, in a search covering publications from 2022 to 2025 (from 1 January 2022 up to the export on 26 April 2025). No 2022 study met the selection criteria, and 2025 is only partially covered. Each question on this sheet corresponds to a facet of the taxonomy, and each facet traces back to a sub-question in that mapping.'
+    pt: 'A estrutura veio de um mapeamento sistemático da literatura com 60 estudos primários da IEEE Xplore e da ACM Digital Library. A busca cobriu de 1º de janeiro de 2022 a 26 de abril de 2025, e nenhum estudo de 2022 passou pelos critérios de seleção. Cada pergunta corresponde a uma faceta da taxonomia, e cada faceta vem de uma subquestão do mapeamento.',
+    en: 'The structure comes from a systematic mapping of the literature with 60 primary studies from IEEE Xplore and the ACM Digital Library. The search covered 1 January 2022 to 26 April 2025, and no 2022 study met the selection criteria. Each question corresponds to a facet of the taxonomy, and each facet comes from a sub-question in the mapping.'
   },
   p3: {
-    pt: 'Esta é a versão preliminar do artefato, com a rubrica v2 (revisada após o primeiro experimento), em desenvolvimento no mestrado em Informática da Universidade Federal do Paraná (PPGInf/UFPR). O primeiro experimento, em escala piloto, mediu a concordância entre dois avaliadores e motivou essa revisão; o segundo, um painel de especialistas, está em andamento. A rubrica v2 ainda não foi validada. Use-a como mapa de prontidão, não como laudo definitivo.',
-    en: 'This is the preliminary version of the artifact, with rubric v2 (revised after the first experiment), under development in the Master’s in Computer Science at the Federal University of Paraná (PPGInf/UFPR). The first, pilot-scale experiment measured agreement between two raters and motivated that revision; the second, an expert panel, is in progress. Rubric v2 has not been validated yet. Use it as a readiness map, not as a definitive report.'
+    pt: 'Esta é uma versão preliminar, em desenvolvimento no mestrado em Informática da Universidade Federal do Paraná (PPGInf/UFPR). O primeiro experimento, em escala piloto, mediu a concordância entre dois avaliadores e levou à rubrica v2, usada aqui. O segundo, um painel de especialistas, está em andamento. A rubrica v2 ainda não foi validada: use a ficha como apoio à decisão, não como laudo.',
+    en: 'This is a preliminary version, under development in the Master’s in Computer Science at the Federal University of Paraná (PPGInf/UFPR). The first, pilot-scale experiment measured agreement between two raters and led to rubric v2, used here. The second, an expert panel, is in progress. Rubric v2 has not been validated yet: use the sheet as decision support, not as a definitive report.'
   },
   author: {
     pt: 'Pesquisa de Guilherme de Queiroz Lima Roth. Orientação de Natasha Malveira Costa Valentim. Coorientação de Rafael de Andrade de Pereira.',
