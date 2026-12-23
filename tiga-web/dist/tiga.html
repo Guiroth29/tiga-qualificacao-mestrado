@@ -370,6 +370,14 @@ html[data-scrolled] .app-header::before { opacity: 1; }
   .header-nav button { padding-inline: var(--sp-2); font-size: .8125rem; }
   .header-nav button::after { inset-inline: var(--sp-2); }
 }
+/* Perto de 768 px, o subtítulo mais estreito evita uma terceira linha. */
+@container page (max-width: 52rem) { .app-header .wrap:has(.acct-btn:not([hidden])) .brand-sub { max-width: 28ch; } }
+/* Com o botão da conta, a partir de 360 px ainda cabe tudo em uma linha. */
+@container page (max-width: 34rem) {
+  .app-header .wrap:has(.acct-btn:not([hidden])) .flag-btn { width: 2rem; }
+  .app-header .wrap:has(.acct-btn:not([hidden])) :is(.icon-btn, .acct-btn) { width: 2.25rem; min-width: 2.25rem; }
+  .app-header .wrap:has(.acct-btn:not([hidden])) .expert-toggle { padding-inline: .375rem; }
+}
 
 /* --- Conta -------------------------------------------------------------- */
 .acct-btn {
@@ -385,13 +393,12 @@ html[data-scrolled] .app-header::before { opacity: 1; }
   width: 1.6rem; height: 1.6rem; flex: none; display: grid; place-items: center; border-radius: 50%;
   background: var(--accent); color: var(--accent-ink); font-weight: 700;
 }
-.acct-label { white-space: nowrap; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; }
+.acct-label { white-space: nowrap; max-width: 22ch; overflow: hidden; text-overflow: ellipsis; }
 /* Em tela estreita sobra o ícone; o nome do botão segue no aria-label. */
 @container page (max-width: 60rem) {
   .acct-label { display: none; }
   .acct-btn { padding: 0; width: 2.75rem; }
 }
-@container page (max-width: 34rem) { .acct-btn { width: 2.5rem; min-width: 2.5rem; } }
 .link-btn {
   background: none; border: 0; padding: var(--sp-2) 0; cursor: pointer;
   font: inherit; font-size: var(--fs-sm); color: var(--accent); text-decoration: underline; text-underline-offset: 2px;
