@@ -218,8 +218,9 @@
     if (state.theme === 'system') root.removeAttribute('data-theme');
     else root.setAttribute('data-theme', state.theme);
     const dark = state.theme === 'dark' || (state.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-    $('#icon-moon').hidden = dark;
-    $('#icon-sun').hidden = !dark;
+    // SVG não tem a propriedade .hidden: é preciso mexer no atributo.
+    $('#icon-moon').toggleAttribute('hidden', dark);
+    $('#icon-sun').toggleAttribute('hidden', !dark);
     const btn = $('#theme-toggle');
     if (btn) {
       btn.setAttribute('aria-label', dark ? ui('themeLight') : ui('themeDark'));
@@ -483,7 +484,7 @@
       ? `<span class="tag" title="${ui('corpusChipT')}">${ui('corpusChip').replace('{n}', opt.corpus)}</span>` : '';
     const formal = opt.formal
       ? `<span class="tag expert-only">${ui('formalLabel')}: ${t(opt.formal)}</span>` : '';
-    return `<label class="opt" data-multi="${facet.multi}">
+    return `<label class="opt" data-multi="${type === 'checkbox'}">
       <input class="opt-input" type="${type}" name="${facet.id}" value="${opt.id}" ${checked}>
       <span class="opt-inner">
         <span class="opt-mark">${icon('check')}</span>
@@ -491,7 +492,7 @@
         <span>
           <span class="opt-label">${t(opt.label)}</span>
           <span class="opt-desc">${t(opt.desc)}</span>
-          <span class="opt-foot">${corpus}${formal}</span>
+          <span class="opt-foot${corpus ? '' : ' expert-only'}">${corpus}${formal}</span>
         </span>
       </span>
     </label>`;
