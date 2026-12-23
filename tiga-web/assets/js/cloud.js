@@ -65,6 +65,8 @@ const Cloud = (() => {
   }
 
   /* --- Sessão ----------------------------------------------------------- */
+  // Só aceita a foto se ela vier do próprio Google.
+  const photoOf = url => /^https:\/\/[a-z0-9-]+\.googleusercontent\.com\/[^"'<>\s]+$/i.test(url || '') ? url : '';
   function keep(data) {
     const u = data.user || {};
     const meta = u.user_metadata || {};
@@ -76,7 +78,8 @@ const Cloud = (() => {
       user: {
         id: String(u.id),
         email: String(u.email || ''),
-        name: String(before?.name || meta.full_name || meta.name || '')
+        name: String(before?.name || meta.full_name || meta.name || ''),
+        photo: photoOf(meta.avatar_url || meta.picture)
       }
     };
     write(SESSION, session);
@@ -125,6 +128,13 @@ const Cloud = (() => {
       await refresh();
       return http(path, { ...opts, token: session.access });
     }
+  }
+
+  /* Quem entrou antes de o botão mostrar a foto: renova a sessão uma vez. */
+  async function syncPhoto() {
+    if (!session || session.user.photo !== undefined) return false;
+    await refresh();
+    return true;
   }
 
   /* --- Entrar e sair ---------------------------------------------------- */
@@ -331,6 +341,7 @@ const Cloud = (() => {
   }
 
   return {
+    syncPhoto,
     user, googleOn, signIn, finishSignIn, signOut, sync,
     sheets, profile, saveProfile, deleteAccount,
     takePending, foreignPending,

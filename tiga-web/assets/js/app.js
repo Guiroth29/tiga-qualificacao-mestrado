@@ -485,6 +485,15 @@
     btn.innerHTML = me
       ? `<span class="acct-initial" data-raw>${escapeHtml([...name][0]?.toUpperCase() || '?')}</span><span class="acct-label" data-raw>${escapeHtml(name.split(/\s+/)[0])}</span>`
       : `${GOOGLE_ICON}<span class="acct-label">${ui('signIn')}</span><span class="acct-short">${ui('signInShort')}</span>`;
+    if (me?.photo) {
+      // A inicial fica até a foto carregar, e continua se ela falhar.
+      const img = new Image();
+      img.className = 'acct-photo';
+      img.alt = '';
+      img.referrerPolicy = 'no-referrer';
+      img.onload = () => btn.querySelector('.acct-initial')?.replaceWith(img);
+      img.src = me.photo;
+    }
   }
   async function askSignIn() {
     if (!await ask(ui('signInNote'), ui('signInGo'), false, { more: true })) return;
@@ -2183,6 +2192,8 @@
     };
     narrow.addEventListener('change', placeMenu);
     placeMenu();
+
+    Cloud.syncPhoto().then(ok => { if (ok) renderAccountButton(); }).catch(() => {});
 
     new ResizeObserver(([entry]) => {
       document.documentElement.style.setProperty('--header-h', `${entry.target.offsetHeight}px`);

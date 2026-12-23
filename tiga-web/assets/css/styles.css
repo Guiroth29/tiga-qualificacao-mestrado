@@ -380,6 +380,7 @@ html[data-scrolled] .app-header::before { opacity: 1; }
   width: 1.6rem; height: 1.6rem; flex: none; display: grid; place-items: center; border-radius: 50%;
   background: var(--accent); color: var(--accent-ink); font-weight: 700;
 }
+.acct-photo { width: 1.6rem; height: 1.6rem; flex: none; border-radius: 50%; object-fit: cover; }
 .acct-label { white-space: nowrap; max-width: 22ch; overflow: hidden; text-overflow: ellipsis; }
 /* Em tela estreita sobra o ícone; o nome do botão segue no aria-label. */
 @container page (max-width: 60rem) {
