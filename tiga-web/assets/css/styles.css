@@ -909,3 +909,5 @@ html[data-expert="on"] p.expert-only { display: block !important; }
 html[data-expert="on"] .expert-note { display: block; }
 .sheet-sq { margin-inline-start: var(--sp-2); }
 html[data-expert="on"] .sheet-k { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+
+.opts-title { grid-column: 1 / -1; margin: .5rem 0 0; }
