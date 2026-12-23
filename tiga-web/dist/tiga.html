@@ -607,6 +607,11 @@ html[data-expert="off"] .q-meta:not(:has(> :not(.expert-only))) { margin-top: 0;
   }
 }
 
+.who-chip {
+  display: inline-block; font-size: var(--fs-xs); font-weight: 700; color: var(--accent);
+  background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 999px;
+  padding: 2px .7rem; margin-bottom: var(--sp-2);
+}
 .dim-chip {
   display: inline-flex; align-items: center; gap: 6px;
   font-size: var(--fs-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
@@ -1759,6 +1764,9 @@ const UI = {
   noSecond:     { pt: 'Nenhum',                                en: 'None' },
   yes:          { pt: 'Sim',                                    en: 'Yes' },
   no:           { pt: 'Não',                                    en: 'No' },
+  whoYou:          { pt: 'É sobre você e sua equipe',              en: 'This is about you and your team' },
+  whoTool:         { pt: 'É sobre a ferramenta de IA',             en: 'This is about the AI tool' },
+  whoStudy:        { pt: 'Responda pelo que o artigo diz',         en: 'Answer from what the paper says' },
   subjectQ:        { pt: 'O que você está classificando?',         en: 'What are you classifying?' },
   subjectProject:  { pt: 'Um projeto meu',                         en: 'A project of mine' },
   subjectProjectD: { pt: 'Filme, série, clipe, publicidade ou animação, ou uma ferramenta de IA que você usa neles.', en: 'Film, series, music video, ad or animation, or an AI tool you use in them.' },
@@ -5214,6 +5222,7 @@ const Cloud = (() => {
         <span class="q-icon">${icon(facet.icon)}</span>
         <div>
           <p class="dim-chip expert-only">${t(DIMS[facet.dim === 'operational' ? 'operational' : facet.dim === 'technical' ? 'technical' : 'risk'])}</p>
+          ${whoChip(facet)}
           <h2 class="q-title">${t(ask.question)}</h2>
           <p class="q-hint">${t(ask.hint)}</p>
           ${facet.id === 'family' ? `<p class="q-hint q-auto" id="family-auto"${state.autoFamily && state.answers.family === state.autoFamily && !state.study ? '' : ' hidden'}>${ui('familyAuto')}</p>` : ''}
@@ -5231,6 +5240,15 @@ const Cloud = (() => {
         ${other}
       </div>
     </fieldset>`;
+  }
+
+  /* Diz de quem a pergunta fala, para a resposta sobre a própria experiência
+     não se misturar com a descrição da ferramenta. */
+  const ABOUT_TOOL = ['family', 'baseModel', 'output', 'infra'];
+  function whoChip(facet) {
+    if (state.study === null) return '';
+    const key = state.study ? 'whoStudy' : ABOUT_TOOL.includes(facet.id) ? 'whoTool' : 'whoYou';
+    return `<p class="who-chip">${ui(key)}</p>`;
   }
 
   /* Primeira pergunta: define se o formulário fala de um projeto ou de um

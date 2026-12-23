@@ -593,6 +593,11 @@ html[data-expert="off"] .q-meta:not(:has(> :not(.expert-only))) { margin-top: 0;
   }
 }
 
+.who-chip {
+  display: inline-block; font-size: var(--fs-xs); font-weight: 700; color: var(--accent);
+  background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 999px;
+  padding: 2px .7rem; margin-bottom: var(--sp-2);
+}
 .dim-chip {
   display: inline-flex; align-items: center; gap: 6px;
   font-size: var(--fs-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
