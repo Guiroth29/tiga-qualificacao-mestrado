@@ -378,6 +378,24 @@
     }).join('; ') + (facet.id === 'baseModel' && state.otherModel ? `; ${state.otherModel}` : '');
   }
 
+  /* Uma linha por faceta, para comparar avaliadores lado a lado. */
+  function downloadCsv() {
+    const cell = v => {
+      const s = String(v);
+      return `"${(/^[=+\-@\t\r]/.test(s) ? "'" + s : s).replace(/"/g, '""')}"`;
+    };
+    const rows = [['projeto', 'faceta_id', 'faceta', 'valor']];
+    const add = (id, name, value) => rows.push([state.projectName, id, name, value]);
+    for (const f of FACETS) add(f.id, t(f.formalName), formalValue(f, state.answers));
+    if (state.components) add('components', ui('componentsLabel'), state.components);
+    const blob = new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `tiga-${(state.projectName || 'ficha').replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
   /* --- Home extras ----------------------------------------------------- */
   function renderPipeline() {
     $('#pipeline-strip').innerHTML = HOW_STEPS.map(s => `
@@ -883,6 +901,7 @@
         <div class="sheet-actions">
           <button type="button" class="btn btn-primary" data-save>${ui('histSave')}</button>
           <button type="button" class="btn btn-ghost" data-copy>${ui('copySheet')}</button>
+          <button type="button" class="btn btn-ghost" data-csv>${ui('csvSheet')}</button>
           <button type="button" class="btn btn-ghost" data-print>${ui('printSheet')}</button>
           <button type="button" class="btn btn-ghost" data-edit>${ui('edit')}</button>
           <button type="button" class="btn btn-quiet" data-restart>${ui('restart')}</button>
@@ -1009,6 +1028,7 @@
       if (e.target.closest('[data-edit]')) { state.step = 1; showView('form'); return; }
       if (e.target.closest('[data-restart]')) { restart(); return; }
       if (e.target.closest('[data-copy]')) { copySheet(); return; }
+      if (e.target.closest('[data-csv]')) { downloadCsv(); return; }
       if (e.target.closest('[data-print]')) { window.print(); return; }
       if (e.target.closest('[data-save]')) {
         saveCurrentSheet();

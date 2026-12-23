@@ -164,6 +164,7 @@ const UI = {
   no:           { pt: 'Não',                                    en: 'No' },
   studyMode:    { pt: 'Estou classificando um estudo (artigo), e não um projeto meu', en: 'I am classifying a study (paper), not a project of mine' },
   studyNote:    { pt: 'Nas alternativas, leia “eu” ou “a equipe” como quem o estudo descreve. O que o artigo não diz fica como não discutido.', en: 'In the options, read “I” or “the team” as whoever the study describes. What the paper does not say counts as not discussed.' },
+  csvSheet:     { pt: 'Baixar em tabela (CSV)',                 en: 'Download as table (CSV)' },
   componentsLabel: { pt: 'Outros componentes (não entram na faceta)', en: 'Other components (not part of the facet)' },
   componentsPh: { pt: 'Ex.: ControlNet, MiniLM, Blender',      en: 'e.g. ControlNet, MiniLM, Blender' },
   restartConfirm:{ pt: 'Apagar as respostas e começar de novo?', en: 'Clear the answers and start over?' },
@@ -259,8 +260,8 @@ const ABOUT = {
     en: 'The structure comes from a systematic mapping of the literature with 60 primary studies retrieved from IEEE Xplore and the ACM Digital Library, in a search covering publications from 2022 to 2025 (from 1 January 2022 up to the export on 26 April 2025). No 2022 study met the selection criteria, and 2025 is only partially covered. Each question on this sheet corresponds to a facet of the taxonomy, and each facet traces back to a sub-question in that mapping.'
   },
   p3: {
-    pt: 'Esta é a versão preliminar do artefato, em desenvolvimento no mestrado em Informática da Universidade Federal do Paraná (PPGInf/UFPR). A validação por painel de especialistas e por concordância entre avaliadores ainda está em curso. Use-a como mapa de prontidão, não como laudo definitivo.',
-    en: 'This is the preliminary version of the artifact, under development in the Master’s in Computer Science at the Federal University of Paraná (PPGInf/UFPR). Validation by an expert panel and by inter-rater agreement is still underway. Use it as a readiness map, not as a definitive report.'
+    pt: 'Esta é a versão preliminar do artefato, com a rubrica v2 (revisada após o primeiro experimento), em desenvolvimento no mestrado em Informática da Universidade Federal do Paraná (PPGInf/UFPR). A validação por painel de especialistas e por concordância entre avaliadores ainda está em curso. Use-a como mapa de prontidão, não como laudo definitivo.',
+    en: 'This is the preliminary version of the artifact, with rubric v2 (revised after the first experiment), under development in the Master’s in Computer Science at the Federal University of Paraná (PPGInf/UFPR). Validation by an expert panel and by inter-rater agreement is still underway. Use it as a readiness map, not as a definitive report.'
   },
   author: {
     pt: 'Pesquisa de Guilherme de Queiroz Lima Roth. Orientação de Natasha Malveira Costa Valentim. Coorientação de Rafael de Andrade de Pereira.',
