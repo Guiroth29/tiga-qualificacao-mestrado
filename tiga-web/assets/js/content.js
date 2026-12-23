@@ -783,6 +783,9 @@ const STUDY_OPTIONS = {
     recognized: { label: { pt: "O estudo cita o risco, mas não avalia", en: "The study names the risk but does not assess it" } },
     unreported: { label: { pt: "O estudo não aborda o tema", en: "The study does not address it" }, desc: { pt: "Não há menção a viés.", en: "There is no mention of bias." } }
   },
+  output: {
+    asset: { desc: { pt: "Movimento 3D, modelo de personagem, textura: entra em outro software e é montado lá.", en: "3D motion, character model, texture: it goes into other software and gets assembled there." } }
+  },
   labor: {
     unreported: { label: { pt: "O estudo não discute o tema", en: "The study does not discuss it" }, desc: { pt: "O efeito sobre o trabalho não é tratado.", en: "The effect on work is not addressed." } }
   },
