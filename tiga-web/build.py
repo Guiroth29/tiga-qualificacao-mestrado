@@ -27,7 +27,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent
 DIST = ROOT / "dist"
 CSS = "assets/css/styles.css"
-SCRIPTS = ("assets/js/content.js", "assets/js/app.js")
+SCRIPTS = ("assets/js/content.js", "assets/js/tables.js", "assets/js/app.js")
 
 
 def read(rel: str) -> str:
@@ -63,12 +63,11 @@ def build() -> None:
         1,
     )
 
-    # Os dois <script src> viram um só bloco embutido.
+    # Os <script src> viram um só bloco embutido.
     # O replacement precisa ser uma função: como string, o re.sub trataria as
     # sequências \n do próprio JavaScript como escapes e corromperia o código.
     html = re.sub(
-        r'\s*<script src="assets/js/content\.js"></script>\s*'
-        r'<script src="assets/js/app\.js"></script>',
+        "".join(rf'\s*<script src="{re.escape(f)}"></script>' for f in SCRIPTS),
         lambda _m: "\n  <script>\n" + js + "\n  </script>",
         html,
         count=1,

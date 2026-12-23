@@ -178,8 +178,10 @@
   /* Atualiza a ficha de onde as respostas vieram; sem ela, ou com asNew, cria outra. */
   async function saveCurrentSheet(asNew) {
     const s = scores(state.answers);
+    const list = await sheets.list();
+    if (asNew && state.projectName) state.projectName = freeName(state.projectName, list);
     const fp = fingerprint(state);
-    const old = asNew ? null : (await sheets.list()).find(x => state.sheetId ? x.id === state.sheetId : x.fp === fp);
+    const old = asNew ? null : list.find(x => state.sheetId ? x.id === state.sheetId : x.fp === fp);
     const now = new Date().toISOString();
     const sheet = {
       id: old?.id || 'h-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
@@ -199,6 +201,14 @@
     persist();
     return true;
   }
+  /* "Nome", "Nome (2)", "Nome (3)": para distinguir a cópia da original na lista. */
+  function freeName(name, list) {
+    const taken = new Set(list.map(x => x.projectName));
+    const base = name.replace(/ \(\d+\)$/, '');
+    let next = name;
+    for (let n = 2; taken.has(next); n++) next = `${base} (${n})`;
+    return next;
+  }
   /* Botões de salvar, na ficha e no formulário. */
   async function pressSave(btn, asNew) {
     const gap = FORM_STEPS.find(n => !stepValid(n));
@@ -211,6 +221,7 @@
     const place = Math.max(0, $$('#result-root .sheet-actions').indexOf(btn.closest('.sheet-actions')));
     if (state.view === 'form') showView('result');
     $$('#result-root .sheet-actions').forEach((bar, i) => { bar.innerHTML = actionsHTML(i > 0); });
+    if (asNew && state.projectName) $('.project-kicker').textContent = state.projectName;
     const again = $$('#result-root [data-save]')[place];
     again.focus({ preventScroll: true });
     flash(again, 'histSaved', 'histUpdate');
@@ -304,6 +315,9 @@
       });
     } catch (_) { return iso; }
   }
+  function getButtons(of) {
+    return ['csv', 'xlsx'].map(type => `<button type="button" class="btn btn-quiet" data-get="${type}" data-of="${of}">${type === 'csv' ? 'CSV' : 'Excel'}</button>`).join('');
+  }
   /* Com move, os cartões deslizam do lugar antigo para o novo. */
   async function renderHistory(move) {
     const root = $('#history-root');
@@ -319,6 +333,7 @@
       <label class="hist-sort">${ui('sortBy')}
         <select class="text-input" id="hist-sort">${Object.entries(SORTS).map(([id, s]) => `<option value="${id}"${id === state.sort ? ' selected' : ''}>${ui(s.key)}</option>`).join('')}</select>
       </label>
+      <div class="hist-get" role="group" aria-label="${ui('getAll')}"><span>${ui('getAll')}</span>${getButtons('all')}</div>
     </div>` : '';
     root.innerHTML = `${bar}<div class="hist-list">${list.map(item => {
       const name = item.projectName || ui('histUntitled');
@@ -331,7 +346,8 @@
           <button type="button" class="btn btn-quiet" data-hist-name="">${ui('cancel')}</button>
         </form>` : `<div class="hist-top"><h3 data-raw>${escapeHtml(name)}</h3>
           <button type="button" class="icon-btn" data-hist-name="${id}" title="${ui('histRename')}" aria-label="${escapeAttr(`${ui('histRename')}: ${name}`)}">${icon('pencil')}</button></div>`;
-      const changed = item.savedAt !== item.createdAt ? ` · ${ui('histChanged').replace('{d}', formatWhen(item.savedAt))}` : '';
+      const [born, saved] = [item.createdAt, item.savedAt].map(formatWhen);
+      const changed = saved !== born ? ` · ${ui('histChanged').replace('{d}', saved)}` : '';
       return `<article class="hist-card" data-id="${id}">
         ${title}
         <div class="hist-meta">
@@ -340,12 +356,13 @@
           <span class="tag">${ui('gaugeTech')} ${sc.tech ?? '-'}</span>
           <span class="tag">${ui('gaugeSocial')} ${sc.social ?? '-'}</span>
         </div>
-        <p class="hist-when">${ui('histCreated').replace('{d}', formatWhen(item.createdAt))}${changed}</p>
+        <p class="hist-when">${ui('histCreated').replace('{d}', born)}${changed}</p>
         <div class="hist-foot">
           <button type="button" class="btn btn-primary" data-hist-open="${id}">${ui('histOpen')}</button>
           <button type="button" class="btn btn-ghost" data-hist-edit="${id}">${ui('histEdit')}</button>
           <button type="button" class="btn btn-quiet" data-hist-del="${id}">${ui('histDelete')}</button>
         </div>
+        <div class="hist-get" role="group" aria-label="${ui('getOne')}"><span>${ui('getOne')}</span>${getButtons(id)}</div>
       </article>`;
     }).join('')}</div>`;
     markTerms();
@@ -515,32 +532,46 @@
   function levelLabel(lv) {
     return { ok: ui('levelOk'), warn: ui('levelWarn'), alert: ui('levelAlert') }[lv] || lv;
   }
-  function formalValue(facet, answers) {
+  function formalValue(facet, answers, other = state.otherModel) {
     const v = answers[facet.id];
     const ids = facet.multi ? (v || []) : (v ? [v] : []);
     if (!ids.length) return ui('notAnswered');
     return ids.map(id => {
       const o = optionOf(facet, id);
       return o ? t(o.formal || o.label) : id;
-    }).join('; ') + (facet.id === 'baseModel' && state.otherModel ? `; ${state.otherModel}` : '');
+    }).join('; ') + (facet.id === 'baseModel' && other ? `; ${other}` : '');
   }
 
-  /* Uma linha por faceta, para comparar avaliadores lado a lado. */
-  function downloadCsv() {
-    const cell = v => {
-      const s = String(v);
-      return `"${(/^[=+\-@\t\r]/.test(s) ? "'" + s : s).replace(/"/g, '""')}"`;
-    };
-    const rows = [['projeto', 'faceta_id', 'faceta', 'valor']];
-    const add = (id, name, value) => rows.push([state.projectName, id, name, value]);
-    for (const f of FACETS) add(f.id, t(f.formalName), formalValue(f, state.answers));
-    if (state.components) add('components', ui('componentsLabel'), state.components);
-    const blob = new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  /* Uma ficha: uma linha por faceta, para comparar avaliadores lado a lado. */
+  function sheetRows(d) {
+    const row = (id, name, value) => [d.projectName, id, name, value];
+    const rows = [['projeto', 'faceta_id', 'faceta', 'valor'],
+      ...FACETS.map(f => row(f.id, t(f.formalName), formalValue(f, d.answers, d.otherModel)))];
+    if (d.components) rows.push(row('components', ui('componentsLabel'), d.components));
+    return rows;
+  }
+  /* Todas juntas: uma linha por ficha, com os índices e uma coluna por faceta. */
+  function allRows(list) {
+    const head = ['histName', 'colCreated', 'colChanged', 'gaugeAutonomy', 'gaugeTech', 'gaugeSocial', 'silenceTitle'].map(ui);
+    return [[...head, ...FACETS.map(f => t(f.formalName)), ui('componentsLabel')], ...list.map(item => {
+      const d = draftFrom(item);
+      const r = scores(d.answers);
+      return [d.projectName, new Date(item.createdAt), new Date(item.savedAt), r.autonomy, r.tech, r.social, r.silence,
+        ...FACETS.map(f => formalValue(f, d.answers, d.otherModel)), d.components];
+    })];
+  }
+  /* what: '' = ficha na tela, 'all' = todas as guardadas, ou o id de uma delas. */
+  async function download(what, type) {
+    const all = what === 'all';
+    const data = all || !what ? state : await sheetData({ kind: 'hist', id: what });
+    const rows = all ? allRows((await sheets.list()).sort(SORTS[state.sort].by)) : sheetRows(data);
+    const slug = (all ? ui('histTitle') : data.projectName || 'ficha').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase();
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `tiga-${(state.projectName || 'ficha').replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()}.csv`;
+    a.href = URL.createObjectURL(type === 'xlsx' ? TABLES.xlsx(rows, 'TIGA') : TABLES.csv(rows));
+    a.download = `tiga-${slug}.${type}`;
     a.click();
-    URL.revokeObjectURL(a.href);
+    // O Safari só começa a baixar depois do clique: revogar na hora cancelaria.
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
 
   /* --- Movimento ---------------------------------------------------------
@@ -1302,7 +1333,7 @@
     return [
       kept ? btn('data-edit', 'primary', 'histEdit') : btn('data-save', 'primary', state.sheetId ? 'histUpdate' : 'histSave'),
       !kept && state.sheetId ? btn('data-save-new', 'ghost', 'histSaveNew') : '',
-      full ? btn('data-copy', 'ghost', 'copySheet') + btn('data-csv', 'ghost', 'csvSheet') : '',
+      full ? btn('data-copy', 'ghost', 'copySheet') + btn('data-get="csv"', 'ghost', 'csvSheet') + btn('data-get="xlsx"', 'ghost', 'xlsxSheet') : '',
       btn('data-print', 'ghost', 'printSheet'),
       kept ? '' : btn('data-edit', 'ghost', 'edit'),
       full ? (state.open ? btn('data-go="form"', 'quiet', 'heroCta') : btn('data-restart', 'quiet', 'restart')) : ''
@@ -1598,7 +1629,8 @@
       if (e.target.closest('[data-restart]')) { restart(); return; }
       const copy = e.target.closest('[data-copy]');
       if (copy) { copySheet(copy); return; }
-      if (e.target.closest('[data-csv]')) { downloadCsv(); return; }
+      const get = e.target.closest('[data-get]');
+      if (get) { download(get.dataset.of || '', get.dataset.get); return; }
       if (e.target.closest('[data-print]')) { window.print(); return; }
       const save = e.target.closest('[data-save], [data-save-new]');
       if (save) { pressSave(save, save.hasAttribute('data-save-new')); return; }
