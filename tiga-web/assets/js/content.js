@@ -160,6 +160,7 @@ const UI = {
   histLead:     { pt: 'Ficam guardadas só neste navegador. Se você limpar os dados do site, a lista some: baixe uma cópia para garantir.', en: 'They are kept only in this browser. Clearing the site’s data deletes the list, so download a copy to be safe.' },
   histEmpty:    { pt: 'Nenhuma ficha guardada ainda. No fim da classificação, use “Guardar neste navegador”.', en: 'No sheet saved yet. When you finish classifying, use “Save in this browser”.' },
   histSave:     { pt: 'Guardar neste navegador', en: 'Save in this browser' },
+  newConfirm:   { pt: 'Você tem respostas que ainda não guardou. Começar uma nova classificação apaga essas respostas.', en: 'You have answers you have not saved yet. Starting a new classification deletes them.' },
   histUpdate:   { pt: 'Salvar alterações',                     en: 'Save changes' },
   histSaveNew:  { pt: 'Salvar como nova',                      en: 'Save as new' },
   histEdit:     { pt: 'Editar respostas',                      en: 'Edit answers' },
