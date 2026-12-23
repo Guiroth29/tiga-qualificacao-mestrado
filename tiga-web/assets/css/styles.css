@@ -912,3 +912,6 @@ html[data-expert="on"] .sheet-k { display: flex; flex-wrap: wrap; align-items: c
 
 .opts-title { grid-column: 1 / -1; margin: .5rem 0 0; }
 .study-field { margin: 0 0 1.25rem; }
+
+/* Textos corridos acompanham a largura da página. */
+.about, .about .lead, .how-lead, .gloss-list { max-width: none; }
