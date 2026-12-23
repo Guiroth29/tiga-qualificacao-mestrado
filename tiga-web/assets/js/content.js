@@ -942,109 +942,121 @@ const FACETS = [
 /* --- Modo estudo: as mesmas facetas, perguntadas sobre um artigo ------ */
 const STUDY = {
   stage: {
-    question: { pt: 'Que tarefa de produção o estudo diz substituir ou apoiar, e em que etapa ela fica?', en: 'Which production task does the study say it replaces or supports, and at what stage?' },
-    hint:     { pt: 'Marque todas as declaradas. Sem tarefa declarada, vale a etapa em que a saída gerada entra.', en: 'Tick every declared one. With no declared task, use the stage where the output enters.' }
+    question: { pt: 'Que tarefa de produção o estudo quer substituir ou apoiar?', en: 'Which production task does the study aim to replace or support?' },
+    hint:     { pt: 'Marque a etapa de cada tarefa que o estudo cita. Se ele não citar nenhuma, marque a etapa em que o material gerado seria usado.', en: 'Tick the stage of every task the study mentions. If it mentions none, tick the stage where the generated material would be used.' }
   },
   autonomy: {
-    question: { pt: 'No sistema que o estudo relata, quem dá a palavra final?', en: 'In the system the study reports, who has the final say?' },
-    hint:     { pt: 'Olhe onde fica a decisão criativa no pipeline descrito.', en: 'Look for where the creative decision sits in the described pipeline.' }
+    question: { pt: 'No sistema que o estudo descreve, quem dá a palavra final?', en: 'In the system the study describes, who has the final say?' },
+    hint:     { pt: 'Veja quem escolhe a versão que vale: uma pessoa ou o próprio sistema.', en: 'Look at who picks the version that counts: a person or the system itself.' }
   },
   interaction: {
-    question: { pt: 'Como o estudo relata que o usuário comanda a ferramenta?', en: 'How does the study report that the user drives the tool?' },
-    hint:     { pt: 'Vale a forma primária de entrada descrita.', en: 'Use the primary form of input described.' }
+    question: { pt: 'Como a pessoa comanda a ferramenta, segundo o estudo?', en: 'How does a person drive the tool, according to the study?' },
+    hint:     { pt: 'Vale a forma principal que o estudo descreve.', en: 'Use the main way the study describes.' }
   },
   family: {
-    question: { pt: 'Que arquitetura o estudo declara?', en: 'Which architecture does the study declare?' },
-    hint:     { pt: 'Híbrido quando duas ou mais famílias operam de forma integrada.', en: 'Hybrid when two or more families operate in an integrated way.' }
+    question: { pt: 'Que tipo de tecnologia o estudo diz usar?', en: 'What kind of technology does the study say it uses?' },
+    hint:     { pt: 'Costuma estar no resumo ou na parte de método, com o nome “arquitetura”.', en: 'It is usually in the abstract or the method section, under the name “architecture”.' }
   },
   baseModel: {
-    question: { pt: 'Que modelos generativos o estudo usa para produzir a saída?', en: 'Which generative models does the study use to produce the output?' },
-    hint:     { pt: 'Só os geradores, no nível de família. Apoios vão em outros componentes.', en: 'Generators only, at family level. Helpers go under other components.' }
+    question: { pt: 'Que modelos criam o material no estudo?', en: 'Which models create the material in the study?' },
+    hint:     { pt: 'Marque só os que criam. Versões contam como a mesma família (SDXL é Stable Diffusion). Os de apoio, como CLIP e ControlNet, vão no último campo.', en: 'Tick only those that create. Versions count as the same family (SDXL is Stable Diffusion). Helpers such as CLIP and ControlNet go in the last field.' }
   },
   output: {
-    question: { pt: 'Que artefato o estudo entrega como saída?', en: 'Which artifact does the study deliver as output?' },
-    hint:     { pt: 'Marque todos os entregues.', en: 'Tick every delivered one.' }
+    question: { pt: 'O que o sistema do estudo entrega?', en: 'What does the study’s system deliver?' },
+    hint:     { pt: 'Marque tudo o que ele gera como resultado final.', en: 'Tick everything it generates as a final result.' }
   },
   infra: {
-    question: { pt: 'Onde o estudo relata que o modelo é processado?', en: 'Where does the study report that the model runs?' },
-    hint:     { pt: 'Máquina do usuário, serviço remoto ou os dois.', en: 'User’s machine, remote service or both.' }
+    question: { pt: 'Onde o processamento acontece, segundo o estudo?', en: 'Where does the processing happen, according to the study?' },
+    hint:     { pt: 'Placa de vídeo da própria equipe indica máquina local. Serviço on-line ou API indica servidor remoto.', en: 'The team’s own graphics card points to a local machine. An online service or API points to a remote server.' }
   },
   bottleneck: {
-    question: { pt: 'Qual é o principal gargalo que o estudo relata?', en: 'What is the main bottleneck the study reports?' },
-    hint:     { pt: 'Procure na seção de limitações. No máximo um secundário.', en: 'Look in the limitations section. At most one secondary.' }
+    question: { pt: 'Qual é o maior problema técnico que o estudo relata?', en: 'What is the biggest technical problem the study reports?' },
+    hint:     { pt: 'Procure na parte de limitações. Escolha o principal e, no máximo, um segundo.', en: 'Look in the limitations section. Pick the main one and at most a second.' }
   },
   authorship: {
-    question: { pt: 'O que o estudo relata sobre autoria e crédito?', en: 'What does the study report about authorship and credit?' },
-    hint:     { pt: 'Se o estudo não discute o tema, responda não, mesmo com controle humano claro.', en: 'If the study does not discuss it, answer no, even with clear human control.' }
+    question: { pt: 'O que o estudo diz sobre autoria e crédito?', en: 'What does the study say about authorship and credit?' },
+    hint:     { pt: 'Quem assina o resultado, quem recebe crédito e de quem são os direitos.', en: 'Who signs the result, who gets credit and who holds the rights.' },
+    gate: {
+      question: { pt: 'O estudo trata do assunto?', en: 'Does the study address it?' },
+      yes:      { pt: 'O texto fala de autoria, crédito ou direitos.', en: 'The text talks about authorship, credit or rights.' },
+      no:       { pt: 'O texto não fala disso, mesmo que fique claro que uma pessoa controla o resultado.', en: 'The text does not mention it, even if a person clearly controls the result.' },
+      then:     { pt: 'E o que ele diz?', en: 'And what does it say?' }
+    }
   },
   bias: {
-    question: { pt: 'O que o estudo relata sobre viés?', en: 'What does the study report about bias?' },
-    hint:     { pt: 'Mitigação apenas proposta conta como não mitigada.', en: 'A merely proposed mitigation counts as not mitigated.' }
+    question: { pt: 'O que o estudo diz sobre viés, como estereótipos no material gerado?', en: 'What does the study say about bias, such as stereotypes in the generated material?' },
+    hint:     { pt: 'Se a correção foi só sugerida, e não feita, o problema conta como não corrigido.', en: 'If a fix was only suggested, not made, the problem counts as not corrected.' }
   },
   labor: {
-    question: { pt: 'O que o estudo relata sobre o efeito no trabalho das pessoas?', en: 'What does the study report about the effect on people’s work?' },
-    hint:     { pt: 'Substitutivo só se o estudo declarar que uma função é dispensada.', en: 'Substitutive only if the study declares that a role is removed.' }
+    question: { pt: 'O que o estudo diz sobre o efeito no trabalho das pessoas?', en: 'What does the study say about the effect on people’s work?' },
+    hint:     { pt: 'Marque que uma função é dispensada só se o estudo afirmar isso.', en: 'Tick that a role is removed only if the study states it.' }
   },
   reproducibility: {
-    question: { pt: 'Pelo que o estudo relata, dá para repetir o processo e chegar perto do mesmo resultado?', en: 'From what the study reports, can the process be repeated with a similar result?' },
-    hint:     { pt: 'Considere abertura de dados e modelo e a variabilidade relatada.', en: 'Consider openness of data and model and the reported variability.' }
+    question: { pt: 'Com o que o estudo publica, dá para repetir o processo e chegar perto do mesmo resultado?', en: 'With what the study publishes, can the process be repeated with a similar result?' },
+    hint:     { pt: 'Veja se os dados e o modelo são abertos e se o resultado muda muito a cada tentativa.', en: 'Check whether the data and the model are open and whether the result changes a lot at each attempt.' }
   },
   perceptibility: {
-    question: { pt: 'O estudo declara intenção de sinalizar a origem sintética?', en: 'Does the study declare an intention to signal synthetic origin?' },
-    hint:     { pt: 'Sem declaração, é não informada.', en: 'With no declaration, it is not informed.' }
+    question: { pt: 'O estudo diz se o público deve saber que houve uso de IA?', en: 'Does the study say whether the audience should know AI was used?' },
+    hint:     { pt: 'Se ele não diz nada, marque a última opção.', en: 'If it says nothing, tick the last option.' }
   }
 };
 
 /* Alternativas em terceira pessoa, usadas no modo estudo. */
 const STUDY_OPTIONS = {
   autonomy: {
-    assistant: { desc: { pt: "A ferramenta executa uma tarefa específica e uma pessoa confere. Aumentar resolução, tirar um objeto da cena, limpar ruído, recortar um personagem.", en: "The tool performs a specific task and a person checks it. Upscaling, removing an object, cleaning noise, cutting out a character." } },
-    collaborator: { desc: { pt: "Pessoa e ferramenta se alternam até chegar ao resultado, como em roteiro a quatro mãos, concept art ou storyboard.", en: "Person and tool alternate until the result, as in co-writing, concept art or storyboarding." } },
-    autonomous: { desc: { pt: "A pessoa dá o comando e a ferramenta entrega a peça quase pronta, escolhendo sozinha entre as próprias opções.", en: "The person gives the command and the tool delivers a near-finished piece, picking among its own options." } }
+    assistant: { label: { pt: "Uma pessoa: a ferramenta só executa uma tarefa", en: "A person: the tool only performs a task" }, desc: { pt: "O pedido é bem definido e alguém confere. Ex.: aumentar resolução, tirar um objeto da cena, limpar ruído, recortar um personagem.", en: "The request is well defined and someone checks it. E.g. upscaling, removing an object, cleaning noise, cutting out a character." } },
+    collaborator: { label: { pt: "Uma pessoa: mas a ferramenta cria junto", en: "A person: but the tool creates with them" }, desc: { pt: "A ferramenta propõe, a pessoa ajusta e aprova no fim. Ex.: roteiro, concept art ou storyboard feitos em idas e vindas.", en: "The tool proposes, the person adjusts and approves in the end. E.g. script, concept art or storyboard made back and forth." } },
+    autonomous: { label: { pt: "O sistema: decide quase tudo sozinho", en: "The system: it decides almost everything" }, desc: { pt: "A pessoa dá o comando e o sistema planeja, gera, escolhe entre as próprias opções e entrega a peça quase pronta.", en: "The person gives the command and the system plans, generates, picks among its own options and delivers a near-finished piece." } }
   },
   interaction: {
-    prompt: { label: { pt: "Por texto", en: "Through text" }, desc: { pt: "O usuário descreve em texto e a ferramenta produz (prompt).", en: "The user describes it in text and the tool produces (prompt)." } },
-    multimodal: { desc: { pt: "O usuário entrega uma referência visual, um áudio ou um vídeo junto com a instrução.", en: "The user provides a visual, audio or video reference along with the instruction." } }
+    prompt: { label: { pt: "Escrevendo o que quer", en: "Typing what they want" }, desc: { pt: "A pessoa descreve em texto e a ferramenta produz. Esse texto se chama prompt.", en: "The person describes it in text and the tool produces. That text is called a prompt." } },
+    multimodal: { desc: { pt: "A pessoa entrega uma foto, um áudio ou um vídeo de referência junto com a instrução.", en: "The person hands over a reference photo, audio or video along with the instruction." } },
+    api: { desc: { pt: "Um código aciona a ferramenta (API), ou ela funciona dentro de outro sistema.", en: "Code triggers the tool (API), or it runs inside another system." } }
   },
   family: {
-    unknown: { label: { pt: "O estudo não informa", en: "The study does not say" }, desc: { pt: "A arquitetura não é declarada.", en: "The architecture is not declared." } }
+    gan: { desc: { pt: "Tecnologia mais antiga, ainda usada em rosto, voz e efeitos pontuais.", en: "An older technology, still used for faces, voice and targeted effects." } },
+    other: { desc: { pt: "O estudo diz qual é e ela não está nesta lista. Ex.: autoencoders, redes recorrentes.", en: "The study says which one and it is not on this list. E.g. autoencoders, recurrent networks." } },
+    unknown: { label: { pt: "O estudo não informa", en: "The study does not say" }, desc: { pt: "O texto não diz que tecnologia usa.", en: "The text does not say which technology it uses." } }
   },
   baseModel: {
-    gpt: { desc: { pt: "Serviço fechado: o controle é pelo comando, não por dentro.", en: "Closed service: it is steered by the prompt, not from inside." } },
-    unknown: { label: { pt: "O estudo não informa o modelo", en: "The study does not name the model" }, desc: { pt: "O modelo que produz a saída não é declarado.", en: "The model that produces the output is not declared." } }
+    unknown: { label: { pt: "O estudo não informa o modelo", en: "The study does not name the model" }, desc: { pt: "O texto não diz qual modelo cria o material.", en: "The text does not say which model creates the material." } }
   },
   infra: {
-    local: { label: { pt: "Na máquina do usuário", en: "On the user’s machine" }, desc: { pt: "Exige placa de vídeo potente, e os arquivos não saem do ambiente do usuário.", en: "Requires a powerful graphics card, and files stay in the user’s environment." } },
-    cloud: { label: { pt: "Em servidor remoto", en: "On a remote server" }, desc: { pt: "Acesso por API ou serviço, dependente de conexão e do fornecedor.", en: "Accessed by API or service, dependent on the connection and the vendor." } },
-    hybrid: { desc: { pt: "Parte roda na máquina do usuário e a geração pesada roda fora.", en: "Part runs on the user’s machine and heavy generation runs elsewhere." } }
+    local: { label: { pt: "Na máquina de quem usa", en: "On the user’s own machine" }, desc: { pt: "Exige placa de vídeo potente, e os arquivos não saem dali.", en: "Requires a powerful graphics card, and files never leave it." } },
+    cloud: { label: { pt: "Na internet, em servidor remoto", en: "Online, on a remote server" }, desc: { pt: "O acesso é pela internet e depende da empresa que oferece o serviço.", en: "Access is over the internet and depends on the company offering the service." } },
+    hybrid: { desc: { pt: "Parte roda na máquina de quem usa, e a geração pesada roda fora.", en: "Part runs on the user’s machine and the heavy generation runs elsewhere." } }
   },
   bottleneck: {
-    stability: { desc: { pt: "Trava, dá erro ou ignora o controle dado pelo usuário. Só variar o resultado não conta aqui.", en: "It crashes, errors out or ignores the user’s control. Results merely varying does not count here." } },
-    none: { label: { pt: "O estudo não relata gargalo sério", en: "The study reports no serious bottleneck" }, desc: { pt: "A ferramenta atende ao que o estudo propõe.", en: "The tool meets what the study sets out to do." } }
+    stability: { desc: { pt: "Trava, dá erro ou ignora o controle dado pela pessoa. Só variar o resultado a cada tentativa não conta aqui.", en: "It crashes, errors out or ignores the control given. Results merely varying between attempts does not count here." } },
+    none: { label: { pt: "O estudo não relata problema sério", en: "The study reports no serious problem" }, desc: { pt: "A ferramenta faz o que o estudo se propõe a fazer.", en: "The tool does what the study sets out to do." } }
   },
   authorship: {
-    moderate: { label: { pt: "O tema é discutido, com salvaguarda", en: "Discussed, with a safeguard" }, desc: { pt: "O estudo relata acordo, crédito definido ou política sobre o assunto.", en: "The study reports an agreement, defined credit or a policy." } },
-    high: { desc: { pt: "O estudo não permite dizer de quem é o resultado.", en: "The study does not allow saying whose the result is." } }
+    low: { label: { pt: "A autoria é claramente das pessoas", en: "Authorship clearly belongs to people" }, desc: { pt: "O estudo fala do tema e não relata preocupação.", en: "The study addresses it and reports no concern." } },
+    moderate: { label: { pt: "O tema é discutido, e há uma proteção", en: "It is discussed, and there is a safeguard" }, desc: { pt: "O estudo relata acordo, crédito definido, regra ou recurso que preserva a autoria.", en: "The study reports an agreement, a defined credit, a rule or a feature that preserves authorship." } },
+    high: { desc: { pt: "Pelo estudo, não dá para dizer de quem é o resultado.", en: "From the study, one cannot tell whose the result is." } }
   },
   bias: {
-    low: { label: { pt: "O estudo avaliou e não observou viés", en: "Assessed and no bias observed" }, desc: { pt: "Houve conferência do material, sem problema relatado.", en: "The material was reviewed, with no problem reported." } },
-    moderate: { label: { pt: "O estudo implementou mitigação", en: "Mitigation implemented" }, desc: { pt: "O viés foi tratado na prática.", en: "The bias was handled in practice." } },
-    high: { label: { pt: "Viés observado e não mitigado", en: "Bias observed and not mitigated" }, desc: { pt: "Inclui o caso em que a mitigação foi apenas proposta.", en: "Includes a merely proposed mitigation." } },
-    recognized: { label: { pt: "O estudo cita o risco, mas não avalia", en: "The study names the risk but does not assess it" } },
-    unreported: { label: { pt: "O estudo não aborda o tema", en: "The study does not address it" }, desc: { pt: "Não há menção a viés.", en: "There is no mention of bias." } }
+    low: { label: { pt: "Avaliou e não encontrou problema", en: "It assessed and found no problem" }, desc: { pt: "O material foi conferido, sem viés relatado.", en: "The material was reviewed, with no bias reported." } },
+    moderate: { label: { pt: "Encontrou e corrigiu", en: "It found and corrected it" }, desc: { pt: "O estudo pôs em prática uma medida contra o viés.", en: "The study put a measure against bias into practice." } },
+    high: { label: { pt: "Encontrou, e o problema continua", en: "It found it, and the problem persists" }, desc: { pt: "Não houve correção, ou ela foi só sugerida.", en: "There was no fix, or it was only suggested." } },
+    recognized: { label: { pt: "Cita o risco, mas não avalia", en: "It names the risk but does not assess it" }, desc: { pt: "O texto menciona o viés, sem medir nem corrigir.", en: "The text mentions bias without measuring or correcting it." } },
+    unreported: { label: { pt: "Não fala do assunto", en: "It does not address it" }, desc: { pt: "O texto não menciona viés.", en: "The text does not mention bias." } }
   },
   output: {
-    asset: { desc: { pt: "Movimento 3D, modelo de personagem, textura: entra em outro software e é montado lá.", en: "3D motion, character model, texture: it goes into other software and gets assembled there." } }
+    asset: { desc: { pt: "Uma parte que ainda será montada em outro programa: personagem 3D, movimento, textura.", en: "A part still to be assembled in another program: 3D character, motion, texture." } }
   },
   labor: {
-    unreported: { label: { pt: "O estudo não discute o tema", en: "The study does not discuss it" }, desc: { pt: "O efeito sobre o trabalho não é tratado.", en: "The effect on work is not addressed." } }
+    unreported: { label: { pt: "Não fala do assunto", en: "It does not address it" }, desc: { pt: "O texto não trata do efeito sobre o trabalho. Não é o mesmo que não haver efeito.", en: "The text does not address the effect on work. That is not the same as there being none." } }
   },
   reproducibility: {
-    high: { label: { pt: "Sim, o processo está documentado", en: "Yes, the process is documented" } }
+    high: { label: { pt: "Sim, está tudo aberto e documentado", en: "Yes, everything is open and documented" }, desc: { pt: "Dados e modelo são abertos, e o resultado é estável.", en: "Data and model are open, and the result is stable." } },
+    partial: { desc: { pt: "Depende de dados fechados, ou o resultado varia um pouco.", en: "It depends on closed data, or the result varies somewhat." } },
+    low: { desc: { pt: "Os dados são fechados e o resultado varia muito a cada tentativa.", en: "The data are closed and the result varies a lot at each attempt." } }
   },
   perceptibility: {
-    absent: { label: { pt: "Não, a intenção é passar despercebido", en: "No, the intention is to go unnoticed" }, desc: { pt: "O estudo busca que o espectador não distinga o que foi gerado.", en: "The study aims for viewers not to tell what was generated." } },
-    unreported: { label: { pt: "O estudo não declara intenção", en: "The study declares no intention" }, desc: { pt: "Não há declaração sobre sinalização.", en: "There is no statement about disclosure." } }
+    explicit: { label: { pt: "Sim, o público deve saber", en: "Yes, the audience should know" }, desc: { pt: "O estudo quer sinalizar que o material foi feito com IA.", en: "The study wants to signal that the material was made with AI." } },
+    absent: { label: { pt: "Não, deve passar despercebido", en: "No, it should go unnoticed" }, desc: { pt: "O estudo busca que ninguém perceba o que foi gerado.", en: "The study aims for nobody to notice what was generated." } },
+    unreported: { label: { pt: "O estudo não diz", en: "The study does not say" }, desc: { pt: "O texto não fala em avisar nem em esconder.", en: "The text mentions neither telling nor hiding." } }
   }
 };
 
