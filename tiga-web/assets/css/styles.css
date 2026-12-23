@@ -442,7 +442,7 @@ html[data-scrolled] .app-header::before { opacity: 1; }
 .q-meta { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); align-items: center; }
 html[data-expert="off"] .q-meta:not(:has(> :not(.expert-only))) { margin-top: 0; }
 .tag {
-  display: inline-flex; align-items: center; gap: 4px;
+  display: inline-block;
   font-size: .8125rem; line-height: 1.45;
   color: var(--ink-2); background: var(--surface-sunk);
   border: 1px solid var(--line); border-radius: 999px; padding: 2px .55rem;
@@ -981,7 +981,7 @@ html[data-gloss] .gloss-sheet { transform: none; }
 /* --- Modo técnico ------------------------------------------------------- */
 .expert-only { display: none !important; }
 html[data-expert="on"] .expert-only { display: revert !important; }
-html[data-expert="on"] .expert-only.tag { display: inline-flex !important; }
+html[data-expert="on"] .expert-only.tag { display: inline-block !important; }
 html[data-expert="on"] .expert-only.opt-foot { display: flex !important; }
 html[data-expert="on"] p.expert-only { display: block !important; }
 
@@ -1125,13 +1125,10 @@ html[data-expert="on"] p.expert-only { display: block !important; }
    para rolar e enxergar, em vez de o conteúdo sumir da tela. */
 
 /* Gráficos: o texto do SVG encolhe junto com o viewBox, então em telas
-   estreitas ele precisa nascer maior para continuar legível. Cada gráfico
-   guarda uma largura mínima e rola dentro do próprio cartão. */
+   estreitas ele precisa nascer maior para continuar legível. */
 .viz-card { max-width: 100%; min-width: 0; }
 .map-wrap { overflow-x: auto; overscroll-behavior-x: contain; }
-.map-svg  { min-width: 19rem; }
 .bars-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
-.bars-svg { min-width: 21rem; }
 .radar-svg { min-width: 15rem; }
 
 .map-svg .lbl, .bars-svg .lbl { font-size: 13px; }
@@ -1213,4 +1210,4 @@ main { flex: 1 0 auto; }
 .verdicts { grid-template-columns: minmax(0, 1fr); }
 @container page (min-width: 54rem) { .verdicts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .verdict-top { flex-wrap: wrap; }
-.verdict h3 { min-width: 0; }
+.verdict h3 { min-width: min-content; }
