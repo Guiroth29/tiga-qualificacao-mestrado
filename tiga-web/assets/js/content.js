@@ -162,6 +162,8 @@ const UI = {
   noSecond:     { pt: 'Nenhum',                                en: 'None' },
   yes:          { pt: 'Sim',                                    en: 'Yes' },
   no:           { pt: 'Não',                                    en: 'No' },
+  studyMode:    { pt: 'Estou classificando um estudo (artigo), e não um projeto meu', en: 'I am classifying a study (paper), not a project of mine' },
+  studyNote:    { pt: 'Nas alternativas, leia “eu” ou “a equipe” como quem o estudo descreve. O que o artigo não diz fica como não discutido.', en: 'In the options, read “I” or “the team” as whoever the study describes. What the paper does not say counts as not discussed.' },
   componentsLabel: { pt: 'Outros componentes (não entram na faceta)', en: 'Other components (not part of the facet)' },
   componentsPh: { pt: 'Ex.: ControlNet, MiniLM, Blender',      en: 'e.g. ControlNet, MiniLM, Blender' },
   restartConfirm:{ pt: 'Apagar as respostas e começar de novo?', en: 'Clear the answers and start over?' },
@@ -689,6 +691,62 @@ const FACETS = [
     ]
   }
 ];
+
+/* --- Modo estudo: as mesmas facetas, perguntadas sobre um artigo ------ */
+const STUDY = {
+  stage: {
+    question: { pt: 'Que tarefa de produção o estudo diz substituir ou apoiar, e em que etapa ela fica?', en: 'Which production task does the study say it replaces or supports, and at what stage?' },
+    hint:     { pt: 'Marque todas as declaradas. Sem tarefa declarada, vale a etapa em que a saída gerada entra.', en: 'Tick every declared one. With no declared task, use the stage where the output enters.' }
+  },
+  autonomy: {
+    question: { pt: 'No sistema que o estudo relata, quem dá a palavra final?', en: 'In the system the study reports, who has the final say?' },
+    hint:     { pt: 'Olhe onde fica a decisão criativa no pipeline descrito.', en: 'Look for where the creative decision sits in the described pipeline.' }
+  },
+  interaction: {
+    question: { pt: 'Como o estudo relata que o usuário comanda a ferramenta?', en: 'How does the study report that the user drives the tool?' },
+    hint:     { pt: 'Vale a forma primária de entrada descrita.', en: 'Use the primary form of input described.' }
+  },
+  family: {
+    question: { pt: 'Que arquitetura o estudo declara?', en: 'Which architecture does the study declare?' },
+    hint:     { pt: 'Híbrido quando duas ou mais famílias operam de forma integrada.', en: 'Hybrid when two or more families operate in an integrated way.' }
+  },
+  baseModel: {
+    question: { pt: 'Que modelos generativos o estudo usa para produzir a saída?', en: 'Which generative models does the study use to produce the output?' },
+    hint:     { pt: 'Só os geradores, no nível de família. Apoios vão em outros componentes.', en: 'Generators only, at family level. Helpers go under other components.' }
+  },
+  output: {
+    question: { pt: 'Que artefato o estudo entrega como saída?', en: 'Which artifact does the study deliver as output?' },
+    hint:     { pt: 'Marque todos os entregues.', en: 'Tick every delivered one.' }
+  },
+  infra: {
+    question: { pt: 'Onde o estudo relata que o modelo é processado?', en: 'Where does the study report that the model runs?' },
+    hint:     { pt: 'Máquina do usuário, serviço remoto ou os dois.', en: 'User’s machine, remote service or both.' }
+  },
+  bottleneck: {
+    question: { pt: 'Qual é o principal gargalo que o estudo relata?', en: 'What is the main bottleneck the study reports?' },
+    hint:     { pt: 'Procure na seção de limitações. No máximo um secundário.', en: 'Look in the limitations section. At most one secondary.' }
+  },
+  authorship: {
+    question: { pt: 'O que o estudo relata sobre autoria e crédito?', en: 'What does the study report about authorship and credit?' },
+    hint:     { pt: 'Se o estudo não discute o tema, responda não, mesmo com controle humano claro.', en: 'If the study does not discuss it, answer no, even with clear human control.' }
+  },
+  bias: {
+    question: { pt: 'O que o estudo relata sobre viés?', en: 'What does the study report about bias?' },
+    hint:     { pt: 'Mitigação apenas proposta conta como não mitigada.', en: 'A merely proposed mitigation counts as not mitigated.' }
+  },
+  labor: {
+    question: { pt: 'O que o estudo relata sobre o efeito no trabalho das pessoas?', en: 'What does the study report about the effect on people’s work?' },
+    hint:     { pt: 'Substitutivo só se o estudo declarar que uma função é dispensada.', en: 'Substitutive only if the study declares that a role is removed.' }
+  },
+  reproducibility: {
+    question: { pt: 'Pelo que o estudo relata, dá para repetir o processo e chegar perto do mesmo resultado?', en: 'From what the study reports, can the process be repeated with a similar result?' },
+    hint:     { pt: 'Considere abertura de dados e modelo e a variabilidade relatada.', en: 'Consider openness of data and model and the reported variability.' }
+  },
+  perceptibility: {
+    question: { pt: 'O estudo declara intenção de sinalizar a origem sintética?', en: 'Does the study declare an intention to signal synthetic origin?' },
+    hint:     { pt: 'Sem declaração, é não informada.', en: 'With no declaration, it is not informed.' }
+  }
+};
 
 /* --- Vereditos por tópico ----------------------------------------------
    Seis frentes fixas. O nível (ok | warn | alert) é escolhido pela função
