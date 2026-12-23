@@ -374,7 +374,6 @@ a:hover { color: var(--accent-hover); }
 .stepper-item[data-state="current"] .stepper-label { color: var(--ink); font-weight: 600; }
 .stepper-num { font-family: var(--font-mono); }
 @media (max-width: 44rem) { .stepper-label .stepper-text { display: none; } .stepper-item[data-state="current"] .stepper-label .stepper-text { display: inline; } }
-.step-count { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--ink-3); }
 
 /* --- Formulário --------------------------------------------------------- */
 .form-shell { max-width: 58rem; }
@@ -398,6 +397,7 @@ a:hover { color: var(--accent-hover); }
 .q-icon svg { width: 1.15rem; height: 1.15rem; }
 .q-title { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-lg); line-height: 1.25; }
 .q-hint { color: var(--ink-2); font-size: var(--fs-sm); margin-top: var(--sp-1); }
+.q-meta:not(:has(> :not(.expert-only))) { margin-top: 0; }
 .q-meta { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); align-items: center; }
 .tag {
   display: inline-flex; align-items: center; gap: 4px;
@@ -922,7 +922,7 @@ html[data-expert="on"] p.expert-only { display: block !important; }
   font-size: var(--fs-sm); color: var(--ink-2);
   background: var(--accent-soft); border: 1px solid var(--accent-line);
   border-radius: var(--r-md); padding: var(--sp-3) var(--sp-4);
-  margin-bottom: var(--sp-5);
+  margin-top: var(--sp-3);
 }
 html[data-expert="on"] .expert-note { display: block; }
 .sheet-sq { margin-inline-start: var(--sp-2); }
