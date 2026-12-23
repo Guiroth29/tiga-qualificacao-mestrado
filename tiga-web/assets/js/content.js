@@ -1233,74 +1233,74 @@ const RULES = [
     id: 'underreported',
     when: (a, s) => s.autonomy >= 90 && s.social < 42,
     tone: 'alert',
-    title: { pt: 'Perfil incomum: muita autonomia, pouco risco declarado',
-             en: 'Unusual profile: high autonomy, low declared risk' },
-    body: { pt: 'Nos 60 estudos do mapeamento, autonomia alta caminha junto com custo sociotécnico alto. O seu perfil foge dessa correlação, o que costuma indicar que autoria, impacto no trabalho ou sinalização ainda não foram examinados de perto, e não que o risco seja mesmo baixo.',
-            en: 'Across the mapping’s 60 studies, high autonomy travels with high sociotechnical cost. Your profile breaks that correlation, which usually means authorship, labour impact or disclosure have not been examined closely, rather than that the risk is genuinely low.' }
+    title: { pt: 'Combinação incomum: a máquina decide muito e quase nenhum risco foi marcado',
+             en: 'Unusual combination: the machine decides a lot and almost no risk was ticked' },
+    body: { pt: 'Nos 60 estudos da pesquisa, quanto mais a máquina decide, maior costuma ser o custo sociotécnico. O seu caso foge disso. Reveja as respostas sobre autoria, trabalho e aviso ao público: pode ser que falte olhar de perto.',
+            en: 'Across the 60 studies in the research, the more the machine decides, the higher the sociotechnical cost tends to be. Your case breaks that pattern. Review your answers on authorship, work and telling the audience: something may need a closer look.' }
   },
   {
     id: 'autonomousInvisible',
     when: a => a.autonomy === 'autonomous' && a.perceptibility === 'absent',
     tone: 'alert',
-    title: { pt: 'Geração autônoma sem sinalização', en: 'Autonomous generation without disclosure' },
-    body: { pt: 'A máquina decide sozinha e o público não será avisado. É a combinação de maior exposição prevista pela taxonomia: cada avanço técnico em realismo aumenta o peso de não sinalizar. Trate a decisão de sinalização como requisito de entrega, no mesmo nível de um direito de imagem.',
-            en: 'The machine decides on its own and the audience will not be told. This is the highest-exposure combination the taxonomy predicts: every technical gain in realism raises the weight of not disclosing. Treat the disclosure decision as a delivery requirement, on par with an image release.' }
+    title: { pt: 'A máquina decide sozinha e o público não será avisado', en: 'The machine decides alone and the audience will not be told' },
+    body: { pt: 'É a combinação mais arriscada da ficha, e pesa mais quanto mais real fica o resultado. Trate o aviso ao público como item obrigatório da entrega, como se faz com autorização de uso de imagem.',
+            en: 'This is the riskiest combination on the sheet, and it weighs more the more real the result looks. Treat telling the audience as a mandatory delivery item, as you would an image release.' }
   },
   {
     id: 'videoTemporal',
     when: a => (a.output || []).includes('video') && (a.bottleneck || []).includes('temporal'),
     tone: 'warn',
-    title: { pt: 'Vídeo pronto com problema de continuidade', en: 'Finished video with a continuity problem' },
-    body: { pt: 'Entregar vídeo fechado é justamente o uso que menos tolera cintilação, porque o espectador não controla a câmera e qualquer quebra entre quadros derruba a imersão. Planos curtos, cortes mais frequentes e uma passada humana de continuidade resolvem a maior parte dos casos sem trocar de ferramenta.',
-            en: 'Delivering finished video is exactly the use that tolerates flickering least, because the viewer does not control the camera and any break between frames destroys immersion. Short shots, more frequent cuts and a human continuity pass solve most cases without changing tools.' }
+    title: { pt: 'Vídeo pronto com imagem que muda entre os quadros', en: 'Finished video with an image that changes between frames' },
+    body: { pt: 'Em vídeo pronto, qualquer tremulação aparece e tira o público da história. Planos curtos, mais cortes e uma pessoa revisando a continuidade resolvem a maior parte dos casos, sem trocar de ferramenta.',
+            en: 'In finished video, any flicker shows and pulls the audience out of the story. Short shots, more cuts and a person reviewing continuity solve most cases, without changing tools.' }
   },
   {
     id: 'closedNoRecord',
     when: a => a.reproducibility === 'low' && (a.baseModel || []).some(m => ['gpt', 'mj', 'dalle', 'video'].includes(m)),
     tone: 'warn',
-    title: { pt: 'Serviço fechado sem registro do processo', en: 'Closed service with no process record' },
-    body: { pt: 'Modelo fechado e processo não anotado é a combinação que mais dificulta retomar um projeto. Como você não controla as atualizações do fornecedor, o registro do seu lado é a única âncora que sobra. Anote comando, data e versão.',
-            en: 'A closed model plus an unrecorded process is the combination that makes resuming a project hardest. Since you do not control vendor updates, your own log is the only anchor left. Record prompt, date and version.' }
+    title: { pt: 'Serviço fechado e nada anotado', en: 'Closed service and nothing written down' },
+    body: { pt: 'É a combinação que mais dificulta retomar um projeto: a empresa atualiza a ferramenta quando quer, e só as suas anotações mostram como você chegou ao resultado. Anote comando, data e versão.',
+            en: 'This combination makes it hardest to resume a project: the company updates the tool whenever it wants, and only your notes show how you got the result. Write down prompt, date and version.' }
   },
   {
     id: 'silenceHeavy',
     when: (a, s) => s.silence >= 2,
     tone: 'warn',
-    title: { pt: 'Frentes ainda em aberto', en: 'Fronts still left open' },
-    body: { pt: 'Mais de um item ficou sem avaliação, e silêncio não conta como risco baixo. Fechar uma dessas frentes já muda o perfil.',
-            en: 'More than one item was left unassessed, and silence does not count as low risk. Closing one of these fronts already changes the profile.' }
+    title: { pt: 'Há mais de um assunto que ninguém tratou', en: 'More than one topic nobody has addressed' },
+    body: { pt: 'São os temas do índice de silêncio, no começo da ficha. Escolha um, converse com a equipe e refaça a resposta: o resultado já muda.',
+            en: 'They are the topics in the silence index, at the top of the sheet. Pick one, talk to the team and answer again: the result already changes.' }
   },
   {
     id: 'localHeavy',
     when: a => a.infra === 'local' && ((a.output || []).includes('video') || (a.output || []).includes('animation')),
     tone: 'info',
-    title: { pt: 'Geração pesada em máquina própria', en: 'Heavy generation on your own machine' },
-    body: { pt: 'Gerar vídeo ou animação localmente é o cenário que mais exige placa de vídeo. A vantagem é que o material não sai da produtora; a desvantagem é o tempo de máquina ocupada. Meça quantas horas de render o projeto consome antes de fechar o orçamento.',
-            en: 'Generating video or animation locally is the scenario that demands the most GPU. The advantage is that material never leaves the studio; the drawback is the machine time it ties up. Measure how many render hours the project consumes before locking the budget.' }
+    title: { pt: 'Vídeo ou animação gerados na sua máquina', en: 'Video or animation generated on your machine' },
+    body: { pt: 'É o uso que mais exige da placa de vídeo. O lado bom é que o material não sai da produtora; o ruim é o computador ficar ocupado por horas. Meça quantas horas de render o projeto gasta antes de fechar o orçamento.',
+            en: 'This use demands the most from the graphics card. The upside is that the material never leaves the studio; the downside is a computer tied up for hours. Measure how many render hours the project takes before locking the budget.' }
   },
   {
     id: 'videoStage',
     when: a => (a.output || []).includes('video'),
     tone: 'info',
-    title: { pt: 'Vídeo pronto: confira a etapa marcada', en: 'Finished video: check the stage you ticked' },
-    body: { pt: 'Um vídeo completo pode parecer servir a qualquer fase. Marque a etapa pela tarefa que ele de fato substitui ou apoia, e não por um uso hipotético.',
-            en: 'A full video can look like it fits any phase. Tick the stage by the task it actually replaces or supports, not by a hypothetical use.' }
+    title: { pt: 'Vídeo pronto: confira a etapa que você marcou', en: 'Finished video: check the stage you ticked' },
+    body: { pt: 'Um vídeo pronto parece caber em qualquer etapa. Marque a da tarefa que ele de fato faz ou ajuda a fazer, não a de um uso que poderia ter.',
+            en: 'A finished video seems to fit any stage. Tick the one for the task it actually does or helps with, not for a use it might have.' }
   },
   {
     id: 'assistantSolid',
     when: (a, s) => a.autonomy === 'assistant' && s.social < 35,
     tone: 'good',
-    title: { pt: 'Perfil de adoção madura', en: 'Mature adoption profile' },
-    body: { pt: 'Ferramenta pontual, decisão humana e poucas frentes em aberto: é o arranjo que a literatura mostra funcionando melhor em produção real, e o que menos depende de a tecnologia melhorar para continuar valendo a pena. O passo seguinte costuma ser medir o ganho de tempo com números, não com impressão.',
-            en: 'A targeted tool, human decision-making and few open fronts: this is the arrangement the literature shows working best in real production, and the one that depends least on the technology improving to keep paying off. The next step is usually measuring the time gain with numbers rather than impressions.' }
+    title: { pt: 'Uso bem resolvido', en: 'A well-settled use' },
+    body: { pt: 'A ferramenta faz uma tarefa específica, as pessoas decidem e há pouco a resolver. É o uso que os estudos mostram funcionar melhor em produção de verdade. O próximo passo é medir em horas quanto tempo ela poupa.',
+            en: 'The tool does a specific task, people decide and there is little to settle. It is the use that studies show working best in real production. The next step is to measure in hours how much time it saves.' }
   },
   {
     id: 'preOnly',
     when: a => (a.stage || []).length === 1 && (a.stage || [])[0] === 'pre',
     tone: 'good',
-    title: { pt: 'Uso restrito à pré-produção', en: 'Use confined to pre-production' },
-    body: { pt: 'Manter a IA na pré-produção é o caminho de menor atrito: pequenas inconsistências viram inspiração em vez de defeito, e o material gerado nunca chega ao público, o que reduz por construção a questão da sinalização. É por isso que essa é a fase que mais absorveu essas ferramentas até agora.',
-            en: 'Keeping AI in pre-production is the lowest-friction path: small inconsistencies become inspiration rather than defects, and the generated material never reaches the audience, which reduces the disclosure question by construction. That is why this phase has absorbed these tools the most so far.' }
+    title: { pt: 'IA só na pré-produção', en: 'AI only in pre-production' },
+    body: { pt: 'É o caminho mais tranquilo para usar IA: um erro vira ideia em vez de defeito e, em geral, o material gerado não chega ao público. Se algo dele for para a tela, volte à pergunta sobre avisar o público.',
+            en: 'This is the smoothest way to use AI: a mistake becomes an idea instead of a defect and, in general, the generated material does not reach the audience. If any of it goes on screen, go back to the question about telling the audience.' }
   }
 ];
 
@@ -1308,24 +1308,24 @@ const RULES = [
 const CASES = [
   {
     id: 'wraiter', name: 'wr-AI-ter',
-    note: { pt: 'Roteirização assistida por GPT-4 que preserva a percepção de autoria do roteirista.',
-            en: 'GPT-4-assisted screenwriting that preserves the writer’s sense of authorship.' },
+    note: { pt: 'Ferramenta que escreve roteiro junto com o roteirista, usando o GPT-4. A pessoa continua se sentindo autora do texto.',
+            en: 'A tool that writes scripts together with the screenwriter, using GPT-4. The person still feels like the author of the text.' },
     answers: { stage: ['pre'], autonomy: 'collaborator', interaction: ['gui', 'prompt'], family: 'transformer',
       baseModel: ['gpt'], output: ['text'], infra: 'hybrid', bottleneck: ['temporal'],
       authorship: 'moderate', bias: 'unreported', labor: 'reconfiguring', reproducibility: 'partial', perceptibility: 'absent' }
   },
   {
     id: 'magicvfx', name: 'MagicVFX',
-    note: { pt: 'Síntese de efeitos visuais a partir de um vídeo-base, uma máscara e um comando de texto.',
-            en: 'Visual-effects synthesis from a base video, a mask and a text prompt.' },
+    note: { pt: 'Ferramenta que cria efeitos visuais em um vídeo já filmado. A pessoa marca a área e descreve o efeito em texto.',
+            en: 'A tool that creates visual effects on footage already shot. The person marks the area and describes the effect in text.' },
     answers: { stage: ['post'], autonomy: 'assistant', interaction: ['multimodal'], family: 'diffusion',
       baseModel: ['video'], output: ['video'], infra: 'local', bottleneck: ['temporal', 'resolution'],
       authorship: 'low', bias: 'unreported', labor: 'assistive', reproducibility: 'partial', perceptibility: 'absent' }
   },
   {
     id: 'animdirector', name: 'Anim-Director',
-    note: { pt: 'Agente que gera animações completas a partir de narrativas curtas, orquestrando vários modelos sem intervenção humana rotineira.',
-            en: 'Agent that generates full animations from short narratives, orchestrating several models with no routine human intervention.' },
+    note: { pt: 'Sistema que recebe uma história curta e entrega a animação completa, sem ninguém aprovar cada etapa.',
+            en: 'A system that takes a short story and delivers the full animation, with nobody approving each stage.' },
     answers: { stage: ['prod', 'post'], autonomy: 'autonomous', interaction: ['multimodal'], family: 'hybrid',
       baseModel: ['gpt', 'mj', 'video'], output: ['video', 'animation'], infra: 'hybrid', bottleneck: ['temporal', 'stability'],
       authorship: 'high', bias: 'unreported', labor: 'substitutive', reproducibility: 'low', perceptibility: 'absent' }
