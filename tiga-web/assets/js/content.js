@@ -159,7 +159,9 @@ const UI = {
   histDelete:   { pt: 'Apagar',                                en: 'Delete' },
   histUntitled: { pt: 'Projeto sem nome',                      en: 'Untitled project' },
   histWhen:     { pt: 'Guardada em {d}',                       en: 'Saved on {d}' },
-  histDeleteQ:  { pt: 'Apagar esta ficha do histórico?',       en: 'Delete this sheet from the history?' },
+  histDeleteQ:  { pt: 'Apagar a ficha “{name}”? Não dá para desfazer.', en: 'Delete the sheet “{name}”? This cannot be undone.' },
+  cancel:       { pt: 'Cancelar',                              en: 'Cancel' },
+  close:        { pt: 'Fechar',                                en: 'Close' },
 
   radarTitle:   { pt: 'Perfil de atenção',                     en: 'Attention profile' },
   radarLead:    { pt: 'Quanto mais longe do centro, maior o cuidado exigido.', en: 'The farther from the centre, the more care it demands.' },

@@ -143,25 +143,36 @@
   function fingerprint(answers, name, other, components) {
     return JSON.stringify({ a: answers, n: name || '', o: other || '', c: components || undefined });
   }
-  function loadHistory() {
-    try {
-      const raw = localStorage.getItem(HISTORY);
-      const list = raw ? JSON.parse(raw) : [];
-      return Array.isArray(list) ? list : [];
-    } catch (_) { return []; }
-  }
-  function writeHistory(list) {
-    return store(HISTORY, list.slice(0, 40));
-  }
-  function saveCurrentSheet() {
+  /* Fichas guardadas: só estas três funções tocam o armazenamento. São
+     assíncronas para que trocar o localStorage por um servidor não mude o resto.
+     Fichas antigas não tinham createdAt: vale a data em que foram guardadas. */
+  const sheets = {
+    async list() {
+      try {
+        const list = JSON.parse(localStorage.getItem(HISTORY)) || [];
+        return list.filter(x => x?.id).map(x => ({ ...x, createdAt: x.createdAt || x.savedAt }));
+      } catch (_) { return []; }
+    },
+    /* Grava por cima quando o id já existe. Devolve false se não deu. */
+    async save(sheet) {
+      const list = await sheets.list();
+      const i = list.findIndex(x => x.id === sheet.id);
+      if (i < 0) list.unshift(sheet);
+      else list[i] = sheet;
+      return store(HISTORY, list);
+    },
+    async remove(id) { return store(HISTORY, (await sheets.list()).filter(x => x.id !== id)); }
+  };
+  async function saveCurrentSheet() {
     const s = scores(state.answers);
     const fp = fingerprint(state.answers, state.projectName, state.otherModel, state.components);
-    const list = loadHistory();
-    const existing = list.findIndex(x => x.fp === fp);
-    const entry = {
-      id: existing >= 0 ? list[existing].id : 'h-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    const old = (await sheets.list()).find(x => x.fp === fp);
+    const now = new Date().toISOString();
+    return sheets.save({
+      id: old?.id || 'h-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       fp,
-      savedAt: new Date().toISOString(),
+      createdAt: old?.createdAt || now,
+      savedAt: now,
       projectName: state.projectName,
       otherModel: state.otherModel,
       components: state.components,
@@ -169,23 +180,33 @@
       answers: JSON.parse(JSON.stringify(state.answers)),
       scores: s,
       badge: badgeOf(s)
-    };
-    if (existing >= 0) list.splice(existing, 1);
-    list.unshift(entry);
-    return writeHistory(list);
+    });
+  }
+
+  /* Pergunta ou aviso dentro da página. Sem o texto do botão "yes", só avisa. */
+  function ask(text, yes, danger) {
+    const box = $('#ask');
+    $('#ask-text').textContent = text;
+    $('#ask-no').textContent = ui(yes ? 'cancel' : 'close');
+    $('#ask-yes').textContent = yes || '';
+    $('#ask-yes').hidden = !yes;
+    $('#ask-yes').classList.toggle('btn-danger', !!danger);
+    box.returnValue = '';
+    box.showModal();
+    return new Promise(done => box.addEventListener('close', () => done(box.returnValue === 'yes'), { once: true }));
   }
 
   /* Exemplo e ficha guardada abrem por cima do rascunho, sem apagá-lo. */
-  function sheetData({ kind, id }) {
+  async function sheetData({ kind, id }) {
     if (kind === 'case') {
       const c = CASES.find(x => x.id === id);
       return c && { answers: { ...c.answers }, projectName: c.name, otherModel: '', components: '', study: true };
     }
-    const item = loadHistory().find(x => x.id === id);
+    const item = (await sheets.list()).find(x => x.id === id);
     return item && draftFrom(item);
   }
-  function openSheet(ref, opts) {
-    const data = sheetData(ref);
+  async function openSheet(ref, opts) {
+    const data = await sheetData(ref);
     if (!data) return false;
     leaveSheet();
     state.draft = currentDraft();
@@ -200,19 +221,23 @@
     state.open = state.draft = null;
   }
   /* "Rever respostas" em ficha aberta: ela passa a ser o rascunho. */
-  function editSheet() {
+  async function editSheet() {
     if (state.open) {
       const mine = state.draft.answers;
       const replaces = hasAnswers(mine) && JSON.stringify(mine) !== JSON.stringify(state.answers);
-      if (replaces && !confirm(ui('adoptConfirm'))) return;
+      if (replaces && !await ask(ui('adoptConfirm'), ui('next'))) return;
       state.open = state.draft = null;
       persist();
     }
     goStep(1);
   }
-  function deleteHistory(id) {
-    writeHistory(loadHistory().filter(x => x.id !== id));
-    renderHistory();
+  async function deleteHistory(id) {
+    const item = (await sheets.list()).find(x => x.id === id);
+    const text = ui('histDeleteQ').replace('{name}', () => item.projectName || ui('histUntitled'));
+    if (!await ask(text, ui('histDelete'), true)) return;
+    if (!await sheets.remove(id)) { ask(ui('histFail')); return; }
+    await renderHistory();
+    ($('.hist-card .btn') || $('#history-root .btn')).focus();
   }
   function formatWhen(iso) {
     try {
@@ -221,13 +246,13 @@
       });
     } catch (_) { return iso; }
   }
-  function renderHistory() {
+  async function renderHistory() {
     const root = $('#history-root');
-    if (!root) return;
-    const list = loadHistory();
+    const list = await sheets.list();
     if (!list.length) {
       root.innerHTML = `<p class="hist-empty">${ui('histEmpty')}</p>
         <button type="button" class="btn btn-primary" data-go="form">${ui('heroCta')}</button>`;
+      markTerms();
       return;
     }
     root.innerHTML = `<div class="hist-list">${list.map(item => {
@@ -249,6 +274,7 @@
         </div>
       </article>`;
     }).join('')}</div>`;
+    markTerms();
   }
 
   function applyTheme() {
@@ -1330,9 +1356,9 @@
     if (JSON.stringify(entry) === JSON.stringify(history.state)) return;
     try { history.pushState(entry, ''); } catch (_) { /* moldura sem histórico */ }
   }
-  function restoreNav(entry, opts) {
+  async function restoreNav(entry, opts) {
     leaveSheet();
-    if (entry.open && openSheet(entry.open, opts)) return;
+    if (entry.open && await openSheet(entry.open, opts)) return;
     let view = document.getElementById(`view-${entry.view}`) ? entry.view : 'home';
     state.step = FORM_STEPS.includes(entry.step) ? entry.step : 1;
     const gap = FORM_STEPS.find(n => !stepValid(n));
@@ -1364,7 +1390,7 @@
     if (name === 'result') renderResult(state.answers);
     if (name === 'built') renderBuilt();
     if (name === 'about') renderAbout();
-    if (name === 'history') renderHistory();
+    if (name === 'history') renderHistory().then(() => { if (!same) enter($('#history-root')); });
     if (name === 'home') { renderHow(); renderSample(); renderResume(); }
     markTerms();
     const from = ahead ? 'translateX(36px)' : back ? 'translateX(-36px)' : undefined;
@@ -1388,8 +1414,8 @@
     try { heading.focus({ preventScroll: true }); } catch (_) { heading.focus(); }
   }
 
-  function restart() {
-    if (!confirm(ui('restartConfirm'))) return;
+  async function restart() {
+    if (!await ask(ui('restartConfirm'), ui('restart'), true)) return;
     startForm();
   }
 
@@ -1405,7 +1431,7 @@
       await navigator.clipboard.writeText(text);
       flash(btn, 'copied', 'copySheet');
     } catch (_) {
-      alert(ui('copyFail'));
+      ask(ui('copyFail'));
     }
   }
 
@@ -1490,17 +1516,13 @@
       if (e.target.closest('[data-print]')) { window.print(); return; }
       const save = e.target.closest('[data-save]');
       if (save) {
-        if (saveCurrentSheet()) flash(save, 'histSaved', 'histSave');
-        else alert(ui('histFail'));
+        saveCurrentSheet().then(done => { if (done) flash(save, 'histSaved', 'histSave'); else ask(ui('histFail')); });
         return;
       }
       const hop = e.target.closest('[data-hist-open]');
       if (hop) { openSheet({ kind: 'hist', id: hop.dataset.histOpen }); return; }
       const hdel = e.target.closest('[data-hist-del]');
-      if (hdel) {
-        if (confirm(ui('histDeleteQ'))) deleteHistory(hdel.dataset.histDel);
-        return;
-      }
+      if (hdel) { deleteHistory(hdel.dataset.histDel); return; }
     });
 
     document.addEventListener('change', e => {
@@ -1542,7 +1564,7 @@
     });
 
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && glossOpen()) toggleGloss(false);
+      if (e.key === 'Escape' && glossOpen() && !$('#ask').open) toggleGloss(false);
       if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.term')) {
         e.preventDefault();
         openTerm(e.target);
