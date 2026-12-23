@@ -294,10 +294,10 @@
 
   function rankedBlock(facet) {
     const [main, second] = state.answers[facet.id] || [];
-    const card = (o, name, checked) => `<label class="opt" data-multi="false">
+    const card = (o, name, checked) => (o = worded(facet, o), `<label class="opt" data-multi="false">
       <input class="opt-input" type="radio" name="${name}" value="${o.id}" ${checked ? 'checked' : ''}>
       <span class="opt-inner"><span class="opt-mark">${icon('check')}</span><span class="opt-glyph">${icon(o.icon)}</span>
-        <span><span class="opt-label">${t(o.label)}</span><span class="opt-desc">${t(o.desc || '')}</span></span></span></label>`;
+        <span><span class="opt-label">${t(o.label)}</span><span class="opt-desc">${t(o.desc || '')}</span></span></span></label>`);
     let html = `<p class="field-label opts-title">${ui('mainLabel')}</p>`
       + facet.options.map(o => optionCard(facet, o, { type: 'radio', checked: main === o.id })).join('');
     if (main && !optionOf(facet, main)?.exclusive) {
@@ -470,7 +470,13 @@
     $('#step-count').textContent = ui('stepOf').replace('{n}', state.step).replace('{total}', '5');
   }
 
+  /* No modo estudo, troca rótulo e descrição pela versão em terceira pessoa. */
+  function worded(facet, opt) {
+    return state.study ? { ...opt, ...STUDY_OPTIONS[facet.id]?.[opt.id] } : opt;
+  }
+
   function optionCard(facet, opt, as) {
+    opt = worded(facet, opt);
     const type = as?.type || (facet.multi ? 'checkbox' : 'radio');
     const checked = (as ? as.checked : isChecked(facet, opt.id)) ? 'checked' : '';
     const corpus = opt.corpus != null
