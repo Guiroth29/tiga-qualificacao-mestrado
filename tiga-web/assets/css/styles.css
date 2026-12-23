@@ -1369,7 +1369,9 @@ main { flex: 1 0 auto; }
 .todo li:has(input:checked) strong { text-decoration: line-through; }
 
 .todo-team { margin-top: var(--sp-3); }
-@media print { .todo-team, .todo-hint { display: none; } }
+.todo-more { margin-top: var(--sp-3); color: var(--ink); }
+.todo-more .link-btn { font-size: inherit; }
+@media print { .todo-team, .todo-hint, .todo-more .link-btn { display: none; } }
 
 .sample-verdict[data-level="low"] strong { color: var(--good); }
 .sample-verdict[data-level="mid"] strong { color: var(--warn); }
