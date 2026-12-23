@@ -527,10 +527,8 @@
     opt = worded(facet, opt);
     const type = as?.type || (facet.multi ? 'checkbox' : 'radio');
     const checked = (as ? as.checked : isChecked(facet, opt.id)) ? 'checked' : '';
-    const corpus = opt.corpus != null
-      ? `<span class="tag" title="${ui('corpusChipT')}">${ui('corpusChip').replace('{n}', opt.corpus)}</span>` : '';
     const formal = opt.formal
-      ? `<span class="tag expert-only">${ui('formalLabel')}: ${t(opt.formal)}</span>` : '';
+      ? `<span class="tag">${ui('formalLabel')}: ${t(opt.formal)}</span>` : '';
     return `<label class="opt" data-multi="${type === 'checkbox'}">
       <input class="opt-input" type="${type}" name="${facet.id}" value="${opt.id}" ${checked}>
       <span class="opt-inner">
@@ -539,7 +537,7 @@
         <span>
           <span class="opt-label">${t(opt.label)}</span>
           <span class="opt-desc">${t(opt.desc)}</span>
-          ${corpus || formal ? `<span class="opt-foot${corpus ? '' : ' expert-only'}">${corpus}${formal}</span>` : ''}
+          ${formal ? `<span class="opt-foot expert-only">${formal}</span>` : ''}
         </span>
       </span>
     </label>`;
