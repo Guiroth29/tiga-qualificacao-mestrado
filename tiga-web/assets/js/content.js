@@ -239,7 +239,7 @@ const UI = {
   histSave:     { pt: 'Guardar neste navegador', en: 'Save in this browser' },
   histUpdate:   { pt: 'Salvar alterações',                     en: 'Save changes' },
   histSaveNew:  { pt: 'Salvar como nova',                      en: 'Save as new' },
-  histReview:   { pt: 'Ver respostas',                         en: 'View answers' },
+  histReview:   { pt: 'Rever respostas',                       en: 'Review answers' },
   reviewTitle:  { pt: 'Respostas',                             en: 'Answers' },
   histEdit:     { pt: 'Editar respostas',                      en: 'Edit answers' },
   editing:      { pt: 'Você está editando uma ficha guardada. As mudanças só valem depois de salvar.', en: 'You are editing a saved sheet. Changes only count once you save them.' },
