@@ -124,6 +124,7 @@ const UI = {
   silenceTitle: { pt: 'Assuntos ainda não conversados',        en: 'Topics not discussed yet' },
   silenceTitleFormal: { pt: 'Índice de silêncio', en: 'Silence index' },
   todoTitle:    { pt: 'O que fazer agora',                     en: 'What to do now' },
+  todoHint:     { pt: 'Marque o que já fez. A marca fica guardada neste navegador.', en: 'Tick what you have done. The mark is kept in this browser.' },
   todoNone:     { pt: 'Nenhum ponto pede ação agora. Guarde a ficha e refaça se algo mudar no uso.', en: 'Nothing calls for action now. Keep the sheet and redo it if the use changes.' },
   detailsOpen:  { pt: 'Ver detalhes: números, gráficos e explicações', en: 'See details: numbers, charts and explanations' },
   familyAuto:   { pt: 'Sugerimos esta resposta pela ferramenta que você marcou. Pode trocar.', en: 'We suggested this answer from the tool you ticked. You can change it.' },
