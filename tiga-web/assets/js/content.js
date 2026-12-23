@@ -12,6 +12,7 @@ const UI = {
   skip:         { pt: 'Ir para o conteúdo',                    en: 'Skip to content' },
   navHow:       { pt: 'Como funciona',                         en: 'How it works' },
   navGlossary:  { pt: 'Glossário',                             en: 'Glossary' },
+  navBuilt:     { pt: 'Como a TIGA foi construída?',           en: 'How was TIGA built?' },
   navAbout:     { pt: 'Sobre',                                 en: 'About' },
   navSections:  { pt: 'Seções',                                en: 'Sections' },
   langGroup:    { pt: 'Idioma',                                en: 'Language' },
@@ -100,6 +101,8 @@ const UI = {
   glossSearch:  { pt: 'Buscar um termo',                       en: 'Search for a term' },
   glossNone:    { pt: 'Nenhum termo encontrado.',              en: 'No term found.' },
   glossClose:   { pt: 'Fechar o glossário',                    en: 'Close the glossary' },
+  builtNav:     { pt: 'Nesta página',                          en: 'On this page' },
+  builtOf:      { pt: '{n} de {total} estudos',                en: '{n} of {total} studies' },
   aboutTitle:   { pt: 'Sobre esta ferramenta',                 en: 'About this tool' },
   levelOk:      { pt: 'Tranquilo',                             en: 'Clear' },
   levelWarn:    { pt: 'Atenção',                               en: 'Attention' },
@@ -225,16 +228,269 @@ const ABOUT = {
     en: 'The fields are always the same (stage, autonomy, technique and risk), so that projects, studies and tools can be compared side by side. The sheet does not grade the quality of the piece: it shows how much care the setup demands around authorship, labour, reproducibility and disclosure to the audience.'
   },
   p2: {
-    pt: 'A estrutura veio de um mapeamento sistemático da literatura com 60 estudos primários da IEEE Xplore e da ACM Digital Library. A busca cobriu de 1º de janeiro de 2022 a 26 de abril de 2025, e nenhum estudo de 2022 passou pelos critérios de seleção. Cada pergunta corresponde a uma faceta da taxonomia, e cada faceta vem de uma subquestão do mapeamento.',
-    en: 'The structure comes from a systematic mapping of the literature with 60 primary studies from IEEE Xplore and the ACM Digital Library. The search covered 1 January 2022 to 26 April 2025, and no 2022 study met the selection criteria. Each question corresponds to a facet of the taxonomy, and each facet comes from a sub-question in the mapping.'
-  },
-  p3: {
-    pt: 'Esta é uma versão preliminar, em desenvolvimento no mestrado em Informática da Universidade Federal do Paraná (PPGInf/UFPR). O primeiro experimento, em escala piloto, mediu a concordância entre dois avaliadores e levou à rubrica v2, usada aqui. O segundo, um painel de especialistas, está em andamento. A rubrica v2 ainda não foi validada: use a ficha como apoio à decisão, não como laudo.',
-    en: 'This is a preliminary version, under development in the Master’s in Computer Science at the Federal University of Paraná (PPGInf/UFPR). The first, pilot-scale experiment measured agreement between two raters and led to rubric v2, used here. The second, an expert panel, is in progress. Rubric v2 has not been validated yet: use the sheet as decision support, not as a definitive report.'
+    pt: 'Esta é uma versão preliminar, em desenvolvimento no mestrado em Informática da Universidade Federal do Paraná (PPGInf/UFPR). A rubrica usada aqui, a v2, ainda não foi validada: use a ficha como apoio à decisão, não como laudo.',
+    en: 'This is a preliminary version, under development in the Master’s in Computer Science at the Federal University of Paraná (PPGInf/UFPR). The rubric used here, v2, has not been validated yet: use the sheet as decision support, not as a definitive report.'
   },
   author: {
     pt: 'Pesquisa de Guilherme de Queiroz Lima Roth. Orientação de Natasha Malveira Costa Valentim. Coorientação de Rafael de Andrade de Pereira.',
     en: 'Research by Guilherme de Queiroz Lima Roth. Supervised by Natasha Malveira Costa Valentim. Co-supervised by Rafael de Andrade de Pereira.'
+  }
+};
+
+/* --- Como a TIGA foi construída -----------------------------------------
+   Resumo da dissertação para quem não é da área. Todos os números vêm dela:
+   capítulo do mapeamento (contagens sobre 60 estudos), capítulo da taxonomia
+   e capítulo do Experimento 1. Ao atualizar o texto lá, atualize aqui.
+   ----------------------------------------------------------------------- */
+const BUILT = {
+  total: 60,
+  lead: {
+    pt: 'Do levantamento de 60 estudos científicos até a rubrica usada aqui: um resumo da dissertação de mestrado que deu origem à ferramenta.',
+    en: 'From a survey of 60 scientific studies to the rubric used here: a summary of the master’s dissertation behind this tool.'
+  },
+  nav: [
+    { id: 'levantamento', label: { pt: 'Levantamento', en: 'Survey' } },
+    { id: 'achados',      label: { pt: 'Resultados', en: 'Results' } },
+    { id: 'estrutura',    label: { pt: 'Taxonomia', en: 'Taxonomy' } },
+    { id: 'artigo',       label: { pt: 'Artigo', en: 'Paper' } },
+    { id: 'experimento',  label: { pt: 'Experimento 1', en: 'Experiment 1' } },
+    { id: 'situacao',     label: { pt: 'Situação atual', en: 'Current status' } }
+  ],
+
+  survey: {
+    title: { pt: 'O levantamento dos estudos', en: 'The survey of studies' },
+    body: {
+      pt: 'A base é um mapeamento sistemático da literatura: uma busca de pesquisas com regras definidas antes de começar. Elas dizem onde procurar, o que entra, o que sai e quem avalia, para que outra pessoa possa refazer o caminho.',
+      en: 'The foundation is a systematic mapping of the literature: a search for research with rules set before starting. They say where to look, what goes in, what stays out and who assesses, so that someone else can retrace the path.'
+    },
+    funnel: [
+      { n: 667, label: { pt: 'artigos encontrados na busca', en: 'papers found in the search' } },
+      { n: 162, label: { pt: 'passaram na leitura de título, resumo e palavras-chave', en: 'passed the reading of title, abstract and keywords' } },
+      { n: 60,  label: { pt: 'passaram na leitura completa e formam a base', en: 'passed the full reading and form the base' } }
+    ],
+    facts: [
+      { k: { pt: 'Onde', en: 'Where' },
+        v: { pt: 'IEEE Xplore e ACM Digital Library, duas bibliotecas científicas de computação. Dos 60 estudos, 35 vieram da primeira e 25 da segunda.',
+             en: 'IEEE Xplore and the ACM Digital Library, two scientific computing libraries. Of the 60 studies, 35 came from the first and 25 from the second.' } },
+      { k: { pt: 'Período', en: 'Period' },
+        v: { pt: 'De 1º de janeiro de 2022 a 26 de abril de 2025. Nenhum estudo de 2022 passou nos critérios: são 12 de 2023, 39 de 2024 e 9 de 2025.',
+             en: '1 January 2022 to 26 April 2025. No 2022 study met the criteria: there are 12 from 2023, 39 from 2024 and 9 from 2025.' } },
+      { k: { pt: 'O que entrou', en: 'What went in' },
+        v: { pt: 'Estudos sobre IA em conteúdo audiovisual que avaliam de alguma forma o que foi gerado, revisados por outros pesquisadores e escritos em português ou inglês.',
+             en: 'Studies on AI in audiovisual content that assess the generated content in some way, peer reviewed and written in Portuguese or English.' } },
+      { k: { pt: 'O que ficou de fora', en: 'What stayed out' },
+        v: { pt: 'Jogos e outras mídias interativas, usos biomédicos e forenses, textos incompletos ou repetidos e artigos que só revisam a literatura.',
+             en: 'Games and other interactive media, biomedical and forensic uses, incomplete or duplicate texts and papers that only review the literature.' } },
+      { k: { pt: 'Quem avaliou', en: 'Who assessed' },
+        v: { pt: 'Quatro pesquisadores, cada um por conta própria, nas duas etapas de leitura. A concordância foi substancial nas duas (kappa de 0,730 e 0,645).',
+             en: 'Four researchers, each on their own, in both reading stages. Agreement was substantial in both (kappa of 0.730 and 0.645).' } },
+      { k: { pt: 'O que se perguntou', en: 'What was asked' },
+        v: { pt: '17 perguntas a cada estudo: o que ele gera, com que tecnologia, como a pessoa interage, que problemas e que riscos relata.',
+             en: '17 questions to each study: what it generates, with which technology, how people interact, which problems and risks it reports.' } }
+    ]
+  },
+
+  findings: {
+    title: { pt: 'O que os 60 estudos mostram', en: 'What the 60 studies show' },
+    top: [
+      { n: 24, label: { pt: 'veem aumento de produtividade, o efeito mais citado sobre a indústria', en: 'see higher productivity, the most cited effect on the industry' } },
+      { n: 16, label: { pt: 'relatam que a imagem não se mantém entre os quadros, o problema técnico específico mais comum', en: 'report that the image does not hold between frames, the most common specific technical problem' } },
+      { n: 19, label: { pt: 'apontam impacto na indústria criativa, a preocupação ética mais comum', en: 'flag impact on the creative industry, the most common ethical concern' } },
+      { n: 29, label: { pt: 'não dizem se querem que o público perceba o uso de IA', en: 'do not say whether they want the audience to notice the use of AI' } }
+    ],
+    note: {
+      pt: 'Cada barra mostra quantos dos 60 estudos deram aquela resposta. Um estudo pode ter mais de uma resposta ou nenhuma, por isso a soma nem sempre é 60.',
+      en: 'Each bar shows how many of the 60 studies gave that answer. A study may have more than one answer or none, so the sum is not always 60.'
+    },
+    // rest: resposta residual ou ausência de informação, em cor neutra.
+    groups: [
+      { dim: 'dimOp', charts: [
+        { title: { pt: 'Foco do uso de IA', en: 'Focus of AI use' }, rows: [
+          [19, { pt: 'Gerar ou modificar vídeo', en: 'Generating or modifying video' }],
+          [12, { pt: 'Histórias e narrativas', en: 'Stories and narratives' }],
+          [7,  { pt: 'Imagem estática', en: 'Still image' }],
+          [5,  { pt: 'Efeitos audiovisuais', en: 'Audiovisual effects' }],
+          [2,  { pt: 'Automação da edição', en: 'Editing automation' }],
+          [10, { pt: 'Outros', en: 'Other' }, 'rest'] ] },
+        { title: { pt: 'Finalidade principal', en: 'Main purpose' }, rows: [
+          [9,  { pt: 'Automatizar a pós-produção', en: 'Automating post-production' }],
+          [9,  { pt: 'Criar roteiro e narrativa', en: 'Creating script and narrative' }],
+          [3,  { pt: 'Criar imagem e fotografia', en: 'Creating image and photography' }],
+          [3,  { pt: 'Gerar efeitos especiais', en: 'Generating special effects' }],
+          [2,  { pt: 'Animações interativas', en: 'Interactive animations' }],
+          [13, { pt: 'Outros', en: 'Other' }, 'rest'] ] },
+        { title: { pt: 'Como a pessoa comanda a ferramenta', en: 'How people drive the tool' }, rows: [
+          [29, { pt: 'Comando em texto (prompt)', en: 'Text command (prompt)' }],
+          [12, { pt: 'Botões e menus', en: 'Buttons and menus' }],
+          [7,  { pt: 'Texto, imagem e som juntos', en: 'Text, image and sound together' }],
+          [1,  { pt: 'Código ou integração', en: 'Code or integration' }],
+          [2,  { pt: 'Outros', en: 'Other' }, 'rest'] ] }
+      ] },
+      { dim: 'dimTe', charts: [
+        { title: { pt: 'Tecnologia', en: 'Technology' }, rows: [
+          [29, { pt: 'Modelos de difusão', en: 'Diffusion models' }],
+          [22, { pt: 'Transformers', en: 'Transformers' }],
+          [10, { pt: 'GANs', en: 'GANs' }],
+          [6,  { pt: 'Modelos híbridos', en: 'Hybrid models' }],
+          [3,  { pt: 'Autoencoders', en: 'Autoencoders' }],
+          [2,  { pt: 'Redes recorrentes', en: 'Recurrent networks' }],
+          [12, { pt: 'Outros', en: 'Other' }, 'rest'] ] },
+        { title: { pt: 'Modelo usado', en: 'Model used' }, rows: [
+          [23, { pt: 'Stable Diffusion', en: 'Stable Diffusion' }],
+          [12, { pt: 'GPT-4', en: 'GPT-4' }],
+          [8,  { pt: 'Midjourney', en: 'Midjourney' }],
+          [7,  { pt: 'DALL·E', en: 'DALL·E' }],
+          [7,  { pt: 'CLIP', en: 'CLIP' }],
+          [3,  { pt: 'GPT-3', en: 'GPT-3' }],
+          [11, { pt: 'Outros', en: 'Other' }, 'rest'] ] },
+        { title: { pt: 'O que é gerado', en: 'What is generated' }, rows: [
+          [14, { pt: 'Imagens estáticas', en: 'Still images' }],
+          [13, { pt: 'Animações', en: 'Animations' }],
+          [12, { pt: 'Vídeos completos', en: 'Full videos' }],
+          [9,  { pt: 'Outros', en: 'Other' }, 'rest'] ] },
+        { title: { pt: 'Equipamento', en: 'Equipment' }, rows: [
+          [24, { pt: 'Computador ou notebook', en: 'Desktop or laptop' }],
+          [12, { pt: 'Nuvem', en: 'Cloud' }],
+          [2,  { pt: 'Dispositivos especializados', en: 'Specialised devices' }],
+          [1,  { pt: 'Ambientes imersivos', en: 'Immersive environments' }],
+          [1,  { pt: 'Assistentes de voz', en: 'Voice assistants' }],
+          [1,  { pt: 'Dispositivos móveis', en: 'Mobile devices' }],
+          [7,  { pt: 'Outros', en: 'Other' }, 'rest'],
+          [5,  { pt: 'Não informado', en: 'Not informed' }, 'rest'] ] },
+        { title: { pt: 'Problemas técnicos', en: 'Technical problems' }, rows: [
+          [16, { pt: 'Coerência entre quadros', en: 'Coherence between frames' }],
+          [7,  { pt: 'Estabilidade do sistema', en: 'System stability' }],
+          [5,  { pt: 'Demora', en: 'Slowness' }],
+          [4,  { pt: 'Volume do projeto', en: 'Project volume' }],
+          [4,  { pt: 'Resolução', en: 'Resolution' }],
+          [4,  { pt: 'Som e imagem fora de sincronia', en: 'Sound and picture out of sync' }],
+          [22, { pt: 'Outros, específicos de cada estudo', en: 'Other, specific to each study' }, 'rest'] ] }
+      ] },
+      { dim: 'dimRi', charts: [
+        { title: { pt: 'Preocupações éticas e criativas', en: 'Ethical and creative concerns' }, rows: [
+          [19, { pt: 'Impacto na indústria criativa', en: 'Impact on the creative industry' }],
+          [17, { pt: 'Autoria e autenticidade', en: 'Authorship and authenticity' }],
+          [10, { pt: 'Viés algorítmico', en: 'Algorithmic bias' }],
+          [4,  { pt: 'Privacidade', en: 'Privacy' }],
+          [3,  { pt: 'Referências sem autorização', en: 'Unauthorised references' }],
+          [2,  { pt: 'Plágio e direitos autorais', en: 'Plagiarism and copyright' }],
+          [15, { pt: 'Outros', en: 'Other' }, 'rest'] ] },
+        { title: { pt: 'Efeito esperado na indústria', en: 'Expected effect on the industry' }, rows: [
+          [24, { pt: 'Mais produtividade', en: 'Higher productivity' }],
+          [18, { pt: 'Novos fluxos criativos', en: 'New creative workflows' }],
+          [12, { pt: 'Produção mais acessível', en: 'More accessible production' }] ] },
+        { title: { pt: 'O que dificulta repetir o resultado', en: 'What makes results hard to repeat' }, rows: [
+          [22, { pt: 'Dependência de dados', en: 'Dependence on data' }],
+          [17, { pt: 'Resultado varia a cada vez', en: 'Result varies each time' }],
+          [7,  { pt: 'Falta de testes padronizados', en: 'No standard benchmarks' }],
+          [3,  { pt: 'Validação técnica difícil', en: 'Hard technical validation' }],
+          [3,  { pt: 'Diferença entre ambientes', en: 'Differences between environments' }],
+          [3,  { pt: 'Viés nos dados', en: 'Bias in the data' }],
+          [8,  { pt: 'Outros', en: 'Other' }, 'rest'] ] },
+        { title: { pt: 'O público deve perceber a IA?', en: 'Should the audience notice the AI?' }, rows: [
+          [18, { pt: 'Sim, é intencional', en: 'Yes, it is intentional' }],
+          [12, { pt: 'Não, deve passar despercebida', en: 'No, it should go unnoticed' }],
+          [1,  { pt: 'Em parte', en: 'Partly' }],
+          [29, { pt: 'O estudo não diz', en: 'The study does not say' }, 'rest'] ] }
+      ] }
+    ]
+  },
+
+  structure: {
+    title: { pt: 'Dos resultados à taxonomia', en: 'From results to taxonomy' },
+    body: {
+      pt: 'A TIGA seguiu o método de Nickerson e colegas (2013) para criar taxonomias: parte dos dados e melhora a estrutura em ciclos.',
+      en: 'TIGA followed the method by Nickerson and colleagues (2013) for creating taxonomies: it starts from the data and improves the structure in cycles.'
+    },
+    steps: [
+      { title: { pt: 'Definir o foco', en: 'Set the focus' },
+        body: { pt: 'Tudo na taxonomia precisa dizer algo sobre como a IA generativa se integra à produção audiovisual não interativa.',
+                en: 'Everything in the taxonomy must say something about how generative AI is integrated into non-interactive audiovisual production.' } },
+      { title: { pt: 'Agrupar as respostas', en: 'Group the answers' },
+        body: { pt: 'Das 17 perguntas, 15 tratam dessa integração e deram origem às facetas. As outras duas descrevem o próprio artigo e ficaram de fora.',
+                en: 'Of the 17 questions, 15 deal with that integration and gave rise to the facets. The other two describe the paper itself and were left out.' } },
+      { title: { pt: 'Testar em estudos reais', en: 'Test on real studies' },
+        body: { pt: 'Três estudos do levantamento foram classificados. Isso trouxe três ajustes: saída em texto, mais de uma resposta por faceta e “não reportado” separado de risco baixo.',
+                en: 'Three studies from the survey were classified. That led to three adjustments: text as an output, more than one answer per facet and “not reported” kept apart from low risk.' } },
+      { title: { pt: 'Saber quando parar', en: 'Know when to stop' },
+        body: { pt: 'O ciclo termina quando a taxonomia é concisa, robusta, abrangente, extensível e explicativa.',
+                en: 'The cycle ends when the taxonomy is concise, robust, comprehensive, extensible and explanatory.' } }
+    ],
+    outcome: { pt: 'O resultado: 3 dimensões e 13 facetas', en: 'The outcome: 3 dimensions and 13 facets' }
+  },
+
+  paper: {
+    title: { pt: 'O artigo publicado', en: 'The published paper' },
+    body: {
+      pt: 'O levantamento foi publicado e apresentado no WebMedia 2026, o Simpósio Brasileiro de Multimídia e Web, em Lavras (MG).',
+      en: 'The survey was published and presented at WebMedia 2026, the Brazilian Symposium on Multimedia and the Web, in Lavras, Brazil.'
+    },
+    name: 'Systematic Mapping Study on the Use of Generative Artificial Intelligence in Non-Interactive Audiovisual: Applications, Challenges, and Impacts',
+    ref: 'Guilherme de Queiroz Lima Roth, Rafael de Andrade Pereira, Natasha Malveira Costa Valentim. Proceedings of the 32nd Brazilian Symposium on Multimedia and the Web (WebMedia 2026).',
+    doi: '10.5753/webmedia.2026.29899',
+    open: { pt: 'Abrir o artigo (em inglês)', en: 'Open the paper' }
+  },
+
+  trial: {
+    title: { pt: 'Experimento 1: duas pessoas chegam à mesma ficha?', en: 'Experiment 1: do two people reach the same sheet?' },
+    body: {
+      pt: 'Dois avaliadores da equipe de pesquisa classificaram, cada um por conta própria, os mesmos três artigos (ReelFramer, GPT4Motion e SadTalker). Com 13 facetas por artigo, foram 39 pares de respostas para comparar.',
+      en: 'Two raters from the research team classified the same three papers (ReelFramer, GPT4Motion and SadTalker), each on their own. With 13 facets per paper, there were 39 pairs of answers to compare.'
+    },
+    stats: [
+      { n: { pt: '30 de 39', en: '30 of 39' }, label: { pt: 'respostas iguais (76,9%)', en: 'identical answers (76.9%)' } },
+      { n: { pt: '0,60', en: '0.60' }, label: { pt: 'de kappa, concordância que desconta o acaso. A meta era 0,61', en: 'kappa, agreement corrected for chance. The target was 0.61' } },
+      { n: { pt: '3 de 3', en: '3 of 3' }, label: { pt: 'vereditos gerais iguais', en: 'identical overall verdicts' } },
+      { n: { pt: '15 de 18', en: '15 of 18' }, label: { pt: 'vereditos por tópico iguais', en: 'identical topic verdicts' } }
+    ],
+    facetsTitle: { pt: 'Em quantos dos 3 artigos os dois deram a mesma resposta', en: 'In how many of the 3 papers both gave the same answer' },
+    equal: { stage: 1, autonomy: 3, interaction: 3, family: 3, baseModel: 1, output: 3, infra: 3, bottleneck: 2,
+             authorship: 2, bias: 2, labor: 1, reproducibility: 3, perceptibility: 3 },
+    limits: {
+      pt: 'Foi um piloto, com três artigos e avaliadores da própria equipe: os números são indicativos.',
+      en: 'It was a pilot, with three papers and raters from the team itself: the figures are indicative.'
+    },
+    changesTitle: { pt: 'O que mudou na rubrica v2, usada nesta ferramenta', en: 'What changed in rubric v2, used in this tool' },
+    changesBody: { pt: 'As seis facetas em que os avaliadores divergiram foram reescritas.', en: 'The six facets on which the raters disagreed were rewritten.' },
+    before: { pt: 'Antes', en: 'Before' },
+    after: { pt: 'Agora', en: 'Now' },
+    changes: [
+      { id: 'stage',
+        before: { pt: 'Valia a etapa do material gerado, mesmo quando o estudo não dizia onde ele seria usado.', en: 'The stage of the generated material counted, even when the study did not say where it would be used.' },
+        after:  { pt: 'Vale a tarefa que o próprio estudo declara.', en: 'The task the study itself declares is what counts.' } },
+      { id: 'baseModel',
+        before: { pt: 'Modelos geradores e ferramentas de apoio se misturavam.', en: 'Generating models and helper tools were mixed together.' },
+        after:  { pt: 'Só contam os modelos que geram o material. O resto vai em “outros componentes”.', en: 'Only the models that generate the material count. The rest goes under “other components”.' } },
+      { id: 'bottleneck',
+        before: { pt: 'Não havia limite de gargalos.', en: 'There was no limit on bottlenecks.' },
+        after:  { pt: 'Um principal e, no máximo, um secundário.', en: 'One main and at most one secondary.' } },
+      { id: 'authorship',
+        before: { pt: '“Baixo” e “não reportado” podiam valer ao mesmo tempo.', en: '“Low” and “not reported” could both apply.' },
+        after:  { pt: 'Primeiro se pergunta se o tema foi discutido. Só depois vem o nível.', en: 'First comes whether the topic was discussed. Only then the level.' } },
+      { id: 'bias',
+        before: { pt: 'Faltava opção para o risco conhecido, mas não avaliado.', en: 'There was no option for a risk known but not assessed.' },
+        after:  { pt: 'Existe a opção “reconhecido, não avaliado”.', en: 'There is an “acknowledged, not assessed” option.' } },
+      { id: 'labor',
+        before: { pt: 'Era preciso escolher um efeito mesmo quando o estudo não tratava do tema.', en: 'An effect had to be chosen even when the study did not address the topic.' },
+        after:  { pt: 'Existe a opção “não reportado”, e “substitutivo” exige que o estudo declare o fim de uma função.', en: 'There is a “not reported” option, and “substitutive” requires the study to declare that a role is removed.' } }
+    ]
+  },
+
+  status: {
+    title: { pt: 'Situação atual', en: 'Current status' },
+    done: { pt: 'Concluído', en: 'Done' },
+    now:  { pt: 'Em andamento', en: 'In progress' },
+    next: { pt: 'Previsto', en: 'Planned' },
+    items: [
+      { state: 'done', title: { pt: 'Levantamento, taxonomia e artigo', en: 'Survey, taxonomy and paper' } },
+      { state: 'done', title: { pt: 'Experimento 1 e rubrica v2', en: 'Experiment 1 and rubric v2' } },
+      { state: 'now', title: { pt: 'Experimento 2, painel de especialistas', en: 'Experiment 2, expert panel' },
+        body: { pt: 'Pelo menos cinco especialistas, entre pesquisadores de IA e profissionais do audiovisual, vão avaliar a clareza, a completude e a utilidade da taxonomia. O estudo foi aprovado pelo comitê de ética da UFPR, e a coleta de respostas está prevista para janeiro de 2027.',
+                en: 'At least five experts, from AI research and audiovisual production, will assess the taxonomy’s clarity, completeness and usefulness. The study was approved by the UFPR ethics committee, and responses are due to be collected in January 2027.' } },
+      { state: 'next', title: { pt: 'Nova rodada de concordância', en: 'A new round of agreement' },
+        body: { pt: 'Vai testar a rubrica v2, que ainda não foi validada, com mais tipos de ferramenta e um avaliador de fora da equipe.',
+                en: 'It will test rubric v2, not validated yet, with more kinds of tools and a rater from outside the team.' } }
+    ]
   }
 };
 
