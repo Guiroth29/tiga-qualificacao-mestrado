@@ -769,6 +769,9 @@ html[data-expert="off"] .q-meta:not(:has(> :not(.expert-only))) { margin-top: 0;
 @container page (max-width: 36rem) { .sheet-row { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
 .sheet-k { color: var(--ink-3); }
 .sheet-v { font-weight: 600; }
+.sheet-plain { display: block; font-size: var(--fs-sm); font-weight: 400; color: var(--ink-3); }
+.dims small { display: block; color: var(--ink-3); }
+.actions-help { margin-top: var(--sp-3); font-size: var(--fs-sm); }
 .sheet-actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-5); }
 
 /* --- Fundo fluido ------------------------------------------------------- */
