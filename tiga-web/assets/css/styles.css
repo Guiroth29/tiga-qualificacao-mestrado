@@ -746,7 +746,6 @@ html[data-expert="off"] .q-meta:not(:has(> :not(.expert-only))) { margin-top: 0;
 .topics .level-pill { justify-self: start; }
 .topics h3 { font-size: var(--fs-base); }
 .topics p { font-size: var(--fs-sm); color: var(--ink-2); }
-.topics-note { font-size: var(--fs-sm); color: var(--ink-2); margin-top: var(--sp-3); }
 @container page (max-width: 30rem) { .topics li { grid-template-columns: minmax(0, 1fr); } }
 
 /* --- Vereditos ---------------------------------------------------------- */

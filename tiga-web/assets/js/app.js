@@ -1508,7 +1508,7 @@
     </div>`;
   }
 
-  /* Os seis temas, do mais grave ao mais tranquilo. A mesma ordem vale para a
+  /* Os sete temas, do mais grave ao mais tranquilo. A mesma ordem vale para a
      lista de problemas, para as explicações e para "O que fazer agora". */
   const LEVELS = ['alert', 'warn', 'ok'];
   function rankedTopics(answers) {
@@ -1532,8 +1532,7 @@
       <ul class="topics">${rows.map(r => `<li data-level="${r.level}">
         <span class="level-pill">${levelLabel(r.level)}</span>
         <div><h3>${t(r.v.title)}</h3><p>${topicText(r.v, r.key).why}</p></div>
-      </li>`).join('')}</ul>
-      ${answers.bias === 'high' ? `<p class="topics-note">${say('topicsBias')}</p>` : ''}`;
+      </li>`).join('')}</ul>`;
   }
 
   function renderPipe(answers) {
