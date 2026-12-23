@@ -909,6 +909,10 @@ html[data-gloss] .gloss-sheet { transform: none; }
 .about { max-width: var(--read); display: grid; gap: var(--sp-4); }
 .about .lead { font-size: var(--fs-lg); color: var(--ink); }
 .about p { color: var(--ink-2); }
+.contact-list { display: grid; gap: var(--sp-3); margin: 0; }
+.contact-list dt { font-size: var(--fs-sm); color: var(--ink-3); }
+.contact-list dd { margin: 0; font-size: var(--fs-lg); overflow-wrap: anywhere; }
+.contact-list a { display: inline-block; padding-block: var(--sp-1); }
 .about-credit {
   margin-top: var(--sp-3); padding-top: var(--sp-4); border-top: 1px solid var(--line);
   font-size: var(--fs-sm); color: var(--ink-3);
@@ -1324,6 +1328,7 @@ main { flex: 1 0 auto; }
         <button type="button" id="gloss-toggle" aria-expanded="false" aria-controls="gloss-panel" data-i18n="navGlossary"></button>
         <button type="button" data-go="built" data-i18n="navBuilt"></button>
         <button type="button" data-go="about" data-i18n="navAbout"></button>
+        <button type="button" data-go="contact" data-i18n="navContact"></button>
       </nav>
 
       <div class="ctl-group">
@@ -1431,6 +1436,15 @@ main { flex: 1 0 auto; }
         <article class="about" id="about-root"></article>
       </div>
     </section>
+
+    <section id="view-contact" class="view" hidden>
+      <div class="wrap">
+        <div class="page-head">
+          <h1 data-i18n="navContact"></h1>
+        </div>
+        <article class="about" id="contact-root"></article>
+      </div>
+    </section>
   </main>
 
   <footer class="app-footer">
@@ -1494,6 +1508,7 @@ const UI = {
   glossTerm:    { pt: 'Ver no glossário',                      en: 'See in the glossary' },
   navBuilt:     { pt: 'Como a TIGA foi construída?',           en: 'How was TIGA built?' },
   navAbout:     { pt: 'Sobre',                                 en: 'About' },
+  navContact:   { pt: 'Contato',                               en: 'Contact' },
   navSections:  { pt: 'Seções',                                en: 'Sections' },
   langGroup:    { pt: 'Idioma',                                en: 'Language' },
   langPt:       { pt: 'Português (Brasil)',                    en: 'Portuguese (Brazil)' },
@@ -1834,6 +1849,19 @@ const ABOUT = {
     pt: 'Pesquisa de Guilherme de Queiroz Lima Roth. Orientação de Natasha Malveira Costa Valentim. Coorientação de Rafael de Andrade Pereira.',
     en: 'Research by Guilherme de Queiroz Lima Roth. Supervised by Natasha Malveira Costa Valentim. Co-supervised by Rafael de Andrade Pereira.'
   }
+};
+
+const CONTACT = {
+  lead: {
+    pt: 'Ficou com alguma dúvida, achou um erro ou quer conversar sobre a pesquisa? Fale com Guilherme de Queiroz Lima Roth, o pesquisador responsável pela ferramenta.',
+    en: 'Have a question, found a mistake or want to talk about the research? Contact Guilherme de Queiroz Lima Roth, the researcher behind the tool.'
+  },
+  items: [
+    { label: { pt: 'E-mail da universidade', en: 'University e-mail' }, text: 'guilherme.roth@ufpr.br', href: 'mailto:guilherme.roth@ufpr.br' },
+    { label: { pt: 'E-mail pessoal', en: 'Personal e-mail' }, text: 'guiroth29@gmail.com', href: 'mailto:guiroth29@gmail.com' },
+    { label: { pt: 'Telefone', en: 'Phone' }, text: '+55 (41) 99277-2907', href: 'tel:+5541992772907' },
+    { label: { pt: 'GitHub', en: 'GitHub' }, text: 'github.com/Guiroth29', href: 'https://github.com/Guiroth29' }
+  ]
 };
 
 /* --- Como a TIGA foi construída -----------------------------------------
@@ -4788,6 +4816,14 @@ const Cloud = (() => {
       <p class="about-credit">${t(ABOUT.author)}</p>`;
   }
 
+  function renderContact() {
+    $('#contact-root').innerHTML = `
+      <p class="lead">${t(CONTACT.lead)}</p>
+      <dl class="contact-list">${CONTACT.items.map(c => `
+        <div><dt>${t(c.label)}</dt><dd><a href="${c.href}"${c.href.startsWith('https:') ? ' target="_blank" rel="noopener"' : ''}>${c.text}</a></dd></div>`).join('')}
+      </dl>`;
+  }
+
   function renderPrivacy() {
     $('#privacy-root').innerHTML = `
       <p class="lead">${t(PRIVACY.lead)}</p>
@@ -5447,6 +5483,7 @@ const Cloud = (() => {
     if (name === 'result') renderResult(state.answers);
     if (name === 'built') renderBuilt();
     if (name === 'about') renderAbout();
+    if (name === 'contact') renderContact();
     if (name === 'privacy') renderPrivacy();
     renaming = '';
     if (name === 'history') Cloud.invalidate(); // pega o que mudou em outro aparelho
@@ -5703,6 +5740,7 @@ const Cloud = (() => {
     else if (state.view === 'result') renderResult(state.answers);
     else if (state.view === 'built') renderBuilt();
     else if (state.view === 'about') renderAbout();
+    else if (state.view === 'contact') renderContact();
     else if (state.view === 'privacy') renderPrivacy();
     else if (state.view === 'history') renderHistory();
     else if (state.view === 'account') renderAccount();
