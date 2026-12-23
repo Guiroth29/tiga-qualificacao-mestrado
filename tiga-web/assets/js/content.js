@@ -181,31 +181,31 @@ const STEPS = [
 
 const HOW_STEPS = [
   {
-    n: '01',
+    n: '1', icon: 'clapper',
     title: { pt: 'Onde a IA entra', en: 'Where AI comes in' },
     body:  { pt: 'Você marca as etapas da produção em que a ferramenta é usada.',
              en: 'You tick the production stages where the tool is used.' }
   },
   {
-    n: '02',
+    n: '2', icon: 'steering',
     title: { pt: 'Quem decide', en: 'Who decides' },
     body:  { pt: 'O grau de autonomia da ferramenta, a resposta que mais muda o resultado.',
              en: 'The tool’s degree of autonomy, the answer that changes the result the most.' }
   },
   {
-    n: '03',
+    n: '3', icon: 'chip',
     title: { pt: 'O que a ferramenta exige', en: 'What the tool demands' },
     body:  { pt: 'Tecnologia, modelo, tipo de saída, onde processa e o gargalo que mais atrapalha.',
              en: 'Technology, model, output type, where it processes and the bottleneck that hurts the most.' }
   },
   {
-    n: '04',
+    n: '4', icon: 'balance',
     title: { pt: 'O que isso custa', en: 'What that costs' },
     body:  { pt: 'Autoria, viés, trabalho da equipe, repetição do processo e aviso ao público.',
              en: 'Authorship, bias, the team’s work, repeatability and telling the audience.' }
   },
   {
-    n: '05',
+    n: '5', icon: 'doc',
     title: { pt: 'Ler a ficha', en: 'Read the sheet' },
     body:  { pt: 'O perfil operacional, técnico e de risco, e o que fazer sobre cada ponto.',
              en: 'The operational, technical and risk profile, and what to do about each point.' }

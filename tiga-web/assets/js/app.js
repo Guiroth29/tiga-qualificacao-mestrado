@@ -439,7 +439,7 @@
   function renderHow() {
     $('#how-grid').innerHTML = HOW_STEPS.map(s => `
       <article class="how-cell">
-        <span class="n">${s.n}</span>
+        <div class="how-top"><span class="q-icon">${icon(s.icon)}</span><span class="n">${s.n}</span></div>
         <h3>${t(s.title)}</h3>
         <p>${t(s.body)}</p>
       </article>`).join('');
@@ -458,9 +458,9 @@
       </div>
       <div class="sample-body">
         <div class="mini-gauges">
-          <div class="mini-g"><div class="n" data-tone="${tone(s.autonomy)}">${s.autonomy}</div><div class="l">${ui('gaugeAutonomy')}</div></div>
-          <div class="mini-g"><div class="n" data-tone="${tone(s.tech)}">${s.tech}</div><div class="l">${ui('gaugeTech')}</div></div>
-          <div class="mini-g"><div class="n" data-tone="${tone(s.social)}">${s.social}</div><div class="l">${ui('gaugeSocial')}</div></div>
+          ${[[s.autonomy, 'gaugeAutonomy'], [s.tech, 'gaugeTech'], [s.social, 'gaugeSocial']].map(([n, key]) => `<div class="mini-g">
+            <div class="n" data-tone="${tone(n)}">${n}</div><div class="l">${ui(key)}</div>
+            <div class="mini-track"><span data-tone="${tone(n)}" style="--v:${n}"></span></div></div>`).join('')}
         </div>
         <div class="sample-chips">
           ${['stage', 'autonomy', 'output'].map(id => `<span class="tag">${formalValue(FACETS.find(f => f.id === id), c.answers)}</span>`).join('')}
