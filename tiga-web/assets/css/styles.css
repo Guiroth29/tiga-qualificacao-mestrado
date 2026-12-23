@@ -1315,3 +1315,7 @@ main { flex: 1 0 auto; }
 
 .todo-team { margin-top: var(--sp-3); }
 @media print { .todo-team, .todo-hint { display: none; } }
+
+.sample-verdict[data-level="low"] strong { color: var(--good); }
+.sample-verdict[data-level="mid"] strong { color: var(--warn); }
+.sample-verdict[data-level="high"] strong { color: var(--bad); }

@@ -1038,6 +1038,7 @@
         </div>
       </div>
       <div class="sample-body">
+        <p class="sample-verdict" data-level="${badgeOf(s)}">${ui('sampleResult')}: <strong>${ui({ low: 'badgeLow', mid: 'badgeMid', high: 'badgeHigh' }[badgeOf(s)])}</strong></p>
         <div class="mini-gauges">
           ${[[s.autonomy, 'gaugeAutonomy'], [s.tech, 'gaugeTech'], [s.social, 'gaugeSocial']].map(([n, key]) => `<div class="mini-g">
             <div class="n" data-tone="${tone(n)}">${n}</div><div class="l">${ui(key)}</div>
