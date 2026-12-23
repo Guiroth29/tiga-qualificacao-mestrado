@@ -435,6 +435,88 @@
     URL.revokeObjectURL(a.href);
   }
 
+  /* --- Movimento ---------------------------------------------------------
+     O conteúdo nunca nasce escondido: cada bloco só fica transparente enquanto
+     a própria animação roda, a partir do instante em que entra na janela. Sem
+     suporte, com erro ou com movimento reduzido, a página aparece pronta. */
+  const CALM = matchMedia('(prefers-reduced-motion: reduce)');
+  const EASE = 'cubic-bezier(.2, .8, .2, 1)';
+  const BLOCKS = `.hero > *, .how-title, .how-lead, .how-cell, .what-is, .page-head, .about > *, .hist-card, .hist-empty,
+    .step-head, .qblock, .result-head, .gauge, .caveat, .silence-box, .result-block > :is(h2, .lead), .viz-card, .verdict,
+    .rec, .case-card, .sheet, .built-block > :is(h2, h3, p), .funnel li, .facts > div, .stats li, .charts-group summary,
+    .cycle li, .timeline li`;
+  let watcher = null;
+  function moving() { return !CALM.matches && 'IntersectionObserver' in window && !!Element.prototype.animate; }
+  function slide(el, from, delay = 0, duration = 480) {
+    el.animate([{ opacity: 0, transform: from }, { opacity: 1, transform: 'none' }], { duration, delay, easing: EASE, fill: 'backwards' });
+  }
+  /* Gráficos: cada marca cresce a partir da própria base quando a linha ou o
+     desenho entra na janela. */
+  const GROW = [
+    ['.hbars li, .fbar, .mini-g', '.fill, .mini-track span', 'scaleX(0)'],
+    ['.bars-svg', 'rect', 'scaleY(0)'],
+    ['.radar-svg', '.shape', 'scale(0)'],
+    ['.map-svg', 'circle', 'scale(0)'],
+    ['.gauge', '.gauge-ring .fill', 'rotate(-200deg)'],
+    ['.dots', '[data-on]', 'scale(0)']
+  ];
+  const COUNT = '.gauge-num b, .mini-g .n, .silence-n, .built-block .num';
+  function grow(el) {
+    const found = GROW.find(([sel]) => el.matches(sel));
+    if (found) $$(found[1], el).forEach((mark, i) => slide(mark, found[2], 120 + i * 45, 800));
+    if (el.matches('.funnel li')) {
+      el.animate({ transform: ['scaleX(0)', `scaleX(${el.style.getPropertyValue('--v')})`] }, { duration: 900, delay: 120, easing: EASE, fill: 'backwards', pseudoElement: '::before' });
+    }
+    if (el.matches(COUNT)) count(el);
+  }
+  /* Conta do zero até o número já escrito; o resto do texto não muda. */
+  const counting = new Map();
+  function count(el) {
+    const text = el.textContent;
+    const goal = parseInt(text, 10);
+    if (!goal || /^\d+[.,]/.test(text) || counting.has(el)) return;
+    const start = performance.now();
+    counting.set(el, text);
+    const tick = now => {
+      if (!counting.has(el)) return;
+      const p = Math.min(1, Math.max(0, (now - start) / 900));
+      el.textContent = p < 1 ? text.replace(/^\d+/, Math.round(goal * (1 - (1 - p) ** 3))) : text;
+      if (p < 1) requestAnimationFrame(tick);
+      else counting.delete(el);
+    };
+    requestAnimationFrame(tick);
+  }
+  /* from: deslocamento inicial; os passos do formulário entram de lado. */
+  function enter(scope, from = 'translateY(20px)') {
+    watcher?.disconnect();
+    if (!moving()) return;
+    let i = 0;
+    const play = el => {
+      if (el.matches(BLOCKS)) slide(el, from, Math.min(i++, 8) * 55);
+      grow(el);
+    };
+    watcher = new IntersectionObserver(entries => {
+      i = 0;
+      entries.filter(e => e.isIntersecting).forEach(e => { watcher.unobserve(e.target); play(e.target); });
+    });
+    // O que já está na janela começa agora: esperar o aviso do observador
+    // mostraria o bloco pronto por um quadro antes de ele entrar.
+    const now = [];
+    for (const el of $$([BLOCKS, COUNT, ...GROW.map(g => g[0])].join(), scope)) {
+      const r = el.getBoundingClientRect();
+      if (r.width && r.top < innerHeight && r.bottom > 0) now.push(el);
+      else watcher.observe(el);
+    }
+    now.forEach(play);
+  }
+  /* Impressão mostra o estado final, sem esperar nem começar animação. */
+  function settle() {
+    watcher?.disconnect();
+    counting.forEach((text, el) => { el.textContent = text; });
+    counting.clear();
+    document.getAnimations?.().forEach(a => { try { a.finish(); } catch (_) { a.cancel(); } });
+  }
+
   /* --- Home extras ----------------------------------------------------- */
   function renderHow() {
     $('#how-grid').innerHTML = HOW_STEPS.map(s => `
@@ -571,13 +653,29 @@
 
   /* --- Form ------------------------------------------------------------ */
   function renderStepper() {
-    $('#stepper').innerHTML = STEPS.map(s => {
-      const st = s.n < state.step ? 'done' : s.n === state.step ? 'current' : 'todo';
-      return `<li class="stepper-item" data-state="${st}"${st === 'current' ? ' aria-current="step"' : ''}>
+    const track = $('#stepper');
+    // Os itens ficam no lugar entre um passo e outro, para a barra correr em vez de saltar.
+    if (!track.children.length) {
+      track.innerHTML = STEPS.map(s => `<li class="stepper-item">
         <div class="stepper-bar"></div>
-        <div class="stepper-label"><span class="stepper-num">${s.n}</span><span class="stepper-text">${t(s.label)}</span></div>
-      </li>`;
-    }).join('');
+        <div class="stepper-label"><span class="stepper-num">${s.n}</span><span class="stepper-text"></span></div>
+      </li>`).join('');
+    }
+    STEPS.forEach((s, i) => {
+      const li = track.children[i];
+      const current = s.n === state.step;
+      li.dataset.state = s.n < state.step ? 'done' : current ? 'current' : 'todo';
+      if (current) li.setAttribute('aria-current', 'step');
+      else li.removeAttribute('aria-current');
+      li.style.setProperty('--p', s.n < state.step ? 1 : current ? Math.max(.08, stepShare(s.n)) : 0);
+      $('.stepper-text', li).textContent = t(s.label);
+    });
+  }
+  /* Parte das perguntas obrigatórias do passo que já tem resposta. */
+  function stepShare(step) {
+    const done = facetsFor(step).filter(f => f.required).map(answered);
+    if (step === 1) done.push(state.study !== null);
+    return done.filter(Boolean).length / done.length;
   }
 
   /* No modo estudo, troca rótulo e descrição pela versão em terceira pessoa. */
@@ -729,6 +827,7 @@
     renderForm();
     const block = $('.qblock[data-missing]');
     block.scrollIntoView({ block: 'start' });
+    if (moving()) block.animate({ transform: ['none', 'translateX(-7px)', 'translateX(6px)', 'translateX(-3px)', 'none'] }, { duration: 380, easing: 'ease-out' });
     $('.opt-input', block)?.focus({ preventScroll: true });
   }
 
@@ -740,7 +839,7 @@
         <circle class="track" cx="60" cy="60" r="52"></circle>
         <circle class="fill" cx="60" cy="60" r="52" stroke-dasharray="${RING.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"></circle>
       </svg>
-      <div class="gauge-num">${value}<small>${ui('costOf')}</small></div>
+      <div class="gauge-num"><b>${value}</b><small>${ui('costOf')}</small></div>
     </div>`;
   }
 
@@ -776,8 +875,8 @@
     }).join('');
     return `<svg class="radar-svg" viewBox="0 0 340 280" role="img" aria-label="${ui('radarTitle')}">
       ${web}${axes}
-      <polygon class="fill" points="${poly}"/>
-      ${dots}${labels}
+      <g class="shape"><polygon class="fill" points="${poly}"/>${dots}</g>
+      ${labels}
     </svg>`;
   }
 
@@ -1084,8 +1183,13 @@
     showView(view, entry.hash, opts);
   }
 
+  let shown = {};  // tela e passo desenhados por último
   function showView(name, hash, opts) {
     opts = opts || {};
+    const back = name === 'form' && shown.view === 'form' && state.step < shown.step;
+    const ahead = name === 'form' && shown.view === 'form' && state.step > shown.step;
+    const same = name === shown.view && name !== 'form' && name !== 'result';
+    shown = { view: name, step: state.step };
     if (name !== 'result') leaveSheet();
     state.view = name;
     state.error = false;
@@ -1104,11 +1208,13 @@
     if (name === 'about') renderAbout();
     if (name === 'history') renderHistory();
     if (name === 'home') { renderHow(); renderSample(); renderResume(); }
-    if (opts.silent) return;
+    const from = ahead ? 'translateX(36px)' : back ? 'translateX(-36px)' : undefined;
+    if (opts.silent) { enter($(`#view-${name}`), from); return; }
     const target = hash ? document.getElementById(hash) : $('#main');
     const el = target || $('#main');
     const smooth = hash && !matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.scrollIntoView({ behavior: smooth ? 'smooth' : 'instant', block: 'start' });
+    if (!same) enter($(`#view-${name}`), from);
     moveFocus(hash ? el : $(`#view-${name}`));
   }
 
@@ -1146,9 +1252,15 @@
 
   /* Redesenha o formulário sem tirar o foco de quem navega por teclado. */
   function rerender(input) {
-    const sel = `input[name="${input.name}"][value="${input.value}"]`;
+    const key = i => `${i.name}=${i.value}`;
+    const had = new Set($$('.opt-input').map(key));
     renderForm();
-    $(sel)?.focus({ preventScroll: true });
+    const again = $(`input[name="${input.name}"][value="${input.value}"]`);
+    again?.focus({ preventScroll: true });
+    if (!moving()) return;
+    // O cartão foi redesenhado já marcado: repete o gesto da marca, e o que é novo entra.
+    if (again) $('.opt-mark svg', again.closest('.opt')).animate({ transform: ['scale(0)', 'scale(1)'] }, { duration: 300, easing: 'cubic-bezier(.3, 1.6, .5, 1)' });
+    $$('.opt-input').filter(i => !had.has(key(i))).forEach((i, n) => slide(i.closest('.opt'), 'translateY(-10px)', n * 35, 320));
   }
 
   function bind() {
@@ -1190,7 +1302,8 @@
           || (!document.documentElement.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
         state.theme = darkNow ? 'light' : 'dark';
         persist();
-        applyTheme();
+        if (moving() && document.startViewTransition) document.startViewTransition(applyTheme);
+        else applyTheme();
         return;
       }
       if (e.target.closest('[data-next]')) {
@@ -1252,6 +1365,7 @@
           rerender(input);
         } else {
           setAnswer(facet, input.value, input.checked);
+          renderStepper();
           const block = input.closest('.qblock');
           if (answered(facet) && block.hasAttribute('data-missing')) {
             block.removeAttribute('data-missing');
@@ -1282,6 +1396,11 @@
         persist();
       }
     });
+
+    window.addEventListener('beforeprint', settle);
+    window.addEventListener('scroll', () => {
+      document.documentElement.toggleAttribute('data-scrolled', scrollY > 8);
+    }, { passive: true });
 
     new ResizeObserver(([entry]) => {
       document.documentElement.style.setProperty('--header-h', `${entry.target.offsetHeight}px`);
