@@ -45,7 +45,7 @@ const UI = {
   stepOf:       { pt: 'Passo {n} de {total}',                  en: 'Step {n} of {total}' },
   back:         { pt: 'Voltar',                                en: 'Back' },
   next:         { pt: 'Continuar',                             en: 'Continue' },
-  seeResult:    { pt: 'Ver meu resultado',                     en: 'See my result' },
+  seeResult:    { pt: 'Ver resultado', en: 'See result' },
   restart:      { pt: 'Começar de novo',                       en: 'Start over' },
   edit:         { pt: 'Rever respostas',                       en: 'Review answers' },
   required:     { pt: 'Escolha uma opção para continuar.',     en: 'Pick one option to continue.' },
@@ -65,10 +65,9 @@ const UI = {
   otherPh:      { pt: 'Qual?',                                 en: 'Which one?' },
 
   resultEyebrow:{ pt: 'Ficha de integração',                   en: 'Integration sheet' },
-  resultTitle:  { pt: 'Perfil do seu uso de IA',               en: 'Your AI usage profile' },
+  resultTitle:  { pt: 'Perfil do uso de IA', en: 'AI usage profile' },
   costOf:       { pt: 'de 100',                                en: 'out of 100' },
-  costCaveat:   { pt: 'Isto não avalia a qualidade artística nem técnica do seu projeto. Mede o quanto ele exige de cuidado com autoria, trabalho das pessoas, transparência e sinalização ao público.',
-                  en: 'This does not judge your project’s artistic or technical quality. It measures how much care it demands around authorship, people’s work, transparency and disclosure to the audience.' },
+  costCaveat:   { pt: 'Os índices não avaliam a qualidade artística nem técnica. Medem quanto cuidado o arranjo exige com autoria, trabalho das pessoas, transparência e sinalização ao público.', en: 'The scores do not judge artistic or technical quality. They measure how much care the setup demands around authorship, people’s work, transparency and disclosure to the audience.' },
   gaugeAutonomy:{ pt: 'Autonomia da máquina',                  en: 'Machine autonomy' },
   gaugeTech:    { pt: 'Exigência técnica',                     en: 'Technical demand' },
   gaugeSocial:  { pt: 'Custo sociotécnico',                    en: 'Sociotechnical cost' },
@@ -77,33 +76,24 @@ const UI = {
   gaugeSocialShort:   { pt: 'Custo',            en: 'Cost' },
   gaugeAutoHelp:{ pt: 'Quanto da decisão criativa foi entregue à ferramenta.',
                   en: 'How much of the creative decision was handed to the tool.' },
-  gaugeTechHelp:{ pt: 'Quanto o seu arranjo exige de infraestrutura e enfrenta gargalos conhecidos.',
-                  en: 'How much your setup demands in infrastructure and runs into known bottlenecks.' },
-  gaugeSocHelp: { pt: 'Quanto de exposição em autoria, trabalho, reprodutibilidade e sinalização.',
-                  en: 'How much exposure in authorship, labour, reproducibility and disclosure.' },
+  gaugeTechHelp:{ pt: 'Quanto o arranjo exige de infraestrutura e esbarra em gargalos conhecidos.', en: 'How much the setup demands in infrastructure and runs into known bottlenecks.' },
+  gaugeSocHelp: { pt: 'Quanto o arranjo expõe em autoria, viés, trabalho, reprodutibilidade e sinalização.', en: 'How exposed the setup is in authorship, bias, labour, reproducibility and disclosure.' },
 
   verdictTitle: { pt: 'Veredito por tópico',                   en: 'Verdict by topic' },
-  verdictLead:  { pt: 'Cada tópico abaixo foi avaliado a partir das suas respostas. A cor indica o nível de atenção, e o texto em cinza diz o que fazer a respeito.',
-                  en: 'Each topic below was assessed from your answers. The colour shows the attention level, and the grey text says what to do about it.' },
   actionLabel:  { pt: 'O que fazer',                           en: 'What to do' },
   recTitle:     { pt: 'Recomendações para este perfil',        en: 'Recommendations for this profile' },
-  recEmpty:     { pt: 'Nenhum alerta adicional para este perfil. Os tópicos acima já cobrem os pontos de atenção.',
-                  en: 'No additional alerts for this profile. The topics above already cover the attention points.' },
-  mapTitle:     { pt: 'Onde você está no mapa',                en: 'Where you sit on the map' },
-  mapLead:      { pt: 'O eixo horizontal é a autonomia entregue à máquina; o vertical, o custo sociotécnico. Os três pontos cinza são estudos reais do mapeamento, para você comparar.',
-                  en: 'The horizontal axis is the autonomy handed to the machine; the vertical one, the sociotechnical cost. The three grey points are real studies from the mapping, for comparison.' },
+  recEmpty:     { pt: 'Nenhum alerta adicional para este perfil.', en: 'No additional alerts for this profile.' },
+  mapTitle:     { pt: 'Autonomia e custo', en: 'Autonomy and cost' },
   mapCases:     { pt: 'Estudos do corpus',                     en: 'Studies from the corpus' },
-  mapYou:       { pt: 'Você',                                  en: 'You' },
+  mapYou:       { pt: 'Esta ficha', en: 'This sheet' },
   mapAxisX:     { pt: 'Autonomia da máquina',                  en: 'Machine autonomy' },
   mapAxisY:     { pt: 'Custo sociotécnico',                    en: 'Sociotechnical cost' },
   mapLow:       { pt: 'baixa',                                 en: 'low' },
   mapHigh:      { pt: 'alta',                                  en: 'high' },
   compareTitle: { pt: 'Comparação com estudos reais',          en: 'Comparison with real studies' },
-  compareLead:  { pt: 'Três estudos do corpus, classificados com a mesma ficha. Servem de régua: onde o seu projeto se parece com eles e onde se afasta.',
-                  en: 'Three studies from the corpus, classified with the same sheet. Use them as a ruler: where your project resembles them and where it differs.' },
+  compareLead:  { pt: 'Estudos do corpus classificados com a mesma ficha, para servir de régua.', en: 'Studies from the corpus classified with the same sheet, to serve as a yardstick.' },
   sheetTitle:   { pt: 'Ficha técnica completa',                en: 'Full spec sheet' },
-  sheetLead:    { pt: 'A classificação formal, no vocabulário da taxonomia. É esta ficha que torna dois projetos comparáveis.',
-                  en: 'The formal classification, in the taxonomy’s vocabulary. This sheet is what makes two projects comparable.' },
+  sheetLead:    { pt: 'A classificação formal, no vocabulário da taxonomia.', en: 'The formal classification, in the taxonomy’s vocabulary.' },
   copySheet:    { pt: 'Copiar ficha',                          en: 'Copy sheet' },
   copied:       { pt: 'Ficha copiada',                         en: 'Sheet copied' },
   copyFail:     { pt: 'Não foi possível copiar. Selecione o texto da ficha e copie manualmente.',
@@ -124,8 +114,7 @@ const UI = {
                   en: 'The setup keeps creative decisions with people and leaves little exposure open.' },
   badgeMidD:    { pt: 'O arranjo funciona, mas há pontos que precisam de registro, combinado ou sinalização antes de escalar.',
                   en: 'The setup works, but some points need documentation, agreement or disclosure before scaling.' },
-  badgeHighD:   { pt: 'O arranjo concentra decisões na máquina e deixa aberta mais de uma frente sensível. Trate os itens críticos antes de usar em produção.',
-                  en: 'The setup concentrates decisions in the machine and leaves more than one sensitive front open. Address the critical items before production use.' },
+  badgeHighD:   { pt: 'O arranjo entrega decisões à máquina ou deixa frentes sensíveis em aberto. Trate os itens críticos antes de usar em produção.', en: 'The setup hands decisions to the machine or leaves sensitive fronts open. Address the critical items before production use.' },
 
   dimOp:        { pt: 'Dimensão operacional',                  en: 'Operational dimension' },
   dimTe:        { pt: 'Dimensão técnica',                      en: 'Technical dimension' },
@@ -139,7 +128,6 @@ const UI = {
   footerCredit: { pt: 'Pesquisa de mestrado · PPGInf / UFPR',  en: 'Master’s research · PPGInf / UFPR' },
   projectOptional:{ pt: 'opcional, aparece na ficha',          en: 'optional, shown on the sheet' },
   openCase:     { pt: 'Abrir esta ficha',                      en: 'Open this sheet' },
-  youVs:        { pt: 'O seu projeto',                         en: 'Your project' },
   formTitle:    { pt: 'Classificar projeto',                   en: 'Classify a project' },
   formTitleStudy: { pt: 'Classificar estudo',                  en: 'Classify a study' },
   otherLabel:   { pt: 'Outro modelo ou ferramenta',            en: 'Another model or tool' },
@@ -173,17 +161,13 @@ const UI = {
   histDeleteQ:  { pt: 'Apagar esta ficha do histórico?',       en: 'Delete this sheet from the history?' },
 
   radarTitle:   { pt: 'Perfil de atenção',                     en: 'Attention profile' },
-  radarLead:    { pt: 'Cada eixo é um tópico da ficha. Quanto mais longe do centro, maior o cuidado exigido.',
-                  en: 'Each axis is a topic on the sheet. The farther from the centre, the more care it demands.' },
-  barsTitle:    { pt: 'Você ao lado do corpus',                en: 'You next to the corpus' },
-  barsLead:     { pt: 'As três notas da sua ficha, comparadas com os três estudos reais usados como régua.',
-                  en: 'Your three scores, compared with the three real studies used as a ruler.' },
+  radarLead:    { pt: 'Quanto mais longe do centro, maior o cuidado exigido.', en: 'The farther from the centre, the more care it demands.' },
+  barsTitle:    { pt: 'Os três índices', en: 'The three scores' },
   pipeTitle:    { pt: 'Onde a IA entra no pipeline',           en: 'Where AI enters the pipeline' },
   pipeOn:       { pt: 'Em uso',                                en: 'In use' },
   pipeOff:      { pt: 'Fora',                                  en: 'Off' },
   facetTitle:   { pt: 'Leitura por faceta',                    en: 'Reading by facet' },
-  facetLead:    { pt: 'Cada barra traduz uma resposta em 0 a 100. Não é nota de qualidade: é quanto aquele campo puxa o custo ou a autonomia para cima.',
-                  en: 'Each bar turns an answer into 0 to 100. It is not a quality grade: it is how much that field pulls cost or autonomy up.' }
+  facetLead:    { pt: 'Cada resposta convertida em 0 a 100. Não é nota de qualidade: é quanto o campo puxa os índices para cima.', en: 'Each answer converted to 0 to 100. It is not a quality grade: it is how much the field pulls the scores up.' },
 };
 
 /* --- Passos do protocolo (espelham a rubrica da taxonomia) ------------- */
@@ -855,8 +839,8 @@ const VERDICTS = [
               en: 'Keep the record alongside the edit project, not in a personal folder.' },
       warn: { pt: 'Fixe a versão da ferramenta quando ela permitir e arquive as saídas aprovadas em resolução máxima.',
               en: 'Pin the tool version where possible and archive approved outputs at maximum resolution.' },
-      alert:{ pt: 'Comece hoje um registro simples: comando usado, data, versão da ferramenta e arquivo gerado. Três colunas em uma planilha já resolvem.',
-              en: 'Start a simple log today: prompt used, date, tool version and generated file. Three columns in a spreadsheet already solve it.' }
+      alert:{ pt: 'Comece hoje um registro simples: comando usado, data, versão da ferramenta e arquivo gerado. Quatro colunas em uma planilha já resolvem.',
+              en: 'Start a simple log today: prompt used, date, tool version and generated file. Four columns in a spreadsheet are enough.' }
     }
   },
   {
@@ -890,8 +874,8 @@ const VERDICTS = [
       return 'warn';
     },
     body: {
-      ok:   { pt: 'Nenhum gargalo declarado para o uso atual. Vale registrar isso: quando o escopo crescer, é este o item que costuma mudar de estado primeiro.',
-              en: 'No declared bottleneck for current use. Worth recording: when scope grows, this is the item that usually changes state first.' },
+      ok:   { pt: 'Nenhum gargalo declarado para o uso atual. Quando o escopo crescer, este costuma ser o primeiro item a mudar.',
+              en: 'No declared bottleneck for current use. When scope grows, this is usually the first item to change.' },
       warn: { pt: 'Há atrito, mas ele é contornável com ajuste de fluxo. O importante é não descobrir o limite no meio de uma finalização com prazo.',
               en: 'There is friction, but it is workable with a flow adjustment. What matters is not discovering the limit in the middle of a deadline finish.' },
       alert:{ pt: 'A coerência entre quadros é o obstáculo nomeado dominante do corpus, presente em 16 dos 60 estudos, e é justamente o que separa uma peça experimental de uma peça entregável. Enquanto ele não for resolvido, a geração autônoma fica confinada a trechos curtos ou assumidamente estilizados.',
@@ -917,12 +901,12 @@ const VERDICTS = [
       return 'ok';
     },
     body: {
-      ok:   { pt: 'O arranjo mantém o controle do processamento e usa modelos que podem ser inspecionados. É a configuração com menor risco de interrupção por decisão de terceiros.',
-              en: 'The setup keeps control of processing and uses models that can be inspected. It is the configuration least at risk of interruption by someone else’s decision.' },
+      ok:   { pt: 'Nenhum serviço fechado foi declarado, e ao menos parte do processamento fica sob o seu controle. É a configuração com menor risco de interrupção por decisão de terceiros.',
+              en: 'No closed service was declared, and at least part of the processing stays under your control. It is the configuration least at risk of interruption by someone else’s decision.' },
       warn: { pt: 'Uma parte do seu fluxo depende de um serviço que você não controla: preço, disponibilidade e comportamento do modelo podem mudar sem aviso, no meio do projeto.',
               en: 'Part of your flow depends on a service you do not control: price, availability and model behaviour can change without notice, mid-project.' },
-      alert:{ pt: 'O fluxo depende de mais de um serviço fechado. O acesso pela interface foi democratizado, mas a capacidade de gerar continua concentrada em poucos fornecedores, e é sobre essa base que a sua entrega está apoiada.',
-              en: 'The flow depends on more than one closed service. Access at the interface level has been democratised, but generation capacity remains concentrated in a few vendors, and that is the base your delivery rests on.' }
+      alert:{ pt: 'O fluxo depende de serviço fechado. Qualquer um acessa a interface, mas a capacidade de gerar continua concentrada em poucos fornecedores, e é nessa base que a sua entrega se apoia.',
+              en: 'The flow depends on closed services. Anyone can reach the interface, but generation capacity remains concentrated in a few vendors, and that is the base your delivery rests on.' }
     },
     action: {
       ok:   { pt: 'Documente os requisitos de máquina para que outra estação da produtora reproduza o ambiente.',
@@ -967,24 +951,24 @@ const RULES = [
     when: a => a.reproducibility === 'low' && (a.baseModel || []).some(m => ['gpt', 'mj', 'dalle', 'video'].includes(m)),
     tone: 'warn',
     title: { pt: 'Serviço fechado sem registro do processo', en: 'Closed service with no process record' },
-    body: { pt: 'Modelo fechado e processo não anotado é a combinação que mais dificulta retomar um projeto. Como você não controla as atualizações do fornecedor, o registro do seu lado é a única âncora que sobra. Anotar comando, data e versão custa pouco e salva a segunda temporada.',
-            en: 'A closed model plus an unrecorded process is the combination that makes resuming a project hardest. Since you do not control vendor updates, your own log is the only anchor left. Recording prompt, date and version costs little and saves the second season.' }
+    body: { pt: 'Modelo fechado e processo não anotado é a combinação que mais dificulta retomar um projeto. Como você não controla as atualizações do fornecedor, o registro do seu lado é a única âncora que sobra. Anote comando, data e versão.',
+            en: 'A closed model plus an unrecorded process is the combination that makes resuming a project hardest. Since you do not control vendor updates, your own log is the only anchor left. Record prompt, date and version.' }
   },
   {
     id: 'silenceHeavy',
     when: (a, s) => s.silence >= 2,
     tone: 'warn',
     title: { pt: 'Frentes ainda em aberto', en: 'Fronts still left open' },
-    body: { pt: 'Você marcou mais de um item como ainda não avaliado. Na ficha, isso não vira risco baixo: vira silêncio, e o silêncio é a resposta mais comum do corpus justamente nas frentes que depois cobram caro. Escolher uma dessas frentes e fechá-la esta semana já muda o perfil.',
-            en: 'You marked more than one item as not yet assessed. On the sheet that does not become low risk: it becomes silence, and silence is the corpus’s most common answer precisely on the fronts that later cost the most. Picking one of them and closing it this week already changes the profile.' }
+    body: { pt: 'Mais de um item ficou sem avaliação, e silêncio não conta como risco baixo. Fechar uma dessas frentes já muda o perfil.',
+            en: 'More than one item was left unassessed, and silence does not count as low risk. Closing one of these fronts already changes the profile.' }
   },
   {
     id: 'localHeavy',
     when: a => a.infra === 'local' && ((a.output || []).includes('video') || (a.output || []).includes('animation')),
     tone: 'info',
     title: { pt: 'Geração pesada em máquina própria', en: 'Heavy generation on your own machine' },
-    body: { pt: 'Gerar vídeo ou animação localmente é o cenário que mais exige placa de vídeo, e é por isso que a pesquisa da área se concentra em poucos laboratórios. A vantagem real é que o material não sai da produtora; a desvantagem é o tempo de máquina parada. Vale medir quantas horas de render o projeto consome antes de fechar o orçamento.',
-            en: 'Generating video or animation locally is the scenario that demands the most GPU, which is why research in the field concentrates in a few labs. The real advantage is that material never leaves the studio; the drawback is machine downtime. Worth measuring how many render hours the project consumes before locking the budget.' }
+    body: { pt: 'Gerar vídeo ou animação localmente é o cenário que mais exige placa de vídeo. A vantagem é que o material não sai da produtora; a desvantagem é o tempo de máquina ocupada. Meça quantas horas de render o projeto consome antes de fechar o orçamento.',
+            en: 'Generating video or animation locally is the scenario that demands the most GPU. The advantage is that material never leaves the studio; the drawback is the machine time it ties up. Measure how many render hours the project consumes before locking the budget.' }
   },
   {
     id: 'videoStage',
