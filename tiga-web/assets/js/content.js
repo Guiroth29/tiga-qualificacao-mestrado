@@ -287,8 +287,12 @@ const UI = {
   pipeTitle:    { pt: 'Em que etapas a IA é usada',           en: 'In which stages AI is used' },
   pipeOn:       { pt: 'Usa IA',                                en: 'Uses AI' },
   pipeOff:      { pt: 'Não usa',                                  en: 'Does not' },
-  facetTitle:   { pt: 'De onde vêm os números',                    en: 'Where the numbers come from' },
-  facetLead:    { pt: 'Cada resposta vale de 0 a 100, e os três números são a média delas. Quanto maior a barra, mais cuidado ou trabalho aquela resposta traz.', en: 'Each answer is worth 0 to 100, and the three numbers are their average. The longer the bar, the more care or work that answer brings.' },
+  calcTitle:    { pt: 'Ver a conta: como suas respostas viraram estes três números', en: 'See the sums: how your answers became these three numbers' },
+  calcLead:     { pt: 'Cada resposta vale pontos, de 0 a 100, e cada número é a média dos pontos das respostas dele. Se você marcou mais de uma opção, vale a média delas. Isto é só a conta: os problemas estão na lista “Onde estão os problemas”.', en: 'Each answer is worth points, from 0 to 100, and each number is the average of its answers’ points. If you ticked more than one option, their average counts. This is only the arithmetic: the problems are in the list “Where the problems are”.' },
+  calcAnswer:   { pt: 'Sua resposta',                          en: 'Your answer' },
+  calcPoints:   { pt: 'Pontos',                                en: 'Points' },
+  calcMean:     { pt: 'Média das {n} respostas',               en: 'Average of the {n} answers' },
+  calcOne:      { pt: 'Resultado (uma resposta só)',           en: 'Result (a single answer)' },
 };
 
 /* --- Passos do protocolo (espelham a rubrica da taxonomia) ------------- */
@@ -1413,7 +1417,8 @@ const TOPIC_SUM = {
   alert: {
     none: { pt: 'Nenhum dos {total} temas tem problema sério.', en: 'None of the {total} topics has a serious problem.' },
     one:  { pt: '1 dos {total} temas tem problema sério (Crítico).', en: '1 of the {total} topics has a serious problem (Critical).' },
-    many: { pt: '{n} dos {total} temas têm problema sério (Crítico).', en: '{n} of the {total} topics have a serious problem (Critical).' }
+    many: { pt: '{n} dos {total} temas têm problema sério (Crítico).', en: '{n} of the {total} topics have a serious problem (Critical).' },
+    all:  { pt: 'Os {total} temas têm problema sério (Crítico).', en: 'All {total} topics have a serious problem (Critical).' }
   },
   warn: {
     one:  { pt: '1 pede atenção.', en: '1 calls for attention.' },

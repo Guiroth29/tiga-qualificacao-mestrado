@@ -1018,7 +1018,7 @@ html[data-gloss] .gloss-sheet { transform: none; }
 .hbars .k { color: var(--ink-2); }
 .hbars .n { font-weight: 700; font-variant-numeric: tabular-nums; }
 .hbars .track { grid-column: 1 / -1; height: 8px; border-radius: 2px 4px 4px 2px; background: var(--surface-sunk); overflow: hidden; }
-.hbars .fill, .fbar .fill, .mini-track span { transform-origin: left; }
+.hbars .fill, .mini-track span { transform-origin: left; }
 .hbars .fill { display: block; height: 100%; width: calc(var(--v) * 100%); border-radius: 0 4px 4px 0; background: var(--accent); }
 .hbars [data-rest] .fill { background: var(--case-2); }
 
@@ -1117,9 +1117,9 @@ html[data-expert="on"] p.dim-chip { display: inline-flex !important; }
     --bad: #AE3B2A; --bad-soft: #fff;
   }
   .result-title { font-size: var(--fs-xl); }
-  .viz-card, .rec, .silence-box, .sheet-dim, .topics li { break-inside: avoid; }
+  .viz-card, .rec, .silence-box, .sheet-dim, .topics li, .calc-table { break-inside: avoid; }
   .viz-card, .hist-card { box-shadow: none; }
-  .fbar .fill, .hbars .fill, .dots i, .funnel li::before, .viz-legend i, .map-legend i, .scale i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .hbars .fill, .dots i, .funnel li::before, .viz-legend i, .map-legend i, .scale i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   html[data-gloss] body { padding: 0; }
   .term { text-decoration: none; }
   body { background: #fff; color: #111; }
@@ -1140,6 +1140,7 @@ html[data-expert="on"] p.dim-chip { display: inline-flex !important; }
 .viz-card > h3 { font-size: var(--fs-md); margin-bottom: var(--sp-3); }
 .result-block .viz-grid { margin-bottom: var(--sp-4); }
 .viz-card .lead { font-size: var(--fs-sm); margin-bottom: var(--sp-4); }
+.viz-solo { margin-bottom: var(--sp-8); }
 
 .map-svg circle { transform-box: fill-box; transform-origin: center; }
 .bars-svg rect { transform-box: fill-box; transform-origin: bottom; }
@@ -1173,20 +1174,21 @@ html[data-expert="on"] p.dim-chip { display: inline-flex !important; }
 .viz-legend .c2 { background: var(--case-3); }
 .hist-when { font-size: var(--fs-sm); color: var(--ink-3); }
 
-.facet-bars { display: grid; gap: var(--sp-4); }
-.facet-group h3 {
-  font-size: var(--fs-xs); letter-spacing: .12em; text-transform: uppercase;
-  color: var(--ink-3); margin-bottom: var(--sp-3);
-}
-.fbar { display: grid; grid-template-columns: minmax(8rem, 28%) minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center; margin-bottom: var(--sp-2); }
-@container page (max-width: 40rem) { .fbar { grid-template-columns: minmax(0, 1fr) auto; } .fbar .k { grid-column: 1 / -1; } }
-.fbar .k { font-size: var(--fs-sm); color: var(--ink-2); }
-.fbar .track { height: 10px; background: var(--surface-sunk); border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
-.fbar .fill { display: block; height: 100%; border-radius: 99px; }
-.fbar .fill[data-tone="good"] { background: var(--good); }
-.fbar .fill[data-tone="warn"] { background: var(--warn); }
-.fbar .fill[data-tone="bad"]  { background: var(--bad); }
-.fbar .n { font-family: var(--font-mono); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; color: var(--ink-3); min-width: 2.2rem; text-align: end; }
+/* A conta dos três números, recolhida logo abaixo deles. */
+.calc { margin-bottom: var(--sp-6); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); padding-inline: var(--sp-4); }
+.calc > summary { cursor: pointer; font-weight: 700; padding-block: var(--sp-3); }
+.calc > summary:hover { color: var(--accent); }
+.calc > .lead { font-size: var(--fs-sm); margin-bottom: var(--sp-4); }
+.calc-grid { display: grid; gap: var(--sp-5); grid-template-columns: minmax(0, 1fr); padding-bottom: var(--sp-4); }
+@container page (min-width: 52rem) { .calc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; } }
+.calc-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.calc-table caption { text-align: start; font-family: var(--font-display); font-weight: 700; font-size: var(--fs-base); margin-bottom: var(--sp-2); }
+.calc-table :is(th, td) { padding-block: var(--sp-2); border-bottom: 1px solid var(--line); vertical-align: top; }
+.calc-table th { text-align: start; font-weight: 600; overflow-wrap: anywhere; }
+.calc-table :is(td, thead th:last-child) { text-align: end; padding-inline-start: var(--sp-3); overflow-wrap: normal; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.calc-table thead th { font-size: var(--fs-xs); color: var(--ink-3); }
+.calc-table small { display: block; font-weight: 400; font-size: inherit; color: var(--ink-2); }
+.calc-table tfoot :is(th, td) { font-weight: 700; border-bottom: 0; }
 
 .hist-list { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); }
 .hist-card {

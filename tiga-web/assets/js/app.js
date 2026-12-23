@@ -875,7 +875,7 @@
   /* Gráficos: cada marca cresce a partir da própria base quando a linha ou o
      desenho entra na janela. */
   const GROW = [
-    ['.hbars li, .fbar, .mini-g', '.fill, .mini-track span', 'scaleX(0)'],
+    ['.hbars li, .mini-g', '.fill, .mini-track span', 'scaleX(0)'],
     ['.bars-svg', 'rect', 'scaleY(0)'],
     ['.map-svg', 'circle', 'scale(0)'],
     ['.gauge', '.gauge-ring .fill', 'rotate(-200deg)'],
@@ -1504,12 +1504,13 @@
       const level = v.level(answers);
       return { v, level, why: TOPIC_WHY[v.id][v.textKey?.(answers) || level] };
     }).sort((x, y) => order.indexOf(x.level) - order.indexOf(y.level));
-    const sum = order.map(level => {
+    const lines = order.map(level => {
       const n = rows.filter(r => r.level === level).length;
-      const text = TOPIC_SUM[level][n === 0 ? 'none' : n === 1 ? 'one' : 'many'];
+      const sum = TOPIC_SUM[level];
+      const text = n === rows.length && sum.all || sum[n === 0 ? 'none' : n === 1 ? 'one' : 'many'];
       return text ? t(text).replace('{n}', n).replace('{total}', rows.length) : '';
     }).filter(Boolean).join(' ');
-    return `<p class="topics-sum">${sum}</p>
+    return `<p class="topics-sum">${lines}</p>
       <p class="lead">${ui('topicsLead')}</p>
       <ul class="topics">${rows.map(r => `<li data-level="${r.level}">
         <span class="level-pill">${levelLabel(r.level)}</span>
@@ -1575,24 +1576,24 @@
     <div class="viz-legend">${legend}</div>`;
   }
 
-  function renderFacetBars(answers) {
+  /* A conta de cada número: resposta, pontos e média. Sem cor nem nível, para
+     não disputar com a lista de problemas. */
+  function renderCalc(answers, s) {
     const groups = [
-      { key: 'operational', title: ui('gaugeAutonomy') },
-      { key: 'technical', title: ui('gaugeTech') },
-      { key: 'risk', title: ui('gaugeSocial') }
+      { key: 'operational', title: ui('gaugeAutonomy'), total: s.autonomy },
+      { key: 'technical', title: ui('gaugeTech'), total: s.tech },
+      { key: 'risk', title: ui('gaugeSocial'), total: s.social }
     ];
-    return `<div class="facet-bars">${groups.map(g => {
-      const rows = FACETS.filter(f => f.dim === g.key && f.id !== 'stage').map(f => {
-        const n = scoreOf(f, answers);
-        if (n == null) return '';
-        return `<div class="fbar">
-          <span class="k">${escapeHtml(t(FACET_PLAIN[f.id]))}</span>
-          <span class="track"><span class="fill" data-tone="${tone(n)}" style="width:${n}%"></span></span>
-          <span class="n">${n}</span>
-        </div>`;
-      }).join('');
-      return `<div class="facet-group"><h3>${g.title}</h3>${rows}</div>`;
-    }).join('')}</div>`;
+    const answer = f => [answers[f.id]].flat().map(id => optionOf(f, id)).filter(Boolean).map(o => t(worded(f, o).label)).join('; ');
+    return groups.map(g => {
+      const rows = FACETS.filter(f => f.dim === g.key).map(f => ({ f, n: scoreOf(f, answers) })).filter(r => r.n != null);
+      return `<table class="calc-table">
+        <caption>${g.title}</caption>
+        <thead><tr><th scope="col">${ui('calcAnswer')}</th><th scope="col">${ui('calcPoints')}</th></tr></thead>
+        <tbody>${rows.map(({ f, n }) => `<tr><th scope="row">${escapeHtml(t(FACET_PLAIN[f.id]))}<small>${escapeHtml(answer(f))}</small></th><td>${n}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><th scope="row">${rows.length > 1 ? ui('calcMean').replace('{n}', rows.length) : ui('calcOne')}</th><td>${g.total}</td></tr></tfoot>
+      </table>`;
+    }).join('');
   }
 
   function renderMap(s, cases) {
@@ -1796,6 +1797,12 @@
         </article>
       </div>
 
+      <details class="calc"${state.calc ? ' open' : ''}>
+        <summary>${ui('calcTitle')}</summary>
+        <p class="lead">${ui('calcLead')}</p>
+        <div class="calc-grid">${renderCalc(answers, s)}</div>
+      </details>
+
       <div class="silence-box" data-n="${s.silence}">
         <div class="silence-n">${s.silence}</div>
         <div>
@@ -1805,17 +1812,10 @@
         </div>
       </div>
 
-      <div class="viz-grid">
-        <article class="viz-card">
-          <h3>${ui('pipeTitle')}</h3>
-          ${renderPipe(answers)}
-        </article>
-        <article class="viz-card">
-          <h3>${ui('facetTitle')}</h3>
-          <p class="lead">${ui('facetLead')}</p>
-          ${renderFacetBars(answers)}
-        </article>
-      </div>
+      <article class="viz-card viz-solo">
+        <h3>${ui('pipeTitle')}</h3>
+        ${renderPipe(answers)}
+      </article>
 
       <section class="result-block">
         <h2>${ui('verdictTitle')}</h2>
@@ -1855,6 +1855,7 @@
       </section>
       </details>`;
     $('.result-more').addEventListener('toggle', e => { state.details = e.target.open; });
+    $('.calc').addEventListener('toggle', e => { state.calc = e.target.open; });
   }
 
   /* --- Navigation ------------------------------------------------------ */
@@ -2169,7 +2170,7 @@
     });
 
     window.addEventListener('beforeprint', () => {
-      $$('.result-more').forEach(d => { d.open = true; });
+      $$('.result-more, .calc').forEach(d => { d.open = true; });
       settle();
     });
     window.addEventListener('scroll', () => {
