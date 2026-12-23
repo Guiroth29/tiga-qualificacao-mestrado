@@ -1211,3 +1211,13 @@ main { flex: 1 0 auto; }
 @container page (min-width: 54rem) { .verdicts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .verdict-top { flex-wrap: wrap; }
 .verdict h3 { min-width: min-content; }
+
+/* Impressão, por último para valer sobre os componentes acima. */
+@media print {
+  .viz-card, .hist-card { box-shadow: none; }
+  .gauges { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gauge { padding: var(--sp-4); }
+  .facts > div, .cycle li, .timeline li, .stats li, .rec, .hist-card { break-inside: avoid; }
+  h2, h3, h4, summary, .lead { break-after: avoid; }
+  .charts-group summary::after { display: none; }
+}
