@@ -771,7 +771,7 @@
             <div class="mini-track"><span data-tone="${tone(n)}" style="--v:${n}"></span></div></div>`).join('')}
         </div>
         <div class="sample-chips">
-          ${['stage', 'autonomy', 'output'].map(id => `<span class="tag">${formalValue(FACETS.find(f => f.id === id), c.answers)}</span>`).join('')}
+          ${[['stage', 'sampleStage'], ['autonomy', 'sampleRole'], ['output', 'sampleOutput']].map(([id, key]) => `<span class="tag">${ui(key)}: ${formalValue(FACETS.find(f => f.id === id), c.answers)}</span>`).join('')}
         </div>
         <p class="sample-note">${ui('sampleNote')}</p>
       </div>
@@ -1032,7 +1032,7 @@
       <div class="q-head">
         <span class="q-icon">${icon(facet.icon)}</span>
         <div>
-          <p class="dim-chip">${t(DIMS[facet.dim === 'operational' ? 'operational' : facet.dim === 'technical' ? 'technical' : 'risk'])}</p>
+          <p class="dim-chip expert-only">${t(DIMS[facet.dim === 'operational' ? 'operational' : facet.dim === 'technical' ? 'technical' : 'risk'])}</p>
           <h2 class="q-title">${t(ask.question)}</h2>
           <p class="q-hint">${t(ask.hint)}</p>
           <p class="q-hint expert-only">${t(facet.help)}</p>
@@ -1073,6 +1073,10 @@
     </fieldset>`;
   }
 
+  function nameKey() {
+    return state.study === null ? 'projectName' : state.study ? 'projectNameStudy' : 'projectNameMine';
+  }
+
   function renderForm() {
     renderStepper();
     const facets = facetsFor(state.step);
@@ -1084,21 +1088,21 @@
     };
     const nameField = state.step === 1 ? `
       <div class="qblock">
-        <label class="field-label" for="project-name">${ui('projectName')} <small>(${ui('projectOptional')})</small></label>
-        <input class="text-input" id="project-name" value="${escapeAttr(state.projectName)}" placeholder="${ui('projectPh')}" autocomplete="off">
+        <label class="field-label" for="project-name">${ui(nameKey())} <small>(${ui('projectOptional')})</small></label>
+        <input class="text-input" id="project-name" value="${escapeAttr(state.projectName)}" placeholder="${ui(state.study ? 'projectPhStudy' : 'projectPh')}" autocomplete="off">
       </div>` : '';
     const last = state.step === 4;
     $('#form-root').innerHTML = `
       <header class="step-head">
         <p class="eyebrow">${ui(state.study ? 'formTitleStudy' : 'formTitle')} · ${ui('stepOf').replace('{n}', state.step).replace('{total}', STEPS.length)}</p>
         <h1 class="step-title">${t(titles[state.step])}</h1>
+        ${state.step === 1 ? `<p class="step-lead">${ui('termHint')}</p>` : ''}
         ${state.step === 4 ? `<p class="step-lead">${ui('silenceLead')}</p>` : ''}
         ${state.sheetId ? `<p class="step-lead">${ui('editing')}</p>` : ''}
         ${state.step === 1 ? `<p class="expert-note">${ui('expertNudge')}</p>` : ''}
       </header>
-        ${state.step === 1 ? `<p class="step-lead">${ui('termHint')}</p>` : ''}
-      ${nameField}
       ${state.step === 1 ? subjectBlock() : ''}
+      ${nameField}
       ${facets.map(questionBlock).join('')}
       <div class="form-nav">
         <button type="button" class="btn btn-ghost" data-back>${ui('back')}</button>
@@ -1325,7 +1329,7 @@
   function sheetText(answers, s) {
     const lines = [
       `TIGA: ${ui('resultEyebrow')}`,
-      state.projectName ? `${ui('projectName')}: ${state.projectName}` : '',
+      state.projectName ? `${ui(nameKey())}: ${state.projectName}` : '',
       `${ui('gaugeAutonomy')}: ${s.autonomy}/100`,
       `${ui('gaugeTech')}: ${s.tech}/100`,
       `${ui('gaugeSocial')}: ${s.social}/100`,
