@@ -1579,8 +1579,10 @@ const UI = {
   levelMid:     { pt: 'Nível médio', en: 'Medium level' },
   levelHigh:    { pt: 'Nível alto', en: 'High level' },
   gaugeAutonomy:{ pt: 'Autonomia da máquina',                  en: 'Machine autonomy' },
-  gaugeTech:    { pt: 'Exigência técnica',                     en: 'Technical demand' },
-  gaugeSocial:  { pt: 'Custo sociotécnico',                    en: 'Sociotechnical cost' },
+  gaugeTech:    { pt: 'Complexidade da tecnologia',            en: 'Technology complexity' },
+  gaugeTechFormal:   { pt: 'Exigência técnica', en: 'Technical demand' },
+  gaugeSocial:  { pt: 'Impacto nas pessoas',                   en: 'Impact on people' },
+  gaugeSocialFormal: { pt: 'Custo sociotécnico', en: 'Sociotechnical cost' },
   gaugeAutoHelp:{ pt: 'Quanto da decisão criativa ficou com a ferramenta. Vem de uma resposta: quem dá a palavra final.',
                   en: 'How much of the creative decision went to the tool. It comes from one answer: who has the final say.' },
   gaugeTechHelp:{ pt: 'Quanto a tecnologia dá trabalho. É a média de quatro respostas: tecnologia, o que ela entrega, onde roda e o maior problema.', en: 'How demanding the technology is. It is the average of four answers: technology, what it delivers, where it runs and the biggest problem.' },
@@ -1594,7 +1596,7 @@ const UI = {
   mapCases:     { pt: 'Estudos de exemplo',                     en: 'Example studies' },
   mapYou:       { pt: 'Esta ficha', en: 'This sheet' },
   mapAxisX:     { pt: 'Autonomia da máquina',                  en: 'Machine autonomy' },
-  mapAxisY:     { pt: 'Custo sociotécnico',                    en: 'Sociotechnical cost' },
+  mapAxisY:     { pt: 'Impacto nas pessoas',                   en: 'Impact on people' },
   mapLow:       { pt: 'baixo',                                 en: 'low' },
   mapHigh:      { pt: 'alto',                                  en: 'high' },
   mapLead:      { pt: 'Cada ponto é uma ficha. Mais à direita, a máquina decide mais. Mais acima, o uso pede mais cuidado.', en: 'Each dot is a sheet. Further right, the machine decides more. Higher up, the use calls for more care.' },
@@ -1613,7 +1615,12 @@ const UI = {
                   en: 'Could not copy. Select the sheet text and copy it manually.' },
   printSheet:   { pt: 'Imprimir ou salvar em PDF',             en: 'Print or save as PDF' },
   notAnswered:  { pt: 'não respondido',                        en: 'not answered' },
-  silenceTitle: { pt: 'Índice de silêncio',                    en: 'Silence index' },
+  silenceTitle: { pt: 'Assuntos ainda não conversados',        en: 'Topics not discussed yet' },
+  silenceTitleFormal: { pt: 'Índice de silêncio', en: 'Silence index' },
+  todoTitle:    { pt: 'O que fazer agora',                     en: 'What to do now' },
+  todoNone:     { pt: 'Nenhum ponto pede ação agora. Guarde a ficha e refaça se algo mudar no uso.', en: 'Nothing calls for action now. Keep the sheet and redo it if the use changes.' },
+  detailsOpen:  { pt: 'Ver detalhes: números, gráficos e explicações', en: 'See details: numbers, charts and explanations' },
+  familyAuto:   { pt: 'Sugerimos esta resposta pela ferramenta que você marcou. Pode trocar.', en: 'We suggested this answer from the tool you ticked. You can change it.' },
 
   glossSearch:  { pt: 'Buscar um termo',                       en: 'Search for a term' },
   glossNone:    { pt: 'Nenhum termo encontrado.',              en: 'No term found.' },
@@ -2842,7 +2849,7 @@ const RULES = [
     tone: 'alert',
     title: { pt: 'Combinação incomum: a máquina decide muito e quase nenhum risco foi marcado',
              en: 'Unusual combination: the machine decides a lot and almost no risk was ticked' },
-    body: { pt: 'Nos 60 estudos da pesquisa, quanto mais a máquina decide, maior costuma ser o custo sociotécnico. O seu caso foge disso. Reveja as respostas sobre autoria, trabalho e aviso ao público: pode ser que falte olhar de perto.',
+    body: { pt: 'Nos 60 estudos da pesquisa, quanto mais a máquina decide, maior costuma ser o impacto nas pessoas. O seu caso foge disso. Reveja as respostas sobre autoria, trabalho e aviso ao público: pode ser que falte olhar de perto.',
             en: 'Across the 60 studies in the research, the more the machine decides, the higher the sociotechnical cost tends to be. Your case breaks that pattern. Review your answers on authorship, work and telling the audience: something may need a closer look.' }
   },
   {
@@ -2874,8 +2881,8 @@ const RULES = [
     when: (a, s) => s.silence >= 2,
     tone: 'warn',
     title: { pt: 'Há mais de um assunto que ninguém tratou', en: 'More than one topic nobody has addressed' },
-    body: { pt: 'São os temas do índice de silêncio, no começo da ficha. Escolha um, converse com a equipe e refaça a resposta: o resultado já muda.',
-            en: 'They are the topics in the silence index, at the top of the sheet. Pick one, talk to the team and answer again: the result already changes.' }
+    body: { pt: 'São os assuntos ainda não conversados, nos detalhes da ficha. Escolha um, converse com a equipe e refaça a resposta: o resultado já muda.',
+            en: 'They are the topics not discussed yet, in the sheet details. Pick one, talk to the team and answer again: the result already changes.' }
   },
   {
     id: 'localHeavy',
