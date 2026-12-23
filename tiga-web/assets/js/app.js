@@ -1095,7 +1095,7 @@
         <p class="eyebrow">${ui(state.study ? 'formTitleStudy' : 'formTitle')} · ${ui('stepOf').replace('{n}', state.step).replace('{total}', STEPS.length)}</p>
         <h1 class="step-title">${t(titles[state.step])}</h1>
         ${state.step === 1 ? `<p class="step-lead">${ui('termHint')}</p>` : ''}
-        ${state.step === 4 ? `<p class="step-lead">${ui('silenceLead')}</p>` : ''}
+        ${state.step === 4 ? `<p class="step-lead">${ui(state.study ? 'silenceLeadStudy' : 'silenceLead')}</p>` : ''}
         ${state.sheetId ? `<p class="step-lead">${ui('editing')}</p>` : ''}
         ${state.step === 1 ? `<p class="expert-note">${ui('expertNudge')}</p>` : ''}
       </header>
@@ -1463,7 +1463,7 @@
 
       <section class="result-block">
         <h2>${ui('verdictTitle')}</h2>
-        <p class="lead">${ui('verdictLead')}</p>
+        <p class="lead">${ui('verdictLead')}${state.study ? ` ${ui('verdictStudy')}` : ''}</p>
         <div class="verdicts">${verdicts}</div>
       </section>
 
