@@ -42,6 +42,7 @@ index.html            marcação e landmarks
 assets/css/styles.css tokens, os dois temas, componentes, animações e impressão
 assets/js/content.js  textos em pt-BR e inglês, facetas, vereditos, regras,
                       estudos de exemplo, glossário e a página sobre a construção
+assets/js/tables.js   gera os arquivos CSV e Excel, sem biblioteca
 assets/js/app.js      formulário, cálculo dos índices, telas e navegação
 build.py              carimba as versões e gera os arquivos únicos
 ```
@@ -75,6 +76,8 @@ isso.
 ## O que fica salvo no navegador
 
 - `localStorage`: idioma, tema, modo técnico e as fichas que a pessoa guardou.
+  Só o objeto `sheets`, em `app.js`, lê, grava e apaga essas fichas: para levar
+  o histórico a um servidor, troque as três funções dele.
 - `sessionStorage`: a classificação em andamento, só na aba atual. Uma nova
   classificação começa sempre em branco.
 
