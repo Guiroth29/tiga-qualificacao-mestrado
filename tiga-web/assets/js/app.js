@@ -1207,9 +1207,9 @@
 
   function renderCompareBars(s, cases) {
     const metrics = [
-      { key: 'autonomy', label: ui('gaugeAutonomyShort') },
-      { key: 'tech', label: ui('gaugeTechShort') },
-      { key: 'social', label: ui('gaugeSocialShort') }
+      { key: 'autonomy', label: ui('gaugeAutonomy') },
+      { key: 'tech', label: ui('gaugeTech') },
+      { key: 'social', label: ui('gaugeSocial') }
     ];
     const series = [
       { cls: 'you', name: ui('mapYou'), scores: s },
@@ -1317,7 +1317,7 @@
     const ids = [answers[facet.id] || []].flat();
     const labels = ids.map(id => optionOf(facet, id)).filter(Boolean).map(o => t(worded(facet, o).label));
     const text = labels.join('; ');
-    const same = text.toLowerCase() === formalValue(facet, answers, '').toLowerCase();
+    const same = formalValue(facet, answers, '').toLowerCase().includes(text.toLowerCase());
     return text && !same ? `<small class="sheet-plain">${escapeHtml(text)}</small>` : '';
   }
 
@@ -1392,7 +1392,7 @@
         <h3>${c.name}</h3>
         <p class="note">${t(c.note)}</p>
         <div class="case-meta">
-          <span class="tag">${auto ? t(auto.formal) : ''}</span>
+          <span class="tag">${ui('sampleRole')}: ${auto ? t(auto.formal) : ''}</span>
           <span class="tag">${ui('gaugeSocial')} ${cs.social}</span>
         </div>
         <button type="button" class="btn btn-quiet" data-example="${c.id}">${ui('openCase')}</button>
