@@ -457,7 +457,7 @@ html[data-expert="off"] .q-meta:not(:has(> :not(.expert-only))) { margin-top: 0;
   cursor: pointer; transition: border-color var(--t), background var(--t), box-shadow var(--t), transform var(--t) var(--ease);
 }
 .opt-inner:hover { border-color: var(--accent-line); background: var(--surface); box-shadow: var(--shadow-md); transform: translateY(-2px); }
-.opt-inner:active { transform: scale(.99); }
+.opt-inner:active:not(:has(.term:active)) { transform: scale(.99); }
 .opt-mark {
   flex: none; width: 1.25rem; height: 1.25rem; margin-top: .15rem;
   border: 2px solid var(--line-strong); background: var(--surface);
@@ -787,8 +787,23 @@ html[data-gloss] .gloss-sheet { transform: none; }
 .gloss-body dl { margin: 0; }
 .gloss-empty:not(:empty) { padding-block: var(--sp-4); font-size: var(--fs-sm); color: var(--ink-2); }
 .gloss-item { padding-block: var(--sp-4); border-bottom: 1px solid var(--line); }
+.gloss-item:focus { outline: none; }
+.gloss-item:has(+ [data-hit]) { border-color: transparent; }
+.gloss-item[data-hit] {
+  margin-inline: calc(var(--sp-3) * -1); padding-inline: var(--sp-3); border-radius: var(--r-md); border-bottom-color: transparent;
+  background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); animation: hit .7s var(--ease);
+}
+@keyframes hit { from { transform: translateX(14px); opacity: .3; } }
 .gloss-item dt { font-family: var(--font-display); font-weight: 700; margin-bottom: var(--sp-1); }
 .gloss-item dd { margin: 0; color: var(--ink-2); font-size: var(--fs-sm); }
+
+/* Palavra que abre o glossário: discreta no texto, clara ao apontar. */
+.term {
+  cursor: pointer; border-radius: 2px;
+  text-decoration: underline dotted var(--ink-3) 1px; text-underline-offset: .22em;
+  transition: color var(--t), background var(--t), text-decoration-color var(--t);
+}
+.term:is(:hover, :focus-visible) { color: var(--accent); background: var(--accent-soft); text-decoration: underline solid var(--accent) 1px; }
 
 
 /* --- Sobre --------------------------------------------------------------- */
@@ -969,6 +984,7 @@ html[data-expert="on"] p.expert-only { display: block !important; }
   .viz-card, .hist-card { box-shadow: none; }
   .fbar .fill, .hbars .fill, .dots i, .funnel li::before, .viz-legend i, .map-legend i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   html[data-gloss] body { padding: 0; }
+  .term { text-decoration: none; }
   body { background: #fff; color: #111; }
   .gauge, .verdict, .sheet, .sample-card, .case-card { box-shadow: none; break-inside: avoid; }
 }
