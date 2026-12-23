@@ -275,8 +275,8 @@ const ABOUT = {
     en: 'This is a preliminary version, under development in the Master’s in Computer Science at the Federal University of Paraná (PPGInf/UFPR). The rules used here (rubric v2) have not been validated yet: use the sheet to support a decision, not as proof or a final opinion.'
   },
   author: {
-    pt: 'Pesquisa de Guilherme de Queiroz Lima Roth. Orientação de Natasha Malveira Costa Valentim. Coorientação de Rafael de Andrade de Pereira.',
-    en: 'Research by Guilherme de Queiroz Lima Roth. Supervised by Natasha Malveira Costa Valentim. Co-supervised by Rafael de Andrade de Pereira.'
+    pt: 'Pesquisa de Guilherme de Queiroz Lima Roth. Orientação de Natasha Malveira Costa Valentim. Coorientação de Rafael de Andrade Pereira.',
+    en: 'Research by Guilherme de Queiroz Lima Roth. Supervised by Natasha Malveira Costa Valentim. Co-supervised by Rafael de Andrade Pereira.'
   }
 };
 

@@ -4,7 +4,7 @@ Pesquisa de mestrado em Informática (PPGInf / UFPR) de **Guilherme de Queiroz L
 
 A TIGA (*Taxonomy for Integrating Generative AI in Non-Interactive Audiovisual Production*) é uma taxonomia multidimensional para classificar o uso de inteligência artificial generativa em filme, série, clipe, publicidade e animação linear.
 
-Orientação: Natasha Malveira Costa Valentim. Coorientação: Rafael de Andrade de Pereira.
+Orientação: Natasha Malveira Costa Valentim. Coorientação: Rafael de Andrade Pereira.
 
 ## Para a banca / orientadora: como ver o site
 
