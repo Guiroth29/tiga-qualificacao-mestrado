@@ -11,14 +11,23 @@ Saídas em dist/:
   tiga-artifact.html  o mesmo conteúdo sem as tags <!doctype>, <html>, <head> e
                       <body>, no formato que a publicação como Artifact espera
 
-Os fontes em assets/ continuam sendo a fonte da verdade. Edite lá e rode de novo.
+Também carimba em index.html a versão de cada CSS e JS (?v=hash do conteúdo). O
+GitHub Pages manda o navegador guardar os arquivos por 10 minutos: sem o carimbo,
+quem volta ao site logo após uma publicação pode receber HTML novo com JS velho.
+O hash só muda quando o arquivo muda, então rodar de novo não altera nada.
+
+Os fontes em assets/ continuam sendo a fonte da verdade. Edite lá e rode de novo
+antes de publicar.
 """
+import hashlib
 import pathlib
 import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
 DIST = ROOT / "dist"
+CSS = "assets/css/styles.css"
+SCRIPTS = ("assets/js/content.js", "assets/js/app.js")
 
 
 def read(rel: str) -> str:
@@ -28,14 +37,28 @@ def read(rel: str) -> str:
     return path.read_text(encoding="utf-8")
 
 
+def stamp(html: str) -> str:
+    """Atualiza o ?v= de cada arquivo em index.html e devolve o HTML."""
+    for rel in (CSS, *SCRIPTS):
+        version = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()[:10]
+        html, found = re.subn(
+            rf'"{re.escape(rel)}(\?v=\w+)?"', f'"{rel}?v={version}"', html
+        )
+        if found != 1:
+            sys.exit(f"esperava uma referência a {rel} em index.html, achei {found}")
+    (ROOT / "index.html").write_text(html, encoding="utf-8")
+    return html
+
+
 def build() -> None:
-    html = read("index.html")
-    css = read("assets/css/styles.css")
-    js = "\n".join(read(f) for f in ("assets/js/content.js", "assets/js/app.js"))
+    css = read(CSS)
+    js = "\n".join(read(f) for f in SCRIPTS)
+    # Daqui em diante os caminhos não levam mais o carimbo: tudo vira embutido.
+    html = re.sub(r"\?v=\w+", "", stamp(read("index.html")))
 
     # O CSS entra no lugar do <link>, preservando a ordem em relação às fontes.
     html = html.replace(
-        '<link rel="stylesheet" href="assets/css/styles.css">',
+        f'<link rel="stylesheet" href="{CSS}">',
         f"<style>\n{css}\n</style>",
         1,
     )
