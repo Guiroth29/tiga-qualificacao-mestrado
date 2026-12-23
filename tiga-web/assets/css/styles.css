@@ -1312,3 +1312,6 @@ main { flex: 1 0 auto; }
 .todo-check input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
 .todo li:has(input:checked) { opacity: .6; }
 .todo li:has(input:checked) strong { text-decoration: line-through; }
+
+.todo-team { margin-top: var(--sp-3); }
+@media print { .todo-team, .todo-hint { display: none; } }
