@@ -17,6 +17,8 @@ const UI = {
   navAbout:     { pt: 'Sobre',                                 en: 'About' },
   paperLink:    { pt: 'Artigo publicado (DOI)',                en: 'Published paper (DOI)' },
   navContact:   { pt: 'Contato',                               en: 'Contact' },
+  menuOpen:     { pt: 'Abrir menu', en: 'Open menu' },
+  menuClose:    { pt: 'Fechar menu', en: 'Close menu' },
   navSections:  { pt: 'Seções',                                en: 'Sections' },
   langGroup:    { pt: 'Idioma',                                en: 'Language' },
   langPt:       { pt: 'Português (Brasil)',                    en: 'Portuguese (Brazil)' },

@@ -1978,6 +1978,9 @@
       if (e.target.closest('[data-profile-retry]')) { renderAccount(); return; }
       if (e.target.closest('[data-signin]')) { askSignIn(); return; }
       if (e.target.closest('[data-retry]')) { Cloud.invalidate(); renderHistory(); return; }
+      if (e.target.closest('#menu-btn')) { $('#menu').showModal(); return; }
+      // Fecha ao escolher um item, no X ou no fundo escuro; o clique segue para o item.
+      if ($('#menu').open && (e.target === $('#menu') || e.target.closest('#menu-close, .header-nav button'))) $('#menu').close();
       if (e.target.closest('#gloss-toggle')) { toggleGloss(!glossOpen()); return; }
       if (e.target.closest('#gloss-close')) { toggleGloss(false); return; }
       const go = e.target.closest('[data-go]');
@@ -2126,6 +2129,16 @@
     window.addEventListener('scroll', () => {
       document.documentElement.toggleAttribute('data-scrolled', scrollY > 8);
     }, { passive: true });
+
+    // No celular, as seções e a chave de termos técnicos vão para o menu lateral.
+    const narrow = matchMedia('(max-width: 44rem)');
+    const placeMenu = () => {
+      const nav = $('.header-nav'), expert = $('.expert-toggle'), group = $('.ctl-group');
+      if (narrow.matches) $('#menu-sheet').append(nav, expert);
+      else { group.before(nav); group.prepend(expert); $('#menu').close(); }
+    };
+    narrow.addEventListener('change', placeMenu);
+    placeMenu();
 
     new ResizeObserver(([entry]) => {
       document.documentElement.style.setProperty('--header-h', `${entry.target.offsetHeight}px`);
