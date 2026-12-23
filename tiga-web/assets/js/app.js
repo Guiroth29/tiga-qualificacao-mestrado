@@ -484,7 +484,7 @@
     btn.setAttribute('title', label);
     btn.innerHTML = me
       ? `<span class="acct-initial" data-raw>${escapeHtml([...name][0]?.toUpperCase() || '?')}</span><span class="acct-label" data-raw>${escapeHtml(name.split(/\s+/)[0])}</span>`
-      : `${GOOGLE_ICON}<span class="acct-label">${ui('signIn')}</span>`;
+      : `${GOOGLE_ICON}<span class="acct-label">${ui('signIn')}</span><span class="acct-short">${ui('signInShort')}</span>`;
   }
   async function askSignIn() {
     if (!await ask(ui('signInNote'), ui('signInGo'), false, { more: true })) return;

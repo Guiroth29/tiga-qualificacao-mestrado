@@ -224,6 +224,7 @@ const UI = {
   cancel:       { pt: 'Cancelar',                              en: 'Cancel' },
   close:        { pt: 'Fechar',                                en: 'Close' },
 
+  signInShort:  { pt: 'Entrar', en: 'Sign in' },
   signIn:       { pt: 'Entrar com o Google', en: 'Sign in with Google' },
   signInGo:     { pt: 'Continuar com o Google', en: 'Continue with Google' },
   signInNote:   { pt: 'Entrar é opcional e serve para guardar as fichas na sua conta. Guardamos seu e-mail, nome, perfil e fichas. Não é coleta de dados da pesquisa.', en: 'Signing in is optional and lets you keep your sheets in your account. We store your e-mail, name, profile and sheets. This is not research data collection.' },
