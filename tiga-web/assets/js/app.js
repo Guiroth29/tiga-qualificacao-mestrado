@@ -235,7 +235,7 @@
       const badge = item.badge || 'mid';
       const sc = item.scores || {};
       return `<article class="hist-card">
-        <h3>${escapeHtml(name)}</h3>
+        <h3 data-raw>${escapeHtml(name)}</h3>
         <div class="hist-meta">
           <span class="tag">${ui(badge === 'low' ? 'badgeLow' : badge === 'high' ? 'badgeHigh' : 'badgeMid')}</span>
           <span class="tag">${ui('gaugeAutonomy')} ${sc.autonomy ?? '-'}</span>
@@ -559,25 +559,103 @@
      idioma. Só no celular ele cobre tudo, e aí a página de trás fica inerte. */
   const GLOSS_COVERS = matchMedia('(max-width: 40rem)');
   const plain = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  let glossHit = -1;       // termo aberto a partir de um texto
+  let glossOpener = null;  // palavra clicada, para devolver o foco ao fechar
   function renderGloss() {
     const q = plain($('#gloss-search').value.trim());
-    const hits = GLOSSARY.map(g => ({ term: t(g.term), def: t(g.def) }))
+    const hits = GLOSSARY.map((g, i) => ({ i, term: t(g.term), def: t(g.def) }))
       .filter(g => plain(`${g.term} ${g.def}`).includes(q))
       .sort((a, b) => a.term.localeCompare(b.term, state.lang));
     $('#gloss-list').innerHTML = hits.map(g => `
-      <div class="gloss-item"><dt>${g.term}</dt><dd>${g.def}</dd></div>`).join('');
+      <div class="gloss-item" data-i="${g.i}" tabindex="-1"${g.i === glossHit ? ' data-hit' : ''}><dt>${g.term}</dt><dd>${g.def}</dd></div>`).join('');
     $('#gloss-empty').textContent = hits.length ? '' : ui('glossNone');
   }
   function glossOpen() { return 'gloss' in document.documentElement.dataset; }
   function syncGloss() { $('#page').inert = glossOpen() && GLOSS_COVERS.matches; }
   function toggleGloss(open) {
     const hadFocus = $('#gloss-panel').contains(document.activeElement);
+    // O painel estreita a página e reflui o texto: a palavra clicada fica onde estava.
+    const word = glossOpener?.isConnected ? glossOpener : null;
+    const top = word?.getBoundingClientRect().top;
     document.documentElement.toggleAttribute('data-gloss', open);
+    if (word && top > 0 && top < innerHeight) scrollBy({ top: word.getBoundingClientRect().top - top, behavior: 'instant' });
     $('#gloss-toggle').setAttribute('aria-expanded', open);
     syncGloss();
     // No celular, focar a busca abriria o teclado por cima dos termos.
     if (open) $(GLOSS_COVERS.matches ? '#gloss-close' : '#gloss-search').focus({ preventScroll: true });
-    else if (hadFocus) $('#gloss-toggle').focus({ preventScroll: true });
+    else {
+      if (hadFocus) (word || $('#gloss-toggle')).focus({ preventScroll: true });
+      glossOpener = null;
+      glossHit = -1;
+      renderGloss();
+    }
+  }
+  /* Abre o painel já no termo da palavra clicada, rolado e destacado. */
+  function openTerm(word) {
+    const was = glossOpen();
+    glossOpener = word;
+    glossHit = +word.dataset.term;
+    $('#gloss-search').value = '';
+    renderGloss();
+    if (!was) toggleGloss(true);
+    const item = $('.gloss-item[data-hit]');
+    const list = $('.gloss-body');
+    list.scrollTo({
+      top: list.scrollTop + item.getBoundingClientRect().top - list.getBoundingClientRect().top - 12,
+      behavior: was && moving() ? 'smooth' : 'instant'
+    });
+    item.focus({ preventScroll: true });
+  }
+
+  /* --- Termos clicáveis --------------------------------------------------
+     Depois de desenhar a tela, a primeira vez que cada termo do glossário
+     aparece em um bloco vira um atalho. Só mexe em nós de texto prontos, então
+     nada do que a pessoa digitou é lido como HTML. */
+  const TERM_BLOCK = `.qblock, .step-head, .result-head, .gauge, .caveat, .silence-box, .viz-card, .verdict, .rec, .case-card,
+    .sheet, .hero > *, .how-cell, .what-is, .hist-card, .about, .built-block, .page-head, .result-block`;
+  const TERM_SKIP = 'button, a, input, summary, svg, h1, legend, .term, .num, [data-raw]';
+  const termIndex = {};
+  function terms() {
+    return termIndex[state.lang] ||= (() => {
+      const ids = new Map(GLOSSARY.flatMap((g, i) => g.match[state.lang].map(w => [w.toLowerCase(), i])));
+      const words = [...ids.keys()].sort((a, b) => b.length - a.length).map(w => w.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&'));
+      return { ids, find: new RegExp(`(^|[^\\p{L}\\p{N}-])(${words.join('|')})(?![\\p{L}\\p{N}])`, 'giu') };
+    })();
+  }
+  function markTerms() {
+    const { ids, find } = terms();
+    const seen = new Map();
+    const blockOf = el => el.closest(TERM_BLOCK) || el.closest('.view');
+    const seenIn = block => seen.get(block) || seen.set(block, new Set($$('.term', block)
+      .filter(w => blockOf(w) === block).map(w => +w.dataset.term))).get(block);
+    const texts = [];
+    const walk = document.createTreeWalker($('.view:not([hidden])'), NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const node = walk.currentNode;
+      if (node.data.trim() && !node.parentElement.closest(TERM_SKIP)) texts.push(node);
+    }
+    // Os textos do modo técnico podem estar ocultos: a vez deles vem depois.
+    const expert = node => !!node.parentElement.closest('.expert-only');
+    for (let node of texts.sort((a, b) => expert(a) - expert(b))) {
+      const used = seenIn(blockOf(node.parentElement));
+      find.lastIndex = 0;
+      for (let m; (m = find.exec(node.data));) {
+        const id = ids.get(m[2].toLowerCase());
+        if (used.has(id)) continue;
+        used.add(id);
+        const word = document.createElement('span');
+        word.className = 'term';
+        word.dataset.term = id;
+        word.tabIndex = 0;
+        word.setAttribute('role', 'button');
+        word.title = ui('glossTerm');
+        const rest = node.splitText(m.index + m[1].length).splitText(m[2].length);
+        word.textContent = m[2];
+        rest.previousSibling.replaceWith(word);
+        node = rest;
+        find.lastIndex = 0;
+      }
+    }
   }
 
   function renderAbout() {
@@ -619,7 +697,7 @@
         <h4>${ui(key)}</h4><ul>${FACETS.filter(f => f.dim === dim).map(f => `<li>${t(f.formalName)}</li>`).join('')}</ul></article>`).join('')}</div>`;
 
     const paper = `<p>${t(B.paper.body)}</p>
-      <article class="viz-card paper">
+      <article class="viz-card paper" data-raw>
         <h3 lang="en">${B.paper.name}</h3>
         <p>${B.paper.ref}</p>
         <a class="btn btn-primary" href="https://doi.org/${B.paper.doi}" target="_blank" rel="noopener">${t(B.paper.open)}</a>
@@ -799,6 +877,7 @@
         <span class="spacer"></span>
         <button type="button" class="btn btn-primary" data-next>${last ? ui('seeResult') : ui('next')}</button>
       </div>`;
+    markTerms();
   }
 
   function answered(facet) { return !facet.required || selected(facet).length > 0; }
@@ -1009,8 +1088,8 @@
     return `<div class="sheet">${groups.map(g => `
       <div class="sheet-dim">
         <h3>${ui(g.key === 'operational' ? 'dimOp' : g.key === 'technical' ? 'dimTe' : 'dimRi')}</h3>
-        ${g.ids.map(f => `<div class="sheet-row"><span class="sheet-k">${t(f.formalName)}<span class="tag tag-sq expert-only sheet-sq">${ui('sqLabel')} ${f.sq}</span></span><span class="sheet-v">${escapeHtml(formalValue(f, answers))}</span></div>`).join('')}
-        ${g.key === 'technical' && state.components ? `<div class="sheet-row"><span class="sheet-k">${ui('componentsLabel')}</span><span class="sheet-v">${escapeHtml(state.components)}</span></div>` : ''}
+        ${g.ids.map(f => `<div class="sheet-row"><span class="sheet-k">${t(f.formalName)}<span class="tag tag-sq expert-only sheet-sq">${ui('sqLabel')} ${f.sq}</span></span><span class="sheet-v"${f.id === 'baseModel' && state.otherModel ? ' data-raw' : ''}>${escapeHtml(formalValue(f, answers))}</span></div>`).join('')}
+        ${g.key === 'technical' && state.components ? `<div class="sheet-row"><span class="sheet-k">${ui('componentsLabel')}</span><span class="sheet-v" data-raw>${escapeHtml(state.components)}</span></div>` : ''}
       </div>`).join('')}</div>`;
   }
 
@@ -1071,7 +1150,7 @@
       <header class="result-head">
         <p class="eyebrow">${ui('resultEyebrow')}</p>
         <h1 class="result-title">${ui('resultTitle')}</h1>
-        ${name ? `<p class="project-kicker">${escapeHtml(name)}</p>` : ''}
+        ${name ? `<p class="project-kicker" data-raw>${escapeHtml(name)}</p>` : ''}
         <div class="badge" data-level="${badge}">
           <span class="badge-name">${ui(badge === 'low' ? 'badgeLow' : badge === 'high' ? 'badgeHigh' : 'badgeMid')}</span>
           <span class="badge-desc">${ui(badge === 'low' ? 'badgeLowD' : badge === 'high' ? 'badgeHighD' : 'badgeMidD')}</span>
@@ -1208,6 +1287,7 @@
     if (name === 'about') renderAbout();
     if (name === 'history') renderHistory();
     if (name === 'home') { renderHow(); renderSample(); renderResume(); }
+    markTerms();
     const from = ahead ? 'translateX(36px)' : back ? 'translateX(-36px)' : undefined;
     if (opts.silent) { enter($(`#view-${name}`), from); return; }
     const target = hash ? document.getElementById(hash) : $('#main');
@@ -1277,6 +1357,12 @@
         const to = $(jump.getAttribute('href'));
         to.scrollIntoView({ block: 'start' });
         to.focus({ preventScroll: true });
+        return;
+      }
+      const word = e.target.closest('.term');
+      if (word) {
+        e.preventDefault(); // dentro de uma alternativa, o clique também a marcaria
+        openTerm(word);
         return;
       }
       if (e.target.closest('#gloss-toggle')) { toggleGloss(!glossOpen()); return; }
@@ -1378,11 +1464,15 @@
 
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && glossOpen()) toggleGloss(false);
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.term')) {
+        e.preventDefault();
+        openTerm(e.target);
+      }
     });
     GLOSS_COVERS.addEventListener('change', syncGloss);
 
     document.addEventListener('input', e => {
-      if (e.target.id === 'gloss-search') { renderGloss(); return; }
+      if (e.target.id === 'gloss-search') { glossHit = -1; renderGloss(); return; }
       if (e.target.id === 'project-name') {
         state.projectName = e.target.value;
         persist();
@@ -1426,6 +1516,7 @@
     else if (state.view === 'built') renderBuilt();
     else if (state.view === 'about') renderAbout();
     else if (state.view === 'history') renderHistory();
+    markTerms();
   }
 
   load();
