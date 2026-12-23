@@ -1306,3 +1306,9 @@ main { flex: 1 0 auto; }
 .todo-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
 .todo li[data-level="alert"] .level-pill { color: var(--bad); border-color: var(--bad); background: var(--bad-soft); }
 .todo li[data-level="warn"] .level-pill { color: var(--warn); border-color: var(--warn); background: var(--warn-soft); }
+
+.todo-hint { color: var(--ink-3); font-size: var(--fs-sm); margin-bottom: var(--sp-3); }
+.todo-check { display: inline-flex; align-items: center; gap: var(--sp-3); cursor: pointer; min-height: 32px; }
+.todo-check input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
+.todo li:has(input:checked) { opacity: .6; }
+.todo li:has(input:checked) strong { text-decoration: line-through; }

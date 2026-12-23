@@ -795,6 +795,22 @@
     if (s.social >= 62 || s.autonomy >= 90) return 'high';
     return 'mid';
   }
+  /* Ações marcadas como feitas ficam neste navegador, só como um código:
+     sem o nome do projeto nem as respostas. */
+  const DONE = 'tiga-web-done-v1';
+  function doneList() {
+    try { const v = JSON.parse(localStorage.getItem(DONE)); return Array.isArray(v) ? v : []; } catch (_) { return []; }
+  }
+  function doneKey(answers, id, level) {
+    let h = 5381;
+    for (const ch of `${state.projectName || JSON.stringify(answers)}|${id}|${level}`) h = (h * 33 + ch.charCodeAt(0)) >>> 0;
+    return h.toString(36);
+  }
+  function setDone(key, on) {
+    store(DONE, [...doneList().filter(k => k !== key), ...(on ? [key] : [])]);
+  }
+  let todoNow = [];
+
   function levelLabel(lv) {
     return { ok: ui('levelOk'), warn: ui('levelWarn'), alert: ui('levelAlert') }[lv] || lv;
   }
@@ -1678,14 +1694,16 @@
     /* Primeiro a resposta: até três ações, das mais graves para as menos. */
     const rank = { alert: 0, warn: 1 };
     const todo = [
-      ...recs.filter(r => r.id === 'underreported').map(r => ({ level: 'alert', title: r.title, text: r.body })),
+      ...recs.filter(r => r.id === 'underreported').map(r => ({ id: r.id, level: 'alert', title: r.title, text: r.body })),
       ...VERDICTS.map(v => ({ v, level: v.level(answers) }))
         .filter(x => x.level in rank)
-        .map(({ v, level }) => ({ level, title: v.title, text: v.action[v.textKey?.(answers) || level] }))
+        .map(({ v, level }) => ({ id: v.id, level, title: v.title, text: v.action[v.textKey?.(answers) || level] }))
         .sort((x, y) => rank[x.level] - rank[y.level])
     ].slice(0, 3);
+    todoNow = todo.map(x => ({ ...x, key: doneKey(answers, x.id, x.level) }));
+    const done = new Set(doneList());
     const todoHTML = todo.length
-      ? `<ol class="todo">${todo.map(x => `<li data-level="${x.level}"><div class="todo-row"><strong>${t(x.title)}</strong><span class="level-pill">${levelLabel(x.level)}</span></div><span>${t(x.text)}</span></li>`).join('')}</ol>`
+      ? `<p class="todo-hint">${ui('todoHint')}</p><ol class="todo">${todoNow.map(x => `<li data-level="${x.level}"><div class="todo-row"><label class="todo-check"><input type="checkbox" data-done="${x.key}"${done.has(x.key) ? ' checked' : ''}><strong>${t(x.title)}</strong></label><span class="level-pill">${levelLabel(x.level)}</span></div><span>${t(x.text)}</span></li>`).join('')}</ol>`
       : `<p class="rec-empty">${ui('todoNone')}</p>`;
     const formal = key => `<small class="formal-name expert-only">${ui(key)}</small>`;
 
@@ -2010,6 +2028,7 @@
         renderHistory(true).then(() => $('#hist-sort').focus());
         return;
       }
+      if (e.target.dataset.done) { setDone(e.target.dataset.done, e.target.checked); return; }
       if (e.target.id === 'expert-toggle') {
         state.expert = e.target.checked;
         document.documentElement.dataset.expert = state.expert ? 'on' : 'off';
