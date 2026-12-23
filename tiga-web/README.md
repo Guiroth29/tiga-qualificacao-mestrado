@@ -90,6 +90,9 @@ Nada é enviado a servidor.
 - O foco acompanha a troca de tela e vai até a primeira pergunta sem resposta.
 - O glossário é um painel ao lado, que não prende o foco e fecha com Esc. No
   celular ele cobre a tela, e a página de trás fica inerte.
+- Os termos sublinhados abrem o glossário naquele termo, também pelo teclado. A
+  lista de palavras fica no campo `match` de `GLOSSARY`, em `content.js`.
+- O fundo animado e as entradas de tela param com `prefers-reduced-motion`.
 - Contraste AA nos dois temas; estado nunca depende só de cor.
 - Alvos de toque de 44px em ponteiro grosso.
 - `prefers-reduced-motion` e `prefers-color-scheme` respeitados.
