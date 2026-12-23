@@ -53,6 +53,7 @@ const UI = {
   restart:      { pt: 'Começar de novo',                       en: 'Start over' },
   edit:         { pt: 'Rever respostas',                       en: 'Review answers' },
   required:     { pt: 'Escolha uma opção para continuar.',     en: 'Pick one option to continue.' },
+  resumed:      { pt: 'Você já tinha respostas aqui.',          en: 'You already had answers here.' },
   optional:     { pt: 'opcional',                              en: 'optional' },
   multiHint:    { pt: 'Pode marcar mais de uma.',              en: 'You can pick more than one.' },
   singleHint:   { pt: 'Escolha uma.',                          en: 'Pick one.' },
