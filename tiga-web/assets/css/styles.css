@@ -356,13 +356,14 @@ a:hover { color: var(--accent-hover); }
 /* --- Home --------------------------------------------------------------- */
 .hero { display: grid; gap: var(--sp-7); grid-template-columns: minmax(0, 1fr); align-items: start; }
 .hero > * { min-width: 0; }
-@container page (min-width: 62rem) { .hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: var(--sp-8); } }
+@container page (min-width: 62rem) { .hero { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: var(--sp-8); } }
 
-.hero-title { font-size: var(--fs-3xl); margin-block: var(--sp-3) var(--sp-4); }
+.hero-title { font-size: var(--fs-3xl); margin-bottom: var(--sp-4); }
 .hero-lead { font-size: var(--fs-lg); line-height: 1.45; color: var(--ink-2); max-width: 34ch; }
 @container page (max-width: 48rem) { .hero-lead { font-size: var(--fs-md); max-width: none; } }
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-6); align-items: center; }
-.hero-time { font-size: var(--fs-sm); color: var(--ink-3); }
+.hero-time { display: flex; align-items: flex-start; gap: var(--sp-2); margin-top: var(--sp-4); font-size: var(--fs-sm); color: var(--ink-3); }
+.hero-time svg { flex: none; width: 1rem; height: 1rem; margin-top: .22rem; }
 
 /* --- Stepper ------------------------------------------------------------ */
 .stepper { margin-bottom: var(--sp-6); }

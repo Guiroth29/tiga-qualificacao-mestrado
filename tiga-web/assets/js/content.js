@@ -27,13 +27,11 @@ const UI = {
   expertHint:   { pt: 'Exibe o nome formal de cada categoria e a subquestão de origem no mapeamento.',
                   en: 'Shows the formal name of each category and its source sub-question in the mapping.' },
 
-  heroEyebrow:  { pt: 'Ficha técnica de uso de IA',            en: 'AI usage spec sheet' },
-  heroTitle:    { pt: 'Onde a inteligência artificial entra no seu projeto, e o que isso custa',
-                  en: 'Where AI enters your project, and what that costs' },
+  heroTitle:    { pt: 'Ficha técnica de uso de IA',            en: 'AI usage spec sheet' },
   heroLead:     { pt: 'Responda a algumas perguntas sobre o seu filme, série, clipe ou peça publicitária e receba uma ficha com o perfil do uso de IA, os pontos de atenção e o que fazer sobre cada um. Não é preciso saber programação.', en: 'Answer a few questions about your film, series, music video or ad and get a sheet with your AI usage profile, the points that need attention and what to do about each one. No programming knowledge needed.' },
   heroCta:      { pt: 'Classificar meu projeto',               en: 'Classify my project' },
   heroResume:   { pt: 'Continuar a que comecei',               en: 'Continue the one I started' },
-  heroTime:     { pt: 'Leva cerca de 4 minutos',               en: 'Takes about 4 minutes' },
+  heroTime:     { pt: 'Leva cerca de 4 minutos para classificar o seu projeto/ferramenta/artigo', en: 'Takes about 4 minutes to classify your project/tool/paper' },
 
   sampleLabel:  { pt: 'Exemplo com um estudo real', en: 'Example from a real study' },
   sampleNote:   { pt: 'O resultado do seu projeto terá este formato.', en: 'Your project’s result will look like this.' },
