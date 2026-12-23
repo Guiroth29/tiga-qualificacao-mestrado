@@ -581,8 +581,8 @@ const FACETS = [
     hint:     { pt: 'Representação de pessoas, corpos, sotaques, cenários e profissões nas imagens geradas.',
                 en: 'Representation of people, bodies, accents, settings and occupations in the generated images.' },
     formalName: { pt: 'Viés algorítmico', en: 'Algorithmic bias' },
-    help:     { pt: 'Baixo, moderado ou alto pela presença e severidade reportadas. Não reportado quando o estudo não aborda o tema.',
-                en: 'Low, moderate or high by reported presence and severity. Not reported when the study does not address the topic.' },
+    help:     { pt: 'Moderado: mitigação implementada. Alto: viés observado e não mitigado; mitigação apenas proposta conta como não mitigada. Reconhecido, não avaliado: o estudo nomeia o risco, mas não o mede nem o corrige. Baixo: ausência de viés observado. Não reportado quando o estudo não aborda o tema.',
+                en: 'Moderate: mitigation implemented. High: bias observed and not mitigated; a merely proposed mitigation counts as not mitigated. Acknowledged, not assessed: the study names the risk but neither measures nor corrects it. Low: no bias observed. Not reported when the study does not address the topic.' },
     options: [
       { id: 'low', label: { pt: 'Sim, e não encontramos problema relevante', en: 'Yes, and we found no relevant problem' },
         desc: { pt: 'Houve conferência do material gerado, com registro do que foi checado.',
@@ -593,10 +593,14 @@ const FACETS = [
                 en: 'Prompt adjustments, curation or material replacement were needed.' },
         formal: { pt: 'Moderado', en: 'Moderate' }, icon: 'doc', score: 45 },
       { id: 'high', label: { pt: 'Sim, e o problema persiste', en: 'Yes, and the problem persists' },
-        desc: { pt: 'A ferramenta insiste em repetir padrões que a equipe não quer no material final.',
-                en: 'The tool keeps repeating patterns the team does not want in the final material.' },
+        desc: { pt: 'O padrão indesejado continua no material, ou a correção ficou só na proposta.',
+                en: 'The unwanted pattern is still in the material, or the fix was only proposed.' },
         formal: { pt: 'Alto', en: 'High' }, icon: 'ghost', score: 90 },
-      { id: 'unreported', label: { pt: 'Não avaliamos', en: 'We have not assessed it' },
+      { id: 'recognized', label: { pt: 'Sabemos do risco, mas não avaliamos', en: 'We know the risk but have not assessed it' },
+        desc: { pt: 'O risco foi citado, sem medição nem correção.',
+                en: 'The risk was mentioned, with no measurement or correction.' },
+        formal: { pt: 'Reconhecido, não avaliado', en: 'Acknowledged, not assessed' }, icon: 'half', score: 60 },
+      { id: 'unreported', label: { pt: 'Não tratamos do assunto', en: 'We have not addressed it' },
         desc: { pt: 'Nenhuma conferência sistemática foi feita até agora.',
                 en: 'No systematic review has been done so far.' },
         formal: { pt: 'Não reportado', en: 'Not reported' }, icon: 'question', score: 65, silence: true }
@@ -611,8 +615,8 @@ const FACETS = [
     hint:     { pt: 'No corpus, 19 dos 60 estudos apontam impacto sobre a indústria criativa como principal preocupação ética.',
                 en: 'In the corpus, 19 of 60 studies flag impact on the creative industry as their main ethical concern.' },
     formalName: { pt: 'Impacto no trabalho', en: 'Impact on labour' },
-    help:     { pt: 'Atribuída pelo grau de substituição da tarefa humana. Assistivo: aumenta o profissional. Reconfigurador: desloca competências. Substitutivo: dispensa a função.',
-                en: 'Assigned by the degree of substitution of the human task. Assistive: augments the professional. Reconfiguring: shifts competences. Substitutive: removes the role.' },
+    help:     { pt: 'Pelo grau de substituição da tarefa humana, somente quando o estudo trata do tema. Assistivo: aumenta o profissional. Reconfigurador: desloca competências. Substitutivo: o estudo declara dispensar uma função. Não reportado: o estudo não discute trabalho.',
+                en: 'By the degree of substitution of the human task, only when the study addresses the topic. Assistive: augments the professional. Reconfiguring: shifts competences. Substitutive: the study declares that a role is removed. Not reported: the study does not discuss labour.' },
     options: [
       { id: 'assistive', label: { pt: 'Poupa tempo de quem já faz o trabalho', en: 'It saves time for whoever already does the work' },
         desc: { pt: 'A mesma pessoa segue responsável, com menos etapas repetitivas.',
@@ -625,7 +629,11 @@ const FACETS = [
       { id: 'substitutive', label: { pt: 'Dispensa uma função que existia antes', en: 'It removes a role that existed before' },
         desc: { pt: 'A vaga ou a diária deixa de ser contratada por causa da ferramenta.',
                 en: 'The position or the day rate stops being hired because of the tool.' },
-        formal: { pt: 'Substitutivo', en: 'Substitutive' }, icon: 'minus', score: 95 }
+        formal: { pt: 'Substitutivo', en: 'Substitutive' }, icon: 'minus', score: 95 },
+      { id: 'unreported', label: { pt: 'O tema não foi discutido', en: 'The topic has not been discussed' },
+        desc: { pt: 'Ninguém tratou do efeito sobre o trabalho. Não é o mesmo que não haver efeito.',
+                en: 'Nobody has addressed the effect on work. That is not the same as there being none.' },
+        formal: { pt: 'Não reportado', en: 'Not reported' }, icon: 'question', score: 65, silence: true }
     ]
   },
 
@@ -712,7 +720,10 @@ const VERDICTS = [
     id: 'labor', icon: 'people',
     title: { pt: 'Trabalho da equipe', en: 'Team’s work' },
     level: a => ({ assistive: 'ok', reconfiguring: 'warn', substitutive: 'alert' })[a.labor] || 'warn',
+    textKey: a => (a.labor === 'unreported' ? 'silent' : null),
     body: {
+      silent: { pt: 'O efeito sobre o trabalho da equipe ainda não foi tratado. Isso é silêncio, e não ausência de impacto.',
+                en: 'The effect on the team’s work has not been addressed. That is silence, not absence of impact.' },
       ok:   { pt: 'A ferramenta tira peso das tarefas repetitivas sem deslocar a função. É o arranjo com menor atrito interno e o mais fácil de defender diante da equipe.',
               en: 'The tool takes weight off repetitive tasks without displacing the role. This is the arrangement with the least internal friction and the easiest to defend to the team.' },
       warn: { pt: 'A função muda de natureza: menos execução, mais curadoria e supervisão. É a transformação mais frequente na literatura, e ela exige combinação explícita, não adaptação silenciosa.',
@@ -721,6 +732,8 @@ const VERDICTS = [
               en: 'A role stops being hired because of the tool. Beyond the effect on people, this concentrates in the studio knowledge that used to be distributed across the team.' }
     },
     action: {
+      silent: { pt: 'Converse com quem faz a tarefa hoje e registre o que muda antes de ampliar o uso.',
+                en: 'Talk to whoever does the task today and record what changes before expanding use.' },
       ok:   { pt: 'Meça o tempo economizado e devolva parte dele à etapa criativa, não só ao cronograma.',
               en: 'Measure the time saved and give part of it back to the creative stage, not just to the schedule.' },
       warn: { pt: 'Nomeie a nova atribuição por escrito e ajuste o cachê e a descrição da função à competência que passou a ser exigida.',

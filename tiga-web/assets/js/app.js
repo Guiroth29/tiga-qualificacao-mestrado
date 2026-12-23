@@ -748,14 +748,15 @@
     const name = state.projectName;
     const verdicts = VERDICTS.map(v => {
       const lv = v.level(answers);
+      const key = v.textKey?.(answers) || lv;
       return `<article class="verdict" data-level="${lv}">
         <div class="verdict-top">
           <span class="verdict-ico">${icon(v.icon)}</span>
           <h3>${t(v.title)}</h3>
           <span class="level-pill">${levelLabel(lv)}</span>
         </div>
-        <p class="verdict-body">${t(v.body[lv])}</p>
-        <div class="verdict-action"><strong>${ui('actionLabel')}</strong>${t(v.action[lv])}</div>
+        <p class="verdict-body">${t(v.body[key])}</p>
+        <div class="verdict-action"><strong>${ui('actionLabel')}</strong>${t(v.action[key])}</div>
       </article>`;
     }).join('');
     const recs = RULES.filter(r => r.when(answers, s));
