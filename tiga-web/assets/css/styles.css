@@ -139,10 +139,8 @@
 /* --- Base --------------------------------------------------------------- */
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
-/* Abaixo de 56rem o menu quebra para uma segunda linha e o cabeçalho fica
-   mais alto: a âncora precisa parar mais abaixo para não esconder o título. */
-@media (max-width: 56rem) { html { scroll-padding-top: 8rem; } }
+/* A altura do cabeçalho fixo é medida no app.js: ele pode ter uma ou duas linhas. */
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h, 5rem) + .75rem); }
 
 body {
   margin: 0;
@@ -386,6 +384,7 @@ a:hover { color: var(--accent-hover); }
 .step-head { margin-bottom: var(--sp-6); }
 .step-title { font-size: var(--fs-2xl); margin-block: var(--sp-2) var(--sp-3); }
 .step-lead { color: var(--ink-2); max-width: var(--read); }
+.step-resume { font-size: var(--fs-sm); color: var(--ink-2); }
 
 .qblock {
   border: 1px solid var(--line); background: var(--surface);
@@ -457,14 +456,14 @@ a:hover { color: var(--accent-hover); }
 }
 .text-input::placeholder { color: var(--ink-3); }
 
-.form-error {
+.qblock[data-missing] { border-color: var(--bad); }
+.q-error {
   display: flex; align-items: center; gap: var(--sp-2);
   color: var(--bad); background: var(--bad-soft); border: 1px solid var(--bad);
   border-radius: var(--r-md); padding: var(--sp-3) var(--sp-4); font-size: var(--fs-sm);
-  margin-bottom: var(--sp-4);
+  margin-top: var(--sp-3);
 }
-.form-error[hidden] { display: none; }
-.form-error svg { width: 1.15rem; height: 1.15rem; flex: none; }
+.q-error svg { width: 1.15rem; height: 1.15rem; flex: none; }
 
 .form-nav {
   display: flex; gap: var(--sp-3); align-items: center; flex-wrap: wrap;

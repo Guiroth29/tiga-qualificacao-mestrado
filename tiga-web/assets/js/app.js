@@ -87,7 +87,8 @@
     otherModel: '',
     components: '',
     study: false,
-    error: false
+    error: false,
+    resumed: false
   };
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -463,7 +464,7 @@
   function renderStepper() {
     $('#stepper').innerHTML = STEPS.map(s => {
       const st = s.n < state.step ? 'done' : s.n === state.step ? 'current' : 'todo';
-      return `<li class="stepper-item" data-state="${st}">
+      return `<li class="stepper-item" data-state="${st}"${st === 'current' ? ' aria-current="step"' : ''}>
         <div class="stepper-bar"></div>
         <div class="stepper-label"><span class="stepper-num">${s.n}</span><span class="stepper-text">${t(s.label)}</span></div>
       </li>`;
@@ -513,7 +514,8 @@
         <label class="field-label" for="components">${ui('componentsLabel')}</label>
         <input class="text-input" id="components" value="${escapeAttr(state.components)}" placeholder="${ui('componentsPh')}">
       </div>` : '';
-    return `<fieldset class="qblock">
+    const missing = state.error && !answered(facet);
+    return `<fieldset class="qblock"${missing ? ` data-missing aria-describedby="err-${facet.id}"` : ''}>
       <legend class="sr-only">${t(ask.question)}</legend>
       <div class="q-head">
         <span class="q-icon">${icon(facet.icon)}</span>
@@ -529,6 +531,7 @@
           </div>
         </div>
       </div>
+      ${missing ? `<p class="q-error" id="err-${facet.id}">${icon('alert')}<span>${ui('required')}</span></p>` : ''}
       <div class="opts" data-cols="${cols}">
         ${facet.ranked ? rankedBlock(facet) : facet.gate ? gatedBlock(facet) : facet.options.map(o => optionCard(facet, o)).join('')}
         ${other}
@@ -568,29 +571,41 @@
         <h1 class="step-title">${t(titles[state.step])}</h1>
         <p class="step-lead">${t(leads[state.step])}</p>
         <p class="expert-note">${ui('expertNudge')}</p>
+        ${state.resumed ? `<p class="step-resume">${ui('resumed')} <button type="button" class="btn btn-quiet" data-restart>${ui('restart')}</button></p>` : ''}
       </header>
-      <div class="form-error" id="form-error" hidden>${icon('alert')}<span>${ui('required')}</span></div>
       ${studyField}
       ${nameField}
       ${facets.map(questionBlock).join('')}
       <div class="form-nav">
-        <button type="button" class="btn btn-ghost" data-back ${state.step === 1 ? 'disabled' : ''}>${ui('back')}</button>
+        <button type="button" class="btn btn-ghost" data-back>${ui('back')}</button>
         <span class="spacer"></span>
         <button type="button" class="btn btn-primary" data-next>${last ? ui('seeResult') : ui('next')}</button>
       </div>`;
-    if (state.error) {
-      const err = $('#form-error');
-      err.hidden = false;
-      err.scrollIntoView({ block: 'nearest' });
-    }
   }
 
-  function stepValid() {
-    return facetsFor(state.step).every(f => {
-      if (!f.required) return true;
-      const v = selected(f);
-      return f.multi ? v.length > 0 : !!v;
-    });
+  function answered(facet) { return !facet.required || selected(facet).length > 0; }
+  function stepValid(step) { return facetsFor(step).every(answered); }
+  function hasAnswers(answers) { return Object.values(answers).some(v => v.length > 0); }
+
+  /* Retoma do primeiro passo incompleto; com tudo respondido, volta ao início. */
+  function startForm() {
+    state.resumed = hasAnswers(state.answers);
+    state.step = FORM_STEPS.find(n => !stepValid(n)) || 1;
+    showView('form');
+  }
+  function goStep(n) {
+    state.step = n;
+    state.resumed = false;
+    showView('form');
+  }
+
+  /* Leva até a primeira pergunta sem resposta, em vez de avisar longe dela. */
+  function showMissing() {
+    state.error = true;
+    renderForm();
+    const block = $('.qblock[data-missing]');
+    block.scrollIntoView({ block: 'start' });
+    $('.opt-input', block)?.focus({ preventScroll: true });
   }
 
   /* --- Result ---------------------------------------------------------- */
@@ -937,9 +952,9 @@
     if (opts.silent) return;
     const target = hash ? document.getElementById(hash) : $('#main');
     const el = target || $('#main');
-    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
-    moveFocus(el);
+    const smooth = hash && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: smooth ? 'smooth' : 'instant', block: 'start' });
+    moveFocus(hash ? el : $(`#view-${name}`));
   }
 
   /* Leva o foco para o primeiro título da tela aberta, sem deixar um
@@ -970,9 +985,8 @@
     state.projectName = '';
     state.otherModel = '';
     state.components = '';
-    state.step = 1;
     persist();
-    showView('form');
+    goStep(1);
   }
 
   async function copySheet() {
@@ -991,7 +1005,7 @@
   function rerender(input) {
     const sel = `input[name="${input.name}"][value="${input.value}"]`;
     renderForm();
-    $(sel)?.focus();
+    $(sel)?.focus({ preventScroll: true });
   }
 
   function bind() {
@@ -1001,6 +1015,7 @@
     document.addEventListener('click', e => {
       const go = e.target.closest('[data-go]');
       if (go) {
+        if (go.dataset.go === 'form') { startForm(); return; }
         showView(go.dataset.go, go.dataset.hash);
         return;
       }
@@ -1022,18 +1037,17 @@
         return;
       }
       if (e.target.closest('[data-next]')) {
-        if (!stepValid()) { state.error = true; renderForm(); return; }
-        state.error = false;
-        if (state.step < 4) { state.step += 1; renderForm(); $('#form-root').scrollIntoView({ block: 'start' }); }
-        else { state.step = 5; showView('result'); }
+        if (!stepValid(state.step)) showMissing();
+        else if (state.step < 4) goStep(state.step + 1);
+        else showView('result');
         return;
       }
       if (e.target.closest('[data-back]')) {
-        if (state.step > 1) { state.step -= 1; state.error = false; renderForm(); }
+        if (state.step > 1) goStep(state.step - 1);
         else showView('home');
         return;
       }
-      if (e.target.closest('[data-edit]')) { state.step = 1; showView('form'); return; }
+      if (e.target.closest('[data-edit]')) { goStep(1); return; }
       if (e.target.closest('[data-restart]')) { restart(); return; }
       if (e.target.closest('[data-copy]')) { copySheet(); return; }
       if (e.target.closest('[data-csv]')) { downloadCsv(); return; }
@@ -1084,11 +1098,13 @@
           rerender(input);
         } else {
           setAnswer(facet, input.value, input.checked);
-          if (facet.multi && facet.options.some(o => o.exclusive)) rerender(input);
+          const block = input.closest('.qblock');
+          if (answered(facet) && block.hasAttribute('data-missing')) {
+            block.removeAttribute('data-missing');
+            block.removeAttribute('aria-describedby');
+            $('.q-error', block).remove();
+          }
         }
-        state.error = false;
-        const err = $('#form-error');
-        if (err) err.hidden = true;
       }
     });
 
@@ -1106,6 +1122,10 @@
         persist();
       }
     });
+
+    new ResizeObserver(([entry]) => {
+      document.documentElement.style.setProperty('--header-h', `${entry.target.offsetHeight}px`);
+    }).observe($('.app-header'));
 
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
       if (state.theme === 'system') applyTheme();
