@@ -379,6 +379,8 @@ html[data-scrolled] .app-header::before { opacity: 1; }
 .btn-primary:hover { background: var(--accent-hover); color: var(--accent-ink); box-shadow: var(--shadow-md); }
 .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line-strong); }
 .btn-ghost:hover { background: var(--surface); color: var(--ink); border-color: var(--ink-3); }
+.btn-danger, .btn-danger:hover { background: var(--bad); color: var(--surface); }
+.btn-danger:hover { filter: brightness(.92); }
 .btn-quiet { background: none; border: 0; color: var(--ink-2); padding: .6rem .5rem; }
 .btn-quiet:hover { color: var(--ink); text-decoration: underline; }
 .btn[hidden] { display: none; }
@@ -813,6 +815,18 @@ html[data-gloss] .gloss-sheet { transform: none; }
 }
 .term:is(:hover, :focus-visible) { color: var(--accent); background: var(--accent-soft); text-decoration: underline solid var(--accent) 1px; }
 
+
+/* --- Pergunta dentro da página ------------------------------------------ */
+.ask {
+  width: min(28rem, calc(100vw - 2 * var(--gutter))); padding: var(--sp-5); box-sizing: border-box;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-lg);
+}
+.ask[open] { animation: ask .24s var(--ease); }
+.ask::backdrop { background: rgba(6, 16, 20, .5); animation: fade .24s; }
+.ask p { font-size: var(--fs-md); overflow-wrap: anywhere; }
+.ask-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-3); margin-top: var(--sp-5); }
+@keyframes ask { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+@keyframes fade { from { opacity: 0; } }
 
 /* --- Sobre --------------------------------------------------------------- */
 .about { max-width: var(--read); display: grid; gap: var(--sp-4); }
