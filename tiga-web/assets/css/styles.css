@@ -386,6 +386,17 @@ html[data-scrolled] .app-header::before { opacity: 1; }
   .acct-label { display: none; }
   .acct-btn { padding: 0; width: 2.75rem; }
 }
+/* Só o G não diz que dali se entra na conta: a palavra curta fica junto. */
+.acct-short { display: none; white-space: nowrap; font-size: var(--fs-sm); font-weight: 600; }
+@container page (max-width: 60rem) {
+  .app-header .wrap:has(.acct-btn) .acct-btn:has(.acct-short):not([hidden]) { width: auto; padding-inline: .5rem; gap: .375rem; }
+  .acct-short { display: inline; }
+}
+@container page (max-width: 22rem) {
+  .app-header .wrap, .app-header .ctl-group { column-gap: var(--sp-1); }
+  .app-header .brand-name { font-size: var(--fs-base); }
+  .app-header .wrap:has(.acct-btn) .acct-btn:has(.acct-short):not([hidden]) { padding-inline: .25rem; gap: .25rem; }
+}
 .link-btn {
   background: none; border: 0; padding: var(--sp-2) 0; cursor: pointer;
   font: inherit; font-size: var(--fs-sm); color: var(--accent); text-decoration: underline; text-underline-offset: 2px;
