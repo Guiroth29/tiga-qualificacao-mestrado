@@ -984,6 +984,7 @@ html[data-expert="on"] .expert-only { display: revert !important; }
 html[data-expert="on"] .expert-only.tag { display: inline-block !important; }
 html[data-expert="on"] .expert-only.opt-foot { display: flex !important; }
 html[data-expert="on"] p.expert-only { display: block !important; }
+html[data-expert="on"] p.dim-chip { display: inline-flex !important; }
 
 /* --- Impressão ---------------------------------------------------------- */
 @media print {

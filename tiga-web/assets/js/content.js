@@ -25,9 +25,9 @@ const UI = {
   expertOn:     { pt: 'Mostrar termos técnicos',               en: 'Show technical terms' },
   expertShort:  { pt: 'Técnico',                                en: 'Technical' },
   silenceLead:  { pt: 'Responda pelo que acontece hoje. “Ainda não discutimos” também é resposta: a ficha mostra o que falta conversar.', en: 'Answer for how things are today. “Not discussed yet” is also an answer: the sheet shows what is left to talk about.' },
-  expertNudge:  { pt: 'Modo técnico ligado: cada pergunta mostra o termo formal e a subquestão do mapeamento que a originou.', en: 'Technical mode on: each question shows its formal term and the mapping sub-question it came from.' },
-  expertHint:   { pt: 'Exibe o nome formal de cada categoria e a subquestão de origem no mapeamento.',
-                  en: 'Shows the formal name of each category and its source sub-question in the mapping.' },
+  expertNudge:  { pt: 'Termos técnicos à mostra: cada pergunta traz o nome acadêmico, a regra de classificação e a pergunta da pesquisa (SQ) de onde ela veio. Nada disso é preciso para responder.', en: 'Technical terms shown: each question brings its academic name, the classification rule and the research question (SQ) it came from. None of it is needed to answer.' },
+  expertHint:   { pt: 'Para quem é da pesquisa: mostra o nome acadêmico e a origem de cada pergunta. Não é preciso para responder.',
+                  en: 'For researchers: shows the academic name and the source of each question. Not needed to answer.' },
 
   heroTitle:    { pt: 'Ficha técnica de uso de IA',            en: 'AI usage spec sheet' },
   heroLead:     { pt: 'Você usa IA que cria texto, imagem, som ou vídeo no seu filme, série, clipe ou peça publicitária? Responda a algumas perguntas e receba uma ficha com os pontos de atenção e o que fazer sobre cada um. Não é preciso entender de IA nem de cinema.', en: 'Do you use AI that creates text, image, sound or video in your film, series, music video or ad? Answer a few questions and get a sheet with the points that need attention and what to do about each one. You do not need to know about AI or filmmaking.' },
@@ -38,10 +38,13 @@ const UI = {
   heroTime:     { pt: 'Leva cerca de 4 minutos para classificar o seu projeto/ferramenta/artigo', en: 'Takes about 4 minutes to classify your project/tool/paper' },
 
   sampleLabel:  { pt: 'Exemplo com um estudo real', en: 'Example from a real study' },
-  sampleNote:   { pt: 'O resultado do seu projeto terá este formato.', en: 'Your project’s result will look like this.' },
+  sampleNote:   { pt: 'De 0 a 100: quanto maior, mais cuidado o uso pede. Sua ficha terá este formato.', en: 'From 0 to 100: the higher, the more care the use calls for. Your sheet will look like this.' },
+  sampleStage:  { pt: 'Etapa', en: 'Stage' },
+  sampleRole:   { pt: 'Papel da IA', en: 'Role of the AI' },
+  sampleOutput: { pt: 'Entrega', en: 'Delivers' },
 
   howTitle:     { pt: 'Como funciona',                         en: 'How it works' },
-  howLead:      { pt: 'São os cinco passos do protocolo da taxonomia, na ordem em que as decisões de produção acontecem.', en: 'These are the five steps of the taxonomy’s protocol, in the order production decisions happen.' },
+  howLead:      { pt: 'Quatro passos de perguntas de marcar e, no quinto, a ficha pronta.', en: 'Four steps of tick-box questions and, in the fifth, the finished sheet.' },
   whatIsTitle:  { pt: 'O que é uma taxonomia', en: 'What a taxonomy is' },
   whatIsBody:   { pt: 'Uma ficha técnica padronizada. Como os campos são sempre os mesmos, dá para comparar dois projetos, dois estudos ou duas ferramentas lado a lado.', en: 'A standardised spec sheet. Because the fields are always the same, you can compare two projects, two studies or two tools side by side.' },
 
@@ -59,8 +62,11 @@ const UI = {
   progress:     { pt: 'Progresso do formulário',               en: 'Form progress' },
 
   projectName:  { pt: 'Nome do projeto, do estudo ou da ferramenta', en: 'Project, study or tool name' },
-  projectPh:    { pt: 'Ex.: curta “Maré Alta”, piloto da série, campanha de verão',
-                  en: 'e.g. “High Tide” short film, series pilot, summer campaign' },
+  projectNameMine:  { pt: 'Nome do projeto ou da ferramenta',  en: 'Project or tool name' },
+  projectNameStudy: { pt: 'Título do estudo',                  en: 'Study title' },
+  projectPh:    { pt: 'Ex.: curta “Maré Alta”, campanha de verão',
+                  en: 'e.g. “High Tide” short film, summer campaign' },
+  projectPhStudy: { pt: 'Ex.: MagicVFX',                       en: 'e.g. MagicVFX' },
   otherPh:      { pt: 'Ex.: Adobe Firefly, ElevenLabs, Suno',  en: 'e.g. Adobe Firefly, ElevenLabs, Suno' },
 
   resultEyebrow:{ pt: 'Ficha de integração',                   en: 'Integration sheet' },
@@ -141,9 +147,9 @@ const UI = {
   no:           { pt: 'Não',                                    en: 'No' },
   subjectQ:        { pt: 'O que você está classificando?',         en: 'What are you classifying?' },
   subjectProject:  { pt: 'Um projeto meu',                         en: 'A project of mine' },
-  subjectProjectD: { pt: 'Filme, série, clipe, peça publicitária ou animação.', en: 'Film, series, music video, ad or animation.' },
+  subjectProjectD: { pt: 'Filme, série, clipe, publicidade ou animação, ou uma ferramenta de IA que você usa neles.', en: 'Film, series, music video, ad or animation, or an AI tool you use in them.' },
   subjectStudy:    { pt: 'Um estudo (artigo)',                     en: 'A study (paper)' },
-  subjectStudyD:   { pt: 'Responda pelo que o artigo relata. O que ele não diz fica como não discutido.', en: 'Answer from what the paper reports. What it does not say counts as not discussed.' },
+  subjectStudyD:   { pt: 'Um texto científico sobre IA no audiovisual. Tenha o artigo à mão e responda só pelo que ele diz.', en: 'A scientific text about AI in audiovisual work. Keep the paper at hand and answer only from what it says.' },
   csvSheet:     { pt: 'Baixar em CSV',                         en: 'Download as CSV' },
   xlsxSheet:    { pt: 'Baixar em Excel',                       en: 'Download as Excel' },
   getOne:       { pt: 'Baixar',                                en: 'Download' },
@@ -154,6 +160,7 @@ const UI = {
   componentsField: { pt: 'Outros componentes: programas que ajudam, mas não criam o material', en: 'Other components: programs that help but do not create the material' },
   componentsPh: { pt: 'Ex.: Blender, ControlNet, CLIP',        en: 'e.g. Blender, ControlNet, CLIP' },
   restartConfirm:{ pt: 'Apagar as respostas e começar de novo?', en: 'Clear the answers and start over?' },
+  newConfirm:   { pt: 'Você tem respostas que ainda não guardou. Começar uma nova classificação apaga essas respostas.', en: 'You have answers you have not saved yet. Starting a new classification deletes them.' },
   adoptConfirm: { pt: 'Isto substitui as respostas que você tinha em andamento. Continuar?', en: 'This replaces the answers you had in progress. Continue?' },
   histFail:     { pt: 'O navegador não permitiu guardar a ficha.', en: 'The browser did not allow saving the sheet.' },
 
@@ -162,7 +169,6 @@ const UI = {
   histLead:     { pt: 'Ficam guardadas só neste navegador. Se você limpar os dados do site, a lista some: baixe uma cópia para garantir.', en: 'They are kept only in this browser. Clearing the site’s data deletes the list, so download a copy to be safe.' },
   histEmpty:    { pt: 'Nenhuma ficha guardada ainda. No fim da classificação, use “Guardar neste navegador”.', en: 'No sheet saved yet. When you finish classifying, use “Save in this browser”.' },
   histSave:     { pt: 'Guardar neste navegador', en: 'Save in this browser' },
-  newConfirm:   { pt: 'Você tem respostas que ainda não guardou. Começar uma nova classificação apaga essas respostas.', en: 'You have answers you have not saved yet. Starting a new classification deletes them.' },
   histUpdate:   { pt: 'Salvar alterações',                     en: 'Save changes' },
   histSaveNew:  { pt: 'Salvar como nova',                      en: 'Save as new' },
   histEdit:     { pt: 'Editar respostas',                      en: 'Edit answers' },
@@ -214,26 +220,26 @@ const HOW_STEPS = [
   {
     n: '2', icon: 'steering',
     title: { pt: 'Quem decide', en: 'Who decides' },
-    body:  { pt: 'O grau de autonomia da ferramenta, a resposta que mais muda o resultado.',
-             en: 'The tool’s degree of autonomy, the answer that changes the result the most.' }
+    body:  { pt: 'Você diz se a ferramenta só ajuda, cria junto ou decide sozinha. É o que mais muda o resultado.',
+             en: 'You say whether the tool only helps, creates with you or decides alone. It changes the result the most.' }
   },
   {
     n: '3', icon: 'chip',
     title: { pt: 'O que a ferramenta exige', en: 'What the tool demands' },
-    body:  { pt: 'Tecnologia, modelo, tipo de saída, onde processa e o gargalo que mais atrapalha.',
-             en: 'Technology, model, output type, where it processes and the bottleneck that hurts the most.' }
+    body:  { pt: 'Que tecnologia ela usa, o que ela entrega, onde roda e o que mais atrapalha.',
+             en: 'Which technology it uses, what it delivers, where it runs and what gets in the way the most.' }
   },
   {
     n: '4', icon: 'balance',
-    title: { pt: 'O que isso custa', en: 'What that costs' },
-    body:  { pt: 'Autoria, viés, trabalho da equipe, repetição do processo e aviso ao público.',
-             en: 'Authorship, bias, the team’s work, repeatability and telling the audience.' }
+    title: { pt: 'Quem isso afeta', en: 'Who it affects' },
+    body:  { pt: 'Autoria, estereótipos, trabalho da equipe, chance de repetir o processo e aviso ao público.',
+             en: 'Authorship, stereotypes, the team’s work, the chance to repeat the process and telling the audience.' }
   },
   {
     n: '5', icon: 'doc',
     title: { pt: 'Ler a ficha', en: 'Read the sheet' },
-    body:  { pt: 'O perfil operacional, técnico e de risco, e o que fazer sobre cada ponto.',
-             en: 'The operational, technical and risk profile, and what to do about each point.' }
+    body:  { pt: 'Três números, os temas que pedem cuidado e o que fazer sobre cada um.',
+             en: 'Three scores, the topics that call for care and what to do about each one.' }
   }
 ];
 
