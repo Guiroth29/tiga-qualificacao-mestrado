@@ -18,6 +18,7 @@ const UI = {
   paperLink:    { pt: 'Artigo publicado (DOI)',                en: 'Published paper (DOI)' },
   navContact:   { pt: 'Contato',                               en: 'Contact' },
   menuOpen:     { pt: 'Abrir menu', en: 'Open menu' },
+  glossCardClose: { pt: 'Fechar explicação', en: 'Close explanation' },
   menuClose:    { pt: 'Fechar menu', en: 'Close menu' },
   navSections:  { pt: 'Seções',                                en: 'Sections' },
   langGroup:    { pt: 'Idioma',                                en: 'Language' },
