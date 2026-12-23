@@ -1685,7 +1685,7 @@
         .sort((x, y) => rank[x.level] - rank[y.level])
     ].slice(0, 3);
     const todoHTML = todo.length
-      ? `<ol class="todo">${todo.map(x => `<li data-level="${x.level}"><strong>${t(x.title)}</strong><span>${t(x.text)}</span></li>`).join('')}</ol>`
+      ? `<ol class="todo">${todo.map(x => `<li data-level="${x.level}"><div class="todo-row"><strong>${t(x.title)}</strong><span class="level-pill">${levelLabel(x.level)}</span></div><span>${t(x.text)}</span></li>`).join('')}</ol>`
       : `<p class="rec-empty">${ui('todoNone')}</p>`;
     const formal = key => `<small class="formal-name expert-only">${ui(key)}</small>`;
 

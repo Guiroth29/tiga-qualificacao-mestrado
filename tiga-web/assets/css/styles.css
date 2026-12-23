@@ -1302,3 +1302,7 @@ main { flex: 1 0 auto; }
 .formal-name { color: var(--ink-3); }
 .q-auto { color: var(--accent); }
 @media print { .result-more > summary { display: none; } }
+
+.todo-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.todo li[data-level="alert"] .level-pill { color: var(--bad); border-color: var(--bad); background: var(--bad-soft); }
+.todo li[data-level="warn"] .level-pill { color: var(--warn); border-color: var(--warn); background: var(--warn-soft); }
