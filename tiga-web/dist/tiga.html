@@ -924,6 +924,9 @@ html[data-expert="on"] .expert-note { display: block; }
 .sheet-sq { margin-inline-start: var(--sp-2); }
 html[data-expert="on"] .sheet-k { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 
+.opts-title { grid-column: 1 / -1; margin: .5rem 0 0; }
+.study-field { margin: 0 0 1.25rem; }
+
 </style>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230C1A20'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Archivo,sans-serif' font-size='11' font-weight='800' fill='%23EDF1F2'%3ETIGA%3C/text%3E%3C/svg%3E">
 </head>
@@ -1064,7 +1067,7 @@ html[data-expert="on"] .sheet-k { display: flex; flex-wrap: wrap; align-items: c
 /* =========================================================================
    TIGA: conteúdo bilíngue e definição da taxonomia
    Taxonomia de Integração da IA Generativa no Audiovisual Não Interativo
-   Base empírica: MSL com 60 estudos primários (IEEE Xplore + ACM DL, 2023-2025)
+   Base empírica: MSL com 60 estudos primários (IEEE Xplore + ACM DL, janela de busca 2022 a 2025)
    ========================================================================= */
 
 /* --- Textos de interface ------------------------------------------------ */
@@ -1220,6 +1223,16 @@ const UI = {
   homeHow:      { pt: 'Cinco passos',                          en: 'Five steps' },
   formTitle:    { pt: 'Classificar projeto',                   en: 'Classify a project' },
   otherLabel:   { pt: 'Outro modelo ou ferramenta',            en: 'Another model or tool' },
+  mainLabel:    { pt: 'Problema principal',                    en: 'Main problem' },
+  secondLabel:  { pt: 'Problema secundário (opcional)',        en: 'Secondary problem (optional)' },
+  noSecond:     { pt: 'Nenhum',                                en: 'None' },
+  yes:          { pt: 'Sim',                                    en: 'Yes' },
+  no:           { pt: 'Não',                                    en: 'No' },
+  studyMode:    { pt: 'Estou classificando um estudo (artigo), e não um projeto meu', en: 'I am classifying a study (paper), not a project of mine' },
+  studyNote:    { pt: 'Nas alternativas, leia “eu” ou “a equipe” como quem o estudo descreve. O que o artigo não diz fica como não discutido.', en: 'In the options, read “I” or “the team” as whoever the study describes. What the paper does not say counts as not discussed.' },
+  csvSheet:     { pt: 'Baixar em tabela (CSV)',                 en: 'Download as table (CSV)' },
+  componentsLabel: { pt: 'Outros componentes (não entram na faceta)', en: 'Other components (not part of the facet)' },
+  componentsPh: { pt: 'Ex.: ControlNet, MiniLM, Blender',      en: 'e.g. ControlNet, MiniLM, Blender' },
   restartConfirm:{ pt: 'Apagar as respostas e começar de novo?', en: 'Clear the answers and start over?' },
   close:        { pt: 'Fechar',                                en: 'Close' },
 
@@ -1309,12 +1322,12 @@ const ABOUT = {
     en: 'The purpose is not to grade the quality of the piece. It is to fill in the same fields every time (stage, autonomy, technique and risk) so that two projects, two studies or two tools can be compared side by side. At the end, the sheet shows how much care that setup demands around authorship, labour, reproducibility and disclosure to the audience.'
   },
   p2: {
-    pt: 'A estrutura veio de um mapeamento sistemático da literatura com 60 estudos primários recuperados na IEEE Xplore e na ACM Digital Library, publicados entre 2023 e abril de 2025. Cada pergunta desta ficha corresponde a uma faceta da taxonomia, e cada faceta rastreia uma subquestão daquele mapeamento.',
-    en: 'The structure comes from a systematic mapping of the literature with 60 primary studies retrieved from IEEE Xplore and the ACM Digital Library, published between 2023 and April 2025. Each question on this sheet corresponds to a facet of the taxonomy, and each facet traces back to a sub-question in that mapping.'
+    pt: 'A estrutura veio de um mapeamento sistemático da literatura com 60 estudos primários recuperados na IEEE Xplore e na ACM Digital Library, numa busca que cobriu publicações de 2022 a 2025 (de 1º de janeiro de 2022 até a exportação, em 26 de abril de 2025). Nenhum estudo de 2022 passou pelos critérios de seleção, e 2025 entra só em parte. Cada pergunta desta ficha corresponde a uma faceta da taxonomia, e cada faceta rastreia uma subquestão daquele mapeamento.',
+    en: 'The structure comes from a systematic mapping of the literature with 60 primary studies retrieved from IEEE Xplore and the ACM Digital Library, in a search covering publications from 2022 to 2025 (from 1 January 2022 up to the export on 26 April 2025). No 2022 study met the selection criteria, and 2025 is only partially covered. Each question on this sheet corresponds to a facet of the taxonomy, and each facet traces back to a sub-question in that mapping.'
   },
   p3: {
-    pt: 'Esta é a versão preliminar do artefato, em desenvolvimento no mestrado em Informática da Universidade Federal do Paraná (PPGInf/UFPR). A validação por painel de especialistas e por concordância entre avaliadores ainda está em curso. Use-a como mapa de prontidão, não como laudo definitivo.',
-    en: 'This is the preliminary version of the artifact, under development in the Master’s in Computer Science at the Federal University of Paraná (PPGInf/UFPR). Validation by an expert panel and by inter-rater agreement is still underway. Use it as a readiness map, not as a definitive report.'
+    pt: 'Esta é a versão preliminar do artefato, com a rubrica v2 (revisada após o primeiro experimento), em desenvolvimento no mestrado em Informática da Universidade Federal do Paraná (PPGInf/UFPR). A validação por painel de especialistas e por concordância entre avaliadores ainda está em curso. Use-a como mapa de prontidão, não como laudo definitivo.',
+    en: 'This is the preliminary version of the artifact, with rubric v2 (revised after the first experiment), under development in the Master’s in Computer Science at the Federal University of Paraná (PPGInf/UFPR). Validation by an expert panel and by inter-rater agreement is still underway. Use it as a readiness map, not as a definitive report.'
   },
   author: {
     pt: 'Pesquisa de Guilherme de Queiroz Lima Roth. Orientação de Natasha Malveira Costa Valentim. Coorientação de Rafael de Andrade de Pereira.',
@@ -1336,18 +1349,18 @@ const FACETS = [
     hint:     { pt: 'Marque todas as fases em que a ferramenta é usada.',
                 en: 'Tick every phase where the tool is used.' },
     formalName: { pt: 'Etapa do pipeline', en: 'Pipeline stage' },
-    help:     { pt: 'Atribuída pela fase em que a saída da ferramenta é efetivamente utilizada. Admite mais de um valor.',
-                en: 'Assigned by the phase in which the tool’s output is actually used. Accepts more than one value.' },
+    help:     { pt: 'Em estudos, pela tarefa que o próprio estudo diz substituir ou apoiar, com todas as declaradas marcadas. Se o estudo só traz aplicações genéricas, pela fase em que a saída gerada entra no pipeline. Admite mais de um valor.',
+                en: 'In studies, by the task the study itself says it replaces or supports, ticking every declared one. If the study only gives generic applications, by the phase in which the generated output enters the pipeline. Accepts more than one value.' },
     options: [
       { id: 'pre',  label: { pt: 'Pré-produção', en: 'Pre-production' },
         desc: { pt: 'Roteiro, concept art, storyboard, animatic, pesquisa visual.',
                 en: 'Script, concept art, storyboard, animatic, visual research.' }, icon: 'pencil' },
       { id: 'prod', label: { pt: 'Produção', en: 'Production' },
-        desc: { pt: 'Filmagem, captação, animação dos personagens, iluminação.',
-                en: 'Shooting, capture, character animation, lighting.' }, icon: 'camera' },
+        desc: { pt: 'Filmagem, captação, iluminação e criação do movimento dos personagens.',
+                en: 'Shooting, capture, lighting and creating character movement.' }, icon: 'camera' },
       { id: 'post', label: { pt: 'Pós-produção', en: 'Post-production' },
-        desc: { pt: 'Montagem, efeitos visuais, cor, som, dublagem, finalização.',
-                en: 'Editing, VFX, colour, sound, dubbing, finishing.' }, icon: 'layers' }
+        desc: { pt: 'Montagem, efeitos visuais, cor, som, dublagem (inclusive o ajuste da boca à nova fala), finalização.',
+                en: 'Editing, VFX, colour, sound, dubbing (including matching lips to the new line), finishing.' }, icon: 'layers' }
     ]
   },
 
@@ -1450,11 +1463,11 @@ const FACETS = [
     icon: 'box', allowOther: true,
     question: { pt: 'Qual ferramenta ou modelo você usa?',
                 en: 'Which tool or model do you use?' },
-    hint:     { pt: 'Marque quantas usar. Isso define o quanto você depende de fornecedores externos.',
-                en: 'Tick as many as you use. This defines how much you depend on outside vendors.' },
+    hint:     { pt: 'Marque só os modelos que geram o material. Versões contam como a mesma família (SDXL é Stable Diffusion). Apoios como ControlNet ou Blender vão em outros componentes.',
+                en: 'Tick only the models that generate the material. Versions count as the same family (SDXL is Stable Diffusion). Helpers such as ControlNet or Blender go under other components.' },
     formalName: { pt: 'Modelo base', en: 'Base model' },
-    help:     { pt: 'Atribuída pelos modelos nominais empregados. Registrar todos quando houver orquestração de vários modelos. Distingue regime de acesso aberto e fechado.',
-                en: 'Assigned by the nominal models employed. Record all of them when several models are orchestrated. Distinguishes open and closed access regimes.' },
+    help:     { pt: 'Pelos modelos generativos que produzem a saída, no nível de família (SDXL conta como Stable Diffusion). Registrar todos quando houver orquestração de vários modelos generativos. Módulos de condicionamento (ControlNet), modelos auxiliares (MiniLM) e ferramentas não generativas (Blender) ficam fora da faceta, em outros componentes.',
+                en: 'By the generative models that produce the output, at family level (SDXL counts as Stable Diffusion). Record all of them when several generative models are orchestrated. Conditioning modules (ControlNet), auxiliary models (MiniLM) and non-generative tools (Blender) stay out of the facet, under other components.' },
     options: [
       { id: 'sd', label: { pt: 'Stable Diffusion', en: 'Stable Diffusion' },
         desc: { pt: 'Código e pesos abertos: dá para inspecionar, ajustar e rodar por conta própria.',
@@ -1552,23 +1565,23 @@ const FACETS = [
   },
 
   {
-    id: 'bottleneck', dim: 'technical', sq: 'SQ6', step: 3, multi: true, required: true,
+    id: 'bottleneck', dim: 'technical', sq: 'SQ6', step: 3, multi: true, required: true, ranked: true,
     icon: 'alert',
     question: { pt: 'Qual é o maior problema que você enfrenta com a ferramenta?',
                 en: 'What is the biggest problem you face with the tool?' },
-    hint:     { pt: 'Marque o que realmente atrapalha o seu trabalho.',
-                en: 'Tick what actually gets in the way of your work.' },
+    hint:     { pt: 'Escolha o problema principal e, se houver, um secundário.',
+                en: 'Pick the main problem and, if there is one, a secondary one.' },
     formalName: { pt: 'Gargalo dominante', en: 'Dominant bottleneck' },
-    help:     { pt: 'Atribuída pelos desafios técnicos mais citados. Admite mais de um valor. A coerência temporal é o obstáculo nomeado dominante do corpus.',
-                en: 'Assigned by the most cited technical challenges. Accepts more than one value. Temporal coherence is the corpus’s dominant named obstacle.' },
+    help:     { pt: 'Um gargalo principal, tomado da seção de limitações do estudo, e no máximo um secundário. Estabilidade do sistema vale apenas para falha de execução ou de controle, distinta da variabilidade da saída.',
+                en: 'One main bottleneck, taken from the study’s limitations section, and at most one secondary. System stability applies only to execution or control failure, distinct from output variability.' },
     options: [
       { id: 'temporal', label: { pt: 'A imagem não se mantém igual entre um quadro e outro', en: 'The image does not hold from one frame to the next' },
         desc: { pt: 'O rosto muda, a camisa listrada troca o número de listras, a luz pisca. A indústria chama isso de cintilação.',
                 en: 'The face changes, the striped shirt swaps its number of stripes, the light flickers. The industry calls it flickering.' },
         formal: { pt: 'Coerência temporal', en: 'Temporal coherence' }, corpus: 16, icon: 'flicker', score: 85 },
-      { id: 'stability', label: { pt: 'O resultado é imprevisível', en: 'The result is unpredictable' },
-        desc: { pt: 'O mesmo comando devolve coisas muito diferentes a cada tentativa.',
-                en: 'The same command returns very different things on each attempt.' },
+      { id: 'stability', label: { pt: 'A ferramenta falha ou não obedece', en: 'The tool fails or does not obey' },
+        desc: { pt: 'Trava, dá erro ou ignora o controle que você deu. Só variar o resultado a cada tentativa não conta aqui.',
+                en: 'It crashes, errors out or ignores the control you gave. Results merely varying between attempts does not count here.' },
         formal: { pt: 'Estabilidade do sistema', en: 'System stability' }, corpus: 7, icon: 'dice', score: 65 },
       { id: 'latency', label: { pt: 'Demora demais', en: 'It takes too long' },
         desc: { pt: 'Cada tentativa leva tempo o bastante para atrapalhar o cronograma.',
@@ -1599,14 +1612,16 @@ const FACETS = [
 
   {
     id: 'authorship', dim: 'risk', sq: 'SQ7', step: 4, multi: false, required: true,
+    gate: { value: 'unreported',
+            question: { pt: 'Autoria ou crédito chegou a ser discutido?', en: 'Has authorship or credit been discussed at all?' } },
     icon: 'signature',
     question: { pt: 'Como fica a autoria do que a ferramenta produz?',
                 en: 'What happens to the authorship of what the tool produces?' },
     hint:     { pt: 'Autoria é a segunda preocupação ética mais frequente do corpus: aparece em 17 dos 60 estudos.',
                 en: 'Authorship is the corpus’s second most frequent ethical concern: it appears in 17 of the 60 studies.' },
     formalName: { pt: 'Autoria e autenticidade', en: 'Authorship and authenticity' },
-    help:     { pt: 'Baixo: autoria humana clara, sem preocupação reportada. Moderado: tema discutido, com salvaguarda de autoria. Alto: geração autônoma sem atribuição clara. Não reportado: ausência de menção.',
-                en: 'Low: clear human authorship, no reported concern. Moderate: topic discussed, with an authorship safeguard. High: autonomous generation with no clear attribution. Not reported: no mention.' },
+    help:     { pt: 'Primeiro passo: se o estudo não discute autoria nem crédito, não reportado, mesmo havendo controle humano claro. Se discute: baixo, autoria humana clara, sem preocupação reportada; moderado, tema discutido, com salvaguarda de autoria; alto, geração autônoma sem atribuição clara.',
+                en: 'First step: if the study discusses neither authorship nor credit, not reported, even with clear human control. If it does: low, clear human authorship, no reported concern; moderate, discussed with an authorship safeguard; high, autonomous generation with no clear attribution.' },
     options: [
       { id: 'low', label: { pt: 'A autoria é claramente das pessoas da equipe', en: 'Authorship clearly belongs to the team' },
         desc: { pt: 'A ferramenta executa, mas o que vale é a decisão de quem assina.',
@@ -1635,8 +1650,8 @@ const FACETS = [
     hint:     { pt: 'Representação de pessoas, corpos, sotaques, cenários e profissões nas imagens geradas.',
                 en: 'Representation of people, bodies, accents, settings and occupations in the generated images.' },
     formalName: { pt: 'Viés algorítmico', en: 'Algorithmic bias' },
-    help:     { pt: 'Baixo, moderado ou alto pela presença e severidade reportadas. Não reportado quando o estudo não aborda o tema.',
-                en: 'Low, moderate or high by reported presence and severity. Not reported when the study does not address the topic.' },
+    help:     { pt: 'Moderado: mitigação implementada. Alto: viés observado e não mitigado; mitigação apenas proposta conta como não mitigada. Reconhecido, não avaliado: o estudo nomeia o risco, mas não o mede nem o corrige. Baixo: ausência de viés observado. Não reportado quando o estudo não aborda o tema.',
+                en: 'Moderate: mitigation implemented. High: bias observed and not mitigated; a merely proposed mitigation counts as not mitigated. Acknowledged, not assessed: the study names the risk but neither measures nor corrects it. Low: no bias observed. Not reported when the study does not address the topic.' },
     options: [
       { id: 'low', label: { pt: 'Sim, e não encontramos problema relevante', en: 'Yes, and we found no relevant problem' },
         desc: { pt: 'Houve conferência do material gerado, com registro do que foi checado.',
@@ -1647,10 +1662,14 @@ const FACETS = [
                 en: 'Prompt adjustments, curation or material replacement were needed.' },
         formal: { pt: 'Moderado', en: 'Moderate' }, icon: 'doc', score: 45 },
       { id: 'high', label: { pt: 'Sim, e o problema persiste', en: 'Yes, and the problem persists' },
-        desc: { pt: 'A ferramenta insiste em repetir padrões que a equipe não quer no material final.',
-                en: 'The tool keeps repeating patterns the team does not want in the final material.' },
+        desc: { pt: 'O padrão indesejado continua no material, ou a correção ficou só na proposta.',
+                en: 'The unwanted pattern is still in the material, or the fix was only proposed.' },
         formal: { pt: 'Alto', en: 'High' }, icon: 'ghost', score: 90 },
-      { id: 'unreported', label: { pt: 'Não avaliamos', en: 'We have not assessed it' },
+      { id: 'recognized', label: { pt: 'Sabemos do risco, mas não avaliamos', en: 'We know the risk but have not assessed it' },
+        desc: { pt: 'O risco foi citado, sem medição nem correção.',
+                en: 'The risk was mentioned, with no measurement or correction.' },
+        formal: { pt: 'Reconhecido, não avaliado', en: 'Acknowledged, not assessed' }, icon: 'half', score: 60 },
+      { id: 'unreported', label: { pt: 'Não tratamos do assunto', en: 'We have not addressed it' },
         desc: { pt: 'Nenhuma conferência sistemática foi feita até agora.',
                 en: 'No systematic review has been done so far.' },
         formal: { pt: 'Não reportado', en: 'Not reported' }, icon: 'question', score: 65, silence: true }
@@ -1665,8 +1684,8 @@ const FACETS = [
     hint:     { pt: 'No corpus, 19 dos 60 estudos apontam impacto sobre a indústria criativa como principal preocupação ética.',
                 en: 'In the corpus, 19 of 60 studies flag impact on the creative industry as their main ethical concern.' },
     formalName: { pt: 'Impacto no trabalho', en: 'Impact on labour' },
-    help:     { pt: 'Atribuída pelo grau de substituição da tarefa humana. Assistivo: aumenta o profissional. Reconfigurador: desloca competências. Substitutivo: dispensa a função.',
-                en: 'Assigned by the degree of substitution of the human task. Assistive: augments the professional. Reconfiguring: shifts competences. Substitutive: removes the role.' },
+    help:     { pt: 'Pelo grau de substituição da tarefa humana, somente quando o estudo trata do tema. Assistivo: aumenta o profissional. Reconfigurador: desloca competências. Substitutivo: o estudo declara dispensar uma função. Não reportado: o estudo não discute trabalho.',
+                en: 'By the degree of substitution of the human task, only when the study addresses the topic. Assistive: augments the professional. Reconfiguring: shifts competences. Substitutive: the study declares that a role is removed. Not reported: the study does not discuss labour.' },
     options: [
       { id: 'assistive', label: { pt: 'Poupa tempo de quem já faz o trabalho', en: 'It saves time for whoever already does the work' },
         desc: { pt: 'A mesma pessoa segue responsável, com menos etapas repetitivas.',
@@ -1679,7 +1698,11 @@ const FACETS = [
       { id: 'substitutive', label: { pt: 'Dispensa uma função que existia antes', en: 'It removes a role that existed before' },
         desc: { pt: 'A vaga ou a diária deixa de ser contratada por causa da ferramenta.',
                 en: 'The position or the day rate stops being hired because of the tool.' },
-        formal: { pt: 'Substitutivo', en: 'Substitutive' }, icon: 'minus', score: 95 }
+        formal: { pt: 'Substitutivo', en: 'Substitutive' }, icon: 'minus', score: 95 },
+      { id: 'unreported', label: { pt: 'O tema não foi discutido', en: 'The topic has not been discussed' },
+        desc: { pt: 'Ninguém tratou do efeito sobre o trabalho. Não é o mesmo que não haver efeito.',
+                en: 'Nobody has addressed the effect on work. That is not the same as there being none.' },
+        formal: { pt: 'Não reportado', en: 'Not reported' }, icon: 'question', score: 65, silence: true }
     ]
   },
 
@@ -1736,6 +1759,62 @@ const FACETS = [
   }
 ];
 
+/* --- Modo estudo: as mesmas facetas, perguntadas sobre um artigo ------ */
+const STUDY = {
+  stage: {
+    question: { pt: 'Que tarefa de produção o estudo diz substituir ou apoiar, e em que etapa ela fica?', en: 'Which production task does the study say it replaces or supports, and at what stage?' },
+    hint:     { pt: 'Marque todas as declaradas. Sem tarefa declarada, vale a etapa em que a saída gerada entra.', en: 'Tick every declared one. With no declared task, use the stage where the output enters.' }
+  },
+  autonomy: {
+    question: { pt: 'No sistema que o estudo relata, quem dá a palavra final?', en: 'In the system the study reports, who has the final say?' },
+    hint:     { pt: 'Olhe onde fica a decisão criativa no pipeline descrito.', en: 'Look for where the creative decision sits in the described pipeline.' }
+  },
+  interaction: {
+    question: { pt: 'Como o estudo relata que o usuário comanda a ferramenta?', en: 'How does the study report that the user drives the tool?' },
+    hint:     { pt: 'Vale a forma primária de entrada descrita.', en: 'Use the primary form of input described.' }
+  },
+  family: {
+    question: { pt: 'Que arquitetura o estudo declara?', en: 'Which architecture does the study declare?' },
+    hint:     { pt: 'Híbrido quando duas ou mais famílias operam de forma integrada.', en: 'Hybrid when two or more families operate in an integrated way.' }
+  },
+  baseModel: {
+    question: { pt: 'Que modelos generativos o estudo usa para produzir a saída?', en: 'Which generative models does the study use to produce the output?' },
+    hint:     { pt: 'Só os geradores, no nível de família. Apoios vão em outros componentes.', en: 'Generators only, at family level. Helpers go under other components.' }
+  },
+  output: {
+    question: { pt: 'Que artefato o estudo entrega como saída?', en: 'Which artifact does the study deliver as output?' },
+    hint:     { pt: 'Marque todos os entregues.', en: 'Tick every delivered one.' }
+  },
+  infra: {
+    question: { pt: 'Onde o estudo relata que o modelo é processado?', en: 'Where does the study report that the model runs?' },
+    hint:     { pt: 'Máquina do usuário, serviço remoto ou os dois.', en: 'User’s machine, remote service or both.' }
+  },
+  bottleneck: {
+    question: { pt: 'Qual é o principal gargalo que o estudo relata?', en: 'What is the main bottleneck the study reports?' },
+    hint:     { pt: 'Procure na seção de limitações. No máximo um secundário.', en: 'Look in the limitations section. At most one secondary.' }
+  },
+  authorship: {
+    question: { pt: 'O que o estudo relata sobre autoria e crédito?', en: 'What does the study report about authorship and credit?' },
+    hint:     { pt: 'Se o estudo não discute o tema, responda não, mesmo com controle humano claro.', en: 'If the study does not discuss it, answer no, even with clear human control.' }
+  },
+  bias: {
+    question: { pt: 'O que o estudo relata sobre viés?', en: 'What does the study report about bias?' },
+    hint:     { pt: 'Mitigação apenas proposta conta como não mitigada.', en: 'A merely proposed mitigation counts as not mitigated.' }
+  },
+  labor: {
+    question: { pt: 'O que o estudo relata sobre o efeito no trabalho das pessoas?', en: 'What does the study report about the effect on people’s work?' },
+    hint:     { pt: 'Substitutivo só se o estudo declarar que uma função é dispensada.', en: 'Substitutive only if the study declares that a role is removed.' }
+  },
+  reproducibility: {
+    question: { pt: 'Pelo que o estudo relata, dá para repetir o processo e chegar perto do mesmo resultado?', en: 'From what the study reports, can the process be repeated with a similar result?' },
+    hint:     { pt: 'Considere abertura de dados e modelo e a variabilidade relatada.', en: 'Consider openness of data and model and the reported variability.' }
+  },
+  perceptibility: {
+    question: { pt: 'O estudo declara intenção de sinalizar a origem sintética?', en: 'Does the study declare an intention to signal synthetic origin?' },
+    hint:     { pt: 'Sem declaração, é não informada.', en: 'With no declaration, it is not informed.' }
+  }
+};
+
 /* --- Vereditos por tópico ----------------------------------------------
    Seis frentes fixas. O nível (ok | warn | alert) é escolhido pela função
    level(a), que recebe o objeto de respostas.
@@ -1766,7 +1845,10 @@ const VERDICTS = [
     id: 'labor', icon: 'people',
     title: { pt: 'Trabalho da equipe', en: 'Team’s work' },
     level: a => ({ assistive: 'ok', reconfiguring: 'warn', substitutive: 'alert' })[a.labor] || 'warn',
+    textKey: a => (a.labor === 'unreported' ? 'silent' : null),
     body: {
+      silent: { pt: 'O efeito sobre o trabalho da equipe ainda não foi tratado. Isso é silêncio, e não ausência de impacto.',
+                en: 'The effect on the team’s work has not been addressed. That is silence, not absence of impact.' },
       ok:   { pt: 'A ferramenta tira peso das tarefas repetitivas sem deslocar a função. É o arranjo com menor atrito interno e o mais fácil de defender diante da equipe.',
               en: 'The tool takes weight off repetitive tasks without displacing the role. This is the arrangement with the least internal friction and the easiest to defend to the team.' },
       warn: { pt: 'A função muda de natureza: menos execução, mais curadoria e supervisão. É a transformação mais frequente na literatura, e ela exige combinação explícita, não adaptação silenciosa.',
@@ -1775,6 +1857,8 @@ const VERDICTS = [
               en: 'A role stops being hired because of the tool. Beyond the effect on people, this concentrates in the studio knowledge that used to be distributed across the team.' }
     },
     action: {
+      silent: { pt: 'Converse com quem faz a tarefa hoje e registre o que muda antes de ampliar o uso.',
+                en: 'Talk to whoever does the task today and record what changes before expanding use.' },
       ok:   { pt: 'Meça o tempo economizado e devolva parte dele à etapa criativa, não só ao cronograma.',
               en: 'Measure the time saved and give part of it back to the creative stage, not just to the schedule.' },
       warn: { pt: 'Nomeie a nova atribuição por escrito e ajuste o cachê e a descrição da função à competência que passou a ser exigida.',
@@ -1831,7 +1915,7 @@ const VERDICTS = [
     level: a => {
       const b = a.bottleneck || [];
       if (!b.length || (b.length === 1 && b[0] === 'none')) return 'ok';
-      if (b.includes('temporal') || b.length >= 3) return 'alert';
+      if (b.includes('temporal')) return 'alert';
       return 'warn';
     },
     body: {
@@ -1930,6 +2014,14 @@ const RULES = [
     title: { pt: 'Geração pesada em máquina própria', en: 'Heavy generation on your own machine' },
     body: { pt: 'Gerar vídeo ou animação localmente é o cenário que mais exige placa de vídeo, e é por isso que a pesquisa da área se concentra em poucos laboratórios. A vantagem real é que o material não sai da produtora; a desvantagem é o tempo de máquina parada. Vale medir quantas horas de render o projeto consome antes de fechar o orçamento.',
             en: 'Generating video or animation locally is the scenario that demands the most GPU, which is why research in the field concentrates in a few labs. The real advantage is that material never leaves the studio; the drawback is machine downtime. Worth measuring how many render hours the project consumes before locking the budget.' }
+  },
+  {
+    id: 'videoStage',
+    when: a => (a.output || []).includes('video'),
+    tone: 'info',
+    title: { pt: 'Vídeo pronto: confira a etapa marcada', en: 'Finished video: check the stage you ticked' },
+    body: { pt: 'Um vídeo completo pode parecer servir a qualquer fase. Marque a etapa pela tarefa que ele de fato substitui ou apoia, e não por um uso hipotético.',
+            en: 'A full video can look like it fits any phase. Tick the stage by the task it actually replaces or supports, not by a hypothetical use.' }
   },
   {
     id: 'assistantSolid',
@@ -2098,6 +2190,8 @@ const GLOSSARY = [
     answers: {},
     projectName: '',
     otherModel: '',
+    components: '',
+    study: false,
     error: false
   };
 
@@ -2124,21 +2218,24 @@ const GLOSSARY = [
         lang: saved.lang || 'pt',
         theme: saved.theme || 'system',
         expert: !!saved.expert,
-        answers: saved.answers || {},
+        answers: normalize(saved.answers || {}),
         projectName: saved.projectName || '',
-        otherModel: saved.otherModel || ''
+        otherModel: saved.otherModel || '',
+        components: saved.components || '',
+        study: !!saved.study
       });
     } catch (_) { /* ignore */ }
   }
   function persist() {
     localStorage.setItem(STORAGE, JSON.stringify({
       lang: state.lang, theme: state.theme, expert: state.expert,
-      answers: state.answers, projectName: state.projectName, otherModel: state.otherModel
+      answers: state.answers, projectName: state.projectName, otherModel: state.otherModel,
+      components: state.components, study: state.study
     }));
   }
 
-  function fingerprint(answers, name, other) {
-    return JSON.stringify({ a: answers, n: name || '', o: other || '' });
+  function fingerprint(answers, name, other, components) {
+    return JSON.stringify({ a: answers, n: name || '', o: other || '', c: components || undefined });
   }
   function loadHistory() {
     try {
@@ -2152,7 +2249,7 @@ const GLOSSARY = [
   }
   function saveCurrentSheet() {
     const s = scores(state.answers);
-    const fp = fingerprint(state.answers, state.projectName, state.otherModel);
+    const fp = fingerprint(state.answers, state.projectName, state.otherModel, state.components);
     const list = loadHistory();
     const existing = list.findIndex(x => x.fp === fp);
     const entry = {
@@ -2161,6 +2258,7 @@ const GLOSSARY = [
       savedAt: new Date().toISOString(),
       projectName: state.projectName,
       otherModel: state.otherModel,
+      components: state.components,
       answers: JSON.parse(JSON.stringify(state.answers)),
       scores: s,
       badge: badgeOf(s)
@@ -2173,9 +2271,10 @@ const GLOSSARY = [
   function openHistory(id) {
     const item = loadHistory().find(x => x.id === id);
     if (!item) return;
-    state.answers = { ...item.answers };
+    state.answers = normalize(item.answers);
     state.projectName = item.projectName || '';
     state.otherModel = item.otherModel || '';
+    state.components = item.components || '';
     persist();
     showView('result');
   }
@@ -2261,6 +2360,58 @@ const GLOSSARY = [
 
   function optionOf(facet, id) { return facet.options.find(o => o.id === id); }
 
+  /* Regra em dois passos: primeiro se o tema foi discutido, depois o nível. */
+  function gatedBlock(facet) {
+    const value = state.answers[facet.id];
+    const open = state.answers[`${facet.id}Gate`] === 'yes' || (!!value && value !== facet.gate.value);
+    const closed = value === facet.gate.value;
+    const choice = (id, checked) => `<label class="opt" data-multi="false">
+      <input class="opt-input" type="radio" name="${facet.id}Gate" value="${id}" ${checked ? 'checked' : ''}>
+      <span class="opt-inner"><span class="opt-mark">${icon('check')}</span><span class="opt-glyph">${icon(id === 'yes' ? 'check' : 'minus')}</span>
+        <span><span class="opt-label">${ui(id)}</span></span></span></label>`;
+    return `<p class="field-label opts-title">${t(facet.gate.question)}</p>`
+      + choice('yes', open) + choice('no', closed)
+      + (open ? `<hr class="opts-title">` + facet.options.filter(o => o.id !== facet.gate.value).map(o => optionCard(facet, o)).join('') : '');
+  }
+
+  function setGate(facet, choice) {
+    state.answers[`${facet.id}Gate`] = choice;
+    if (choice === 'no') state.answers[facet.id] = facet.gate.value;
+    else if (state.answers[facet.id] === facet.gate.value) state.answers[facet.id] = '';
+    persist();
+  }
+
+  /* Respostas salvas antes da v2 podiam ter vários gargalos. */
+  function normalize(answers) {
+    const out = { ...answers };
+    if (Array.isArray(out.bottleneck)) out.bottleneck = out.bottleneck.slice(0, 2);
+    return out;
+  }
+
+  function setRanked(facet, rank, id) {
+    const [main, second] = state.answers[facet.id] || [];
+    let next = rank === 0 ? [id, second] : [main, id];
+    if (optionOf(facet, next[0])?.exclusive || next[0] === next[1]) next = [next[0]];
+    state.answers[facet.id] = next.filter(Boolean);
+    persist();
+  }
+
+  function rankedBlock(facet) {
+    const [main, second] = state.answers[facet.id] || [];
+    const card = (o, name, checked) => `<label class="opt" data-multi="false">
+      <input class="opt-input" type="radio" name="${name}" value="${o.id}" ${checked ? 'checked' : ''}>
+      <span class="opt-inner"><span class="opt-mark">${icon('check')}</span><span class="opt-glyph">${icon(o.icon)}</span>
+        <span><span class="opt-label">${t(o.label)}</span><span class="opt-desc">${t(o.desc || '')}</span></span></span></label>`;
+    let html = `<p class="field-label opts-title">${ui('mainLabel')}</p>`
+      + facet.options.map(o => optionCard(facet, o, { type: 'radio', checked: main === o.id })).join('');
+    if (main && !optionOf(facet, main)?.exclusive) {
+      html += `<p class="field-label opts-title">${ui('secondLabel')}</p>`
+        + card({ id: '', label: UI.noSecond, icon: 'minus' }, `${facet.id}2`, !second)
+        + facet.options.filter(o => o.id !== main && !o.exclusive).map(o => card(o, `${facet.id}2`, second === o.id)).join('');
+    }
+    return html;
+  }
+
   function setAnswer(facet, id, on) {
     if (facet.multi) {
       let cur = [...(state.answers[facet.id] || [])];
@@ -2330,6 +2481,24 @@ const GLOSSARY = [
       const o = optionOf(facet, id);
       return o ? t(o.formal || o.label) : id;
     }).join('; ') + (facet.id === 'baseModel' && state.otherModel ? `; ${state.otherModel}` : '');
+  }
+
+  /* Uma linha por faceta, para comparar avaliadores lado a lado. */
+  function downloadCsv() {
+    const cell = v => {
+      const s = String(v);
+      return `"${(/^[=+\-@\t\r]/.test(s) ? "'" + s : s).replace(/"/g, '""')}"`;
+    };
+    const rows = [['projeto', 'faceta_id', 'faceta', 'valor']];
+    const add = (id, name, value) => rows.push([state.projectName, id, name, value]);
+    for (const f of FACETS) add(f.id, t(f.formalName), formalValue(f, state.answers));
+    if (state.components) add('components', ui('componentsLabel'), state.components);
+    const blob = new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `tiga-${(state.projectName || 'ficha').replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
   }
 
   /* --- Home extras ----------------------------------------------------- */
@@ -2405,9 +2574,9 @@ const GLOSSARY = [
     $('#step-count').textContent = ui('stepOf').replace('{n}', state.step).replace('{total}', '5');
   }
 
-  function optionCard(facet, opt) {
-    const type = facet.multi ? 'checkbox' : 'radio';
-    const checked = isChecked(facet, opt.id) ? 'checked' : '';
+  function optionCard(facet, opt, as) {
+    const type = as?.type || (facet.multi ? 'checkbox' : 'radio');
+    const checked = (as ? as.checked : isChecked(facet, opt.id)) ? 'checked' : '';
     const corpus = opt.corpus != null
       ? `<span class="tag" title="${ui('corpusChipT')}">${ui('corpusChip').replace('{n}', opt.corpus)}</span>` : '';
     const formal = opt.formal
@@ -2427,25 +2596,28 @@ const GLOSSARY = [
   }
 
   function questionBlock(facet) {
+    const ask = state.study ? STUDY[facet.id] : facet;
     const cols = facet.options.length > 3 ? 2 : 1;
     const hintBits = [
       facet.required ? '' : `<span class="tag">${ui('optional')}</span>`,
-      facet.multi ? `<span class="tag">${ui('multiHint')}</span>` : `<span class="tag">${ui('singleHint')}</span>`,
+      facet.multi && !facet.ranked ? `<span class="tag">${ui('multiHint')}</span>` : `<span class="tag">${ui('singleHint')}</span>`,
       facet.options.some(o => o.id === 'unknown' || o.silence) ? `<span class="tag">${ui('dontKnowOk')}</span>` : ''
     ].join('');
     const other = facet.allowOther ? `
       <div class="other-field">
         <label class="field-label" for="other-${facet.id}">${ui('otherLabel')}</label>
         <input class="text-input" id="other-${facet.id}" data-other="${facet.id}" value="${escapeAttr(state.otherModel)}" placeholder="${ui('otherPh')}">
+        <label class="field-label" for="components">${ui('componentsLabel')}</label>
+        <input class="text-input" id="components" value="${escapeAttr(state.components)}" placeholder="${ui('componentsPh')}">
       </div>` : '';
     return `<fieldset class="qblock">
-      <legend class="sr-only">${t(facet.question)}</legend>
+      <legend class="sr-only">${t(ask.question)}</legend>
       <div class="q-head">
         <span class="q-icon">${icon(facet.icon)}</span>
         <div>
           <p class="dim-chip">${t(DIMS[facet.dim === 'operational' ? 'operational' : facet.dim === 'technical' ? 'technical' : 'risk'])}</p>
-          <h2 class="q-title">${t(facet.question)}</h2>
-          <p class="q-hint">${t(facet.hint)}</p>
+          <h2 class="q-title">${t(ask.question)}</h2>
+          <p class="q-hint">${t(ask.hint)}</p>
           <p class="q-hint expert-only">${t(facet.help)}</p>
           <div class="q-meta">
             ${hintBits}
@@ -2455,7 +2627,7 @@ const GLOSSARY = [
         </div>
       </div>
       <div class="opts" data-cols="${cols}">
-        ${facet.options.map(o => optionCard(facet, o)).join('')}
+        ${facet.ranked ? rankedBlock(facet) : facet.gate ? gatedBlock(facet) : facet.options.map(o => optionCard(facet, o)).join('')}
         ${other}
       </div>
     </fieldset>`;
@@ -2481,6 +2653,11 @@ const GLOSSARY = [
         <label class="field-label" for="project-name">${ui('projectName')} <span class="tag">${ui('projectOptional')}</span></label>
         <input class="text-input" id="project-name" value="${escapeAttr(state.projectName)}" placeholder="${ui('projectPh')}" autocomplete="off">
       </div>` : '';
+    const studyField = `
+      <div class="study-field">
+        <label><input type="checkbox" id="study-toggle" ${state.study ? 'checked' : ''}> ${ui('studyMode')}</label>
+        ${state.study ? `<p class="q-hint">${ui('studyNote')}</p>` : ''}
+      </div>`;
     const last = state.step === 4;
     $('#form-root').innerHTML = `
       <header class="step-head">
@@ -2490,6 +2667,7 @@ const GLOSSARY = [
         <p class="expert-note">${ui('expertNudge')}</p>
       </header>
       <div class="form-error" id="form-error" hidden>${icon('alert')}<span>${ui('required')}</span></div>
+      ${studyField}
       ${nameField}
       ${facets.map(questionBlock).join('')}
       <div class="form-nav">
@@ -2677,7 +2855,8 @@ const GLOSSARY = [
     return `<div class="sheet">${groups.map(g => `
       <div class="sheet-dim">
         <h3>${ui(g.key === 'operational' ? 'dimOp' : g.key === 'technical' ? 'dimTe' : 'dimRi')}</h3>
-        ${g.ids.map(f => `<div class="sheet-row"><span class="sheet-k">${t(f.formalName)}<span class="tag tag-sq expert-only sheet-sq">${ui('sqLabel')} ${f.sq}</span></span><span class="sheet-v">${formalValue(f, answers)}</span></div>`).join('')}
+        ${g.ids.map(f => `<div class="sheet-row"><span class="sheet-k">${t(f.formalName)}<span class="tag tag-sq expert-only sheet-sq">${ui('sqLabel')} ${f.sq}</span></span><span class="sheet-v">${escapeHtml(formalValue(f, answers))}</span></div>`).join('')}
+        ${g.key === 'technical' && state.components ? `<div class="sheet-row"><span class="sheet-k">${ui('componentsLabel')}</span><span class="sheet-v">${escapeHtml(state.components)}</span></div>` : ''}
       </div>`).join('')}</div>`;
   }
 
@@ -2691,6 +2870,7 @@ const GLOSSARY = [
       ''
     ];
     for (const f of FACETS) lines.push(`${t(f.formalName)}: ${formalValue(f, answers)}`);
+    if (state.components) lines.push(`${ui('componentsLabel')}: ${state.components}`);
     return lines.filter(Boolean).join('\n');
   }
 
@@ -2700,14 +2880,15 @@ const GLOSSARY = [
     const name = state.projectName;
     const verdicts = VERDICTS.map(v => {
       const lv = v.level(answers);
+      const key = v.textKey?.(answers) || lv;
       return `<article class="verdict" data-level="${lv}">
         <div class="verdict-top">
           <span class="verdict-ico">${icon(v.icon)}</span>
           <h3>${t(v.title)}</h3>
           <span class="level-pill">${levelLabel(lv)}</span>
         </div>
-        <p class="verdict-body">${t(v.body[lv])}</p>
-        <div class="verdict-action"><strong>${ui('actionLabel')}</strong>${t(v.action[lv])}</div>
+        <p class="verdict-body">${t(v.body[key])}</p>
+        <div class="verdict-action"><strong>${ui('actionLabel')}</strong>${t(v.action[key])}</div>
       </article>`;
     }).join('');
     const recs = RULES.filter(r => r.when(answers, s));
@@ -2825,6 +3006,7 @@ const GLOSSARY = [
         <div class="sheet-actions">
           <button type="button" class="btn btn-primary" data-save>${ui('histSave')}</button>
           <button type="button" class="btn btn-ghost" data-copy>${ui('copySheet')}</button>
+          <button type="button" class="btn btn-ghost" data-csv>${ui('csvSheet')}</button>
           <button type="button" class="btn btn-ghost" data-print>${ui('printSheet')}</button>
           <button type="button" class="btn btn-ghost" data-edit>${ui('edit')}</button>
           <button type="button" class="btn btn-quiet" data-restart>${ui('restart')}</button>
@@ -2874,6 +3056,7 @@ const GLOSSARY = [
     state.answers = { ...c.answers };
     state.projectName = c.name;
     state.otherModel = '';
+    state.components = '';
     persist();
     showView('result');
   }
@@ -2883,6 +3066,7 @@ const GLOSSARY = [
     state.answers = {};
     state.projectName = '';
     state.otherModel = '';
+    state.components = '';
     state.step = 1;
     persist();
     showView('form');
@@ -2898,6 +3082,13 @@ const GLOSSARY = [
     } catch (_) {
       alert(ui('copyFail'));
     }
+  }
+
+  /* Redesenha o formulário sem tirar o foco de quem navega por teclado. */
+  function rerender(input) {
+    const sel = `input[name="${input.name}"][value="${input.value}"]`;
+    renderForm();
+    $(sel)?.focus();
   }
 
   function bind() {
@@ -2942,6 +3133,7 @@ const GLOSSARY = [
       if (e.target.closest('[data-edit]')) { state.step = 1; showView('form'); return; }
       if (e.target.closest('[data-restart]')) { restart(); return; }
       if (e.target.closest('[data-copy]')) { copySheet(); return; }
+      if (e.target.closest('[data-csv]')) { downloadCsv(); return; }
       if (e.target.closest('[data-print]')) { window.print(); return; }
       if (e.target.closest('[data-save]')) {
         saveCurrentSheet();
@@ -2962,6 +3154,13 @@ const GLOSSARY = [
     });
 
     document.addEventListener('change', e => {
+      if (e.target.id === 'study-toggle') {
+        state.study = e.target.checked;
+        persist();
+        renderForm();
+        $('#study-toggle').focus();
+        return;
+      }
       if (e.target.id === 'expert-toggle') {
         state.expert = e.target.checked;
         document.documentElement.dataset.expert = state.expert ? 'on' : 'off';
@@ -2969,12 +3168,20 @@ const GLOSSARY = [
         return;
       }
       const input = e.target.closest('.opt-input');
+      if (input && input.name.endsWith('Gate')) {
+        setGate(FACETS.find(f => `${f.id}Gate` === input.name), input.value);
+        rerender(input);
+        return;
+      }
       if (input) {
-        const facet = FACETS.find(f => f.id === input.name);
+        const facet = FACETS.find(f => f.id === input.name.replace(/2$/, ''));
         if (!facet) return;
-        setAnswer(facet, input.value, input.checked);
-        if (facet.multi && (optionOf(facet, input.value)?.exclusive || facet.options.some(o => o.exclusive))) {
-          renderForm();
+        if (facet.ranked) {
+          setRanked(facet, input.name.endsWith('2') ? 1 : 0, input.value);
+          rerender(input);
+        } else {
+          setAnswer(facet, input.value, input.checked);
+          if (facet.multi && facet.options.some(o => o.exclusive)) rerender(input);
         }
         state.error = false;
         const err = $('#form-error');
@@ -2985,6 +3192,10 @@ const GLOSSARY = [
     document.addEventListener('input', e => {
       if (e.target.id === 'project-name') {
         state.projectName = e.target.value;
+        persist();
+      }
+      if (e.target.id === 'components') {
+        state.components = e.target.value;
         persist();
       }
       if (e.target.dataset.other) {
