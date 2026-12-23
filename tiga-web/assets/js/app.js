@@ -6,6 +6,7 @@
 
   const STORAGE = 'tiga-web-v1';
   const HISTORY = 'tiga-web-history-v1';
+  const DRAFT = 'tiga-web-draft-v1'; // sessionStorage: vale só para esta aba
   const FORM_STEPS = [1, 2, 3, 4];
   const RADAR_SHORT = {
     authorship:      { pt: 'Autoria',      en: 'Authorship' },
@@ -86,9 +87,8 @@
     projectName: '',
     otherModel: '',
     components: '',
-    study: false,
+    study: null,  // null = ainda sem escolha entre projeto e estudo
     error: false,
-    resumed: false,
     open: null,   // exemplo ou ficha guardada em exibição: { kind, id }
     draft: null   // respostas da pessoa enquanto outra ficha está aberta
   };
@@ -107,36 +107,37 @@
     return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   }
 
+  /* No localStorage ficam só as preferências e as fichas guardadas. Versões
+     anteriores também gravavam ali as respostas em andamento, que reapareciam
+     marcadas na classificação seguinte: esses campos são ignorados. */
   function load() {
-    try {
-      const raw = localStorage.getItem(STORAGE);
-      if (!raw) return;
-      const saved = JSON.parse(raw);
-      Object.assign(state, {
-        lang: saved.lang || 'pt',
-        theme: saved.theme || 'system',
-        expert: !!saved.expert,
-        answers: normalize(saved.answers || {}),
-        projectName: saved.projectName || '',
-        otherModel: saved.otherModel || '',
-        components: saved.components || '',
-        study: !!saved.study
-      });
-    } catch (_) { /* ignore */ }
+    const read = (area, key) => { try { return JSON.parse(window[area].getItem(key)) || {}; } catch (_) { return {}; } };
+    const prefs = read('localStorage', STORAGE);
+    state.lang = prefs.lang || 'pt';
+    state.theme = prefs.theme || 'system';
+    state.expert = !!prefs.expert;
+    Object.assign(state, draftFrom(read('sessionStorage', DRAFT)));
+  }
+  function draftFrom(saved) {
+    return {
+      answers: normalize(saved.answers || {}),
+      projectName: saved.projectName || '',
+      otherModel: saved.otherModel || '',
+      components: saved.components || '',
+      study: typeof saved.study === 'boolean' ? saved.study : null
+    };
   }
   /* Sem espaço ou com o armazenamento bloqueado, a ferramenta segue sem salvar. */
-  function store(key, value) {
-    try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; }
+  function store(key, value, area = 'localStorage') {
+    try { window[area].setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; }
   }
   function currentDraft() {
     const { answers, projectName, otherModel, components, study } = state;
     return { answers, projectName, otherModel, components, study };
   }
   function persist() {
-    store(STORAGE, {
-      lang: state.lang, theme: state.theme, expert: state.expert,
-      ...(state.draft || currentDraft())
-    });
+    store(STORAGE, { lang: state.lang, theme: state.theme, expert: state.expert });
+    store(DRAFT, state.draft || currentDraft(), 'sessionStorage');
   }
 
   function fingerprint(answers, name, other, components) {
@@ -181,13 +182,7 @@
       return c && { answers: { ...c.answers }, projectName: c.name, otherModel: '', components: '', study: true };
     }
     const item = loadHistory().find(x => x.id === id);
-    return item && {
-      answers: normalize(item.answers || {}),
-      projectName: item.projectName || '',
-      otherModel: item.otherModel || '',
-      components: item.components || '',
-      study: !!item.study
-    };
+    return item && draftFrom(item);
   }
   function openSheet(ref, opts) {
     const data = sheetData(ref);
@@ -448,6 +443,7 @@
         <p>${t(s.body)}</p>
       </article>`).join('');
   }
+  function renderResume() { $('#hero-resume').hidden = !hasAnswers(state.answers); }
   function renderSample() {
     const c = CASES.find(x => x.id === 'magicvfx') || CASES[0];
     const s = scores(c.answers);
@@ -525,6 +521,10 @@
     </label>`;
   }
 
+  function errorNote(id) {
+    return `<p class="q-error" id="err-${id}">${icon('alert')}<span>${ui('required')}</span></p>`;
+  }
+
   function questionBlock(facet) {
     const ask = state.study ? STUDY[facet.id] : facet;
     const cols = facet.options.length > 3 ? 2 : 1;
@@ -557,7 +557,7 @@
           </div>
         </div>
       </div>
-      ${missing ? `<p class="q-error" id="err-${facet.id}">${icon('alert')}<span>${ui('required')}</span></p>` : ''}
+      ${missing ? errorNote(facet.id) : ''}
       <div class="opts" data-cols="${cols}">
         ${facet.ranked ? rankedBlock(facet) : facet.gate ? gatedBlock(facet) : facet.options.map(o => optionCard(facet, o)).join('')}
         ${other}
@@ -572,15 +572,17 @@
       <input class="opt-input" type="radio" name="subject" value="${value}" ${checked ? 'checked' : ''}>
       <span class="opt-inner"><span class="opt-mark">${icon('check')}</span><span class="opt-glyph">${icon(glyph)}</span>
         <span><span class="opt-label">${ui(label)}</span><span class="opt-desc">${ui(desc)}</span></span></span></label>`;
-    return `<fieldset class="qblock">
+    const missing = state.error && state.study === null;
+    return `<fieldset class="qblock"${missing ? ' data-missing aria-describedby="err-subject"' : ''}>
       <legend class="sr-only">${ui('subjectQ')}</legend>
       <div class="q-head">
         <span class="q-icon">${icon('doc')}</span>
         <h2 class="q-title">${ui('subjectQ')}</h2>
       </div>
+      ${missing ? errorNote('subject') : ''}
       <div class="opts" data-cols="2">
-        ${card('project', 'subjectProject', 'subjectProjectD', 'film', !state.study)}
-        ${card('study', 'subjectStudy', 'subjectStudyD', 'text', state.study)}
+        ${card('project', 'subjectProject', 'subjectProjectD', 'film', state.study === false)}
+        ${card('study', 'subjectStudy', 'subjectStudyD', 'text', state.study === true)}
       </div>
     </fieldset>`;
   }
@@ -606,7 +608,6 @@
         <h1 class="step-title">${t(titles[state.step])}</h1>
         ${state.step === 4 ? `<p class="step-lead">${ui('silenceLead')}</p>` : ''}
         ${state.step === 1 ? `<p class="expert-note">${ui('expertNudge')}</p>` : ''}
-        ${state.resumed ? `<p class="step-resume">${ui('resumed')} <button type="button" class="btn btn-quiet" data-restart>${ui('restart')}</button></p>` : ''}
       </header>
       ${nameField}
       ${state.step === 1 ? subjectBlock() : ''}
@@ -619,18 +620,22 @@
   }
 
   function answered(facet) { return !facet.required || selected(facet).length > 0; }
-  function stepValid(step) { return facetsFor(step).every(answered); }
+  function stepValid(step) {
+    return (step !== 1 || state.study !== null) && facetsFor(step).every(answered);
+  }
   function hasAnswers(answers) { return Object.values(answers).some(v => v.length > 0); }
 
-  /* Retoma do primeiro passo incompleto; com tudo respondido, volta ao início. */
+  /* Classificação nova começa sempre em branco. */
   function startForm() {
-    state.resumed = hasAnswers(state.answers);
-    state.step = FORM_STEPS.find(n => !stepValid(n)) || 1;
-    showView('form');
+    leaveSheet();
+    Object.assign(state, draftFrom({}));
+    persist();
+    goStep(1);
   }
+  /* Volta ao primeiro passo incompleto da classificação desta aba. */
+  function resumeForm() { goStep(FORM_STEPS.find(n => !stepValid(n)) || 1); }
   function goStep(n) {
     state.step = n;
-    state.resumed = false;
     showView('form');
   }
 
@@ -1012,7 +1017,7 @@
     if (name === 'glossary') renderGloss();
     if (name === 'about') renderAbout();
     if (name === 'history') renderHistory();
-    if (name === 'home') { renderHow(); renderSample(); }
+    if (name === 'home') { renderHow(); renderSample(); renderResume(); }
     if (opts.silent) return;
     const target = hash ? document.getElementById(hash) : $('#main');
     const el = target || $('#main');
@@ -1034,12 +1039,7 @@
 
   function restart() {
     if (!confirm(ui('restartConfirm'))) return;
-    state.answers = {};
-    state.projectName = '';
-    state.otherModel = '';
-    state.components = '';
-    persist();
-    goStep(1);
+    startForm();
   }
 
   function flash(btn, done, label) {
@@ -1081,6 +1081,7 @@
       const go = e.target.closest('[data-go]');
       if (go) {
         if (go.dataset.go === 'form') { startForm(); return; }
+        if (go.dataset.go === 'resume') { resumeForm(); return; }
         showView(go.dataset.go, go.dataset.hash);
         return;
       }
@@ -1202,7 +1203,7 @@
   function refresh() {
     applyLang();
     applyTheme();
-    if (state.view === 'home') { renderHow(); renderSample(); }
+    if (state.view === 'home') { renderHow(); renderSample(); renderResume(); }
     else if (state.view === 'form') renderForm();
     else if (state.view === 'result') renderResult(state.answers);
     else if (state.view === 'glossary') renderGloss();
