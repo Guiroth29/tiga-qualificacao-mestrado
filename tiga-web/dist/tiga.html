@@ -371,6 +371,41 @@ html[data-scrolled] .app-header::before { opacity: 1; }
   .header-nav button::after { inset-inline: var(--sp-2); }
 }
 
+/* --- Conta -------------------------------------------------------------- */
+.acct-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  min-width: 2.75rem; min-height: 2.75rem; padding: 0 var(--sp-3);
+  font-family: var(--font-body); font-size: var(--fs-sm); color: var(--ink-2);
+  background: var(--surface-sunk); border: 1px solid var(--line); border-radius: var(--r-md); cursor: pointer;
+}
+.acct-btn:hover { color: var(--ink); border-color: var(--line-strong); }
+.acct-btn[hidden] { display: none; }
+.g-ico { width: 1.15rem; height: 1.15rem; flex: none; }
+.acct-initial {
+  width: 1.6rem; height: 1.6rem; flex: none; display: grid; place-items: center; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink); font-weight: 700;
+}
+.acct-label { white-space: nowrap; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; }
+/* Em tela estreita sobra o ícone; o nome do botão segue no aria-label. */
+@container page (max-width: 60rem) {
+  .acct-label { display: none; }
+  .acct-btn { padding: 0; width: 2.75rem; }
+}
+@container page (max-width: 34rem) { .acct-btn { width: 2.5rem; min-width: 2.5rem; } }
+.link-btn {
+  background: none; border: 0; padding: var(--sp-2) 0; cursor: pointer;
+  font: inherit; font-size: var(--fs-sm); color: var(--accent); text-decoration: underline; text-underline-offset: 2px;
+}
+.ask-more { margin-top: var(--sp-2); }
+.notice {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3);
+  margin-bottom: var(--sp-5); padding: var(--sp-3) var(--sp-4);
+  background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: var(--r-md);
+}
+.notice[data-level="warn"] { background: var(--warn-soft); border-color: var(--warn); }
+.notice p { flex: 1 1 16rem; min-width: 0; }
+.tag-unsent { background: var(--warn-soft); color: var(--warn); }
+
 /* --- Botões ------------------------------------------------------------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
@@ -1287,6 +1322,7 @@ main { flex: 1 0 auto; }
             <svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="1" fill="#012169"/><path d="M0 0l28 20M28 0L0 20" stroke="#fff" stroke-width="3.2"/><path d="M0 0l28 20M28 0L0 20" stroke="#C8102E" stroke-width="1.6"/><path d="M14 0v20M0 10h28" stroke="#fff" stroke-width="5.2"/><path d="M14 0v20M0 10h28" stroke="#C8102E" stroke-width="2.4"/></svg>
           </button>
         </div>
+        <button type="button" class="acct-btn" id="account-btn" hidden></button>
         <button type="button" class="icon-btn" id="theme-toggle" data-i18n-aria="themeToggle">
           <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5z"/></svg>
           <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -1389,6 +1425,7 @@ main { flex: 1 0 auto; }
   <dialog class="ask" id="ask" aria-labelledby="ask-text">
     <form method="dialog">
       <p id="ask-text"></p>
+      <p class="ask-more" id="ask-more" hidden><button type="button" class="link-btn" data-go="privacy" data-i18n="privacyLink"></button></p>
       <div class="ask-foot">
         <button class="btn btn-ghost" id="ask-no" value=""></button>
         <button class="btn btn-primary" id="ask-yes" value="yes"></button>
@@ -1604,6 +1641,34 @@ const UI = {
   histDeleteQ:  { pt: 'Apagar a ficha “{name}”? Não dá para desfazer.', en: 'Delete the sheet “{name}”? This cannot be undone.' },
   cancel:       { pt: 'Cancelar',                              en: 'Cancel' },
   close:        { pt: 'Fechar',                                en: 'Close' },
+
+  signIn:       { pt: 'Entrar com o Google', en: 'Sign in with Google' },
+  signInGo:     { pt: 'Continuar com o Google', en: 'Continue with Google' },
+  signInNote:   { pt: 'Entrar é opcional e serve para guardar as fichas na sua conta. Guardamos seu e-mail, nome, perfil e fichas. Não é coleta de dados da pesquisa.', en: 'Signing in is optional and lets you keep your sheets in your account. We store your e-mail, name, profile and sheets. This is not research data collection.' },
+  signInHint:   { pt: 'Quer ver estas fichas em outro aparelho? Entre com o Google e elas passam a ser guardadas na sua conta.', en: 'Want to see your sheets on another device? Sign in with Google and they are kept in your account.' },
+  signInFail:   { pt: 'Não foi possível entrar. Confira a conexão e tente de novo.', en: 'Could not sign in. Check your connection and try again.' },
+  account:      { pt: 'Minha conta', en: 'My account' },
+  signOut:      { pt: 'Sair', en: 'Sign out' },
+  signOutQ:     { pt: 'Sair da conta? As fichas dela continuam guardadas, e a lista volta a mostrar as deste navegador.', en: 'Sign out? Your account sheets stay saved, and the list goes back to the ones in this browser.' },
+  signOutPending: { pt: 'Há {n} ficha(s) que ainda não chegou(aram) à conta. Se sair agora, ela(s) passa(m) para a lista deste navegador.', en: '{n} sheet(s) have not reached your account yet. If you sign out now, they move to the list in this browser.' },
+  sessionEnded: { pt: 'Sua sessão terminou. Entre de novo para ver as fichas da conta. O que não tinha sido enviado está na lista deste navegador.', en: 'Your session ended. Sign in again to see your account sheets. Anything not yet sent is in the list in this browser.' },
+  copyQ:        { pt: 'Há {n} ficha(s) guardada(s) neste navegador. Copiar para a sua conta? As daqui continuam onde estão.', en: 'There are {n} sheet(s) saved in this browser. Copy them to your account? The ones here stay where they are.' },
+  copyYes:      { pt: 'Copiar para a conta', en: 'Copy to account' },
+  copyNo:       { pt: 'Agora não', en: 'Not now' },
+  copyDone:     { pt: 'Fichas copiadas para a sua conta.', en: 'Sheets copied to your account.' },
+  copyError:    { pt: 'Não foi possível copiar agora. As fichas continuam neste navegador.', en: 'Could not copy right now. Your sheets are still in this browser.' },
+  cloudPending: { pt: 'Sem contato com o servidor. A ficha ficou guardada neste aparelho e será enviada para a conta quando a conexão voltar.', en: 'Could not reach the server. The sheet is kept on this device and will be sent to your account when the connection returns.' },
+  cloudWaiting: { pt: '{n} ficha(s) ainda não enviada(s) para a conta.', en: '{n} sheet(s) not yet sent to your account.' },
+  cloudLoading: { pt: 'Carregando as fichas da conta…', en: 'Loading your account sheets…' },
+  cloudLoadFail: { pt: 'Não foi possível carregar as fichas da conta. Confira a conexão: nada foi apagado.', en: 'Could not load your account sheets. Check your connection: nothing was deleted.' },
+  retry:        { pt: 'Tentar de novo', en: 'Try again' },
+  unsent:       { pt: 'Ainda não enviada', en: 'Not sent yet' },
+  privacyLink:  { pt: 'Aviso de privacidade', en: 'Privacy notice' },
+  histDeleteFail: { pt: 'O navegador não permitiu apagar a ficha.', en: 'The browser did not allow deleting the sheet.' },
+  histDeleteFailCloud: { pt: 'Não foi possível apagar a ficha da conta. Confira a conexão e tente de novo.', en: 'Could not delete the sheet from your account. Check your connection and try again.' },
+  histFailCloud: { pt: 'Não foi possível guardar a ficha. As respostas continuam na tela: baixe uma cópia ou tente de novo.', en: 'Could not save the sheet. Your answers are still on screen: download a copy or try again.' },
+  histSaveCloud: { pt: 'Guardar na minha conta', en: 'Save to my account' },
+  histEmptyCloud: { pt: 'Nenhuma ficha na conta ainda. No fim da classificação, use “Guardar na minha conta”.', en: 'No sheet in your account yet. When you finish classifying, use “Save to my account”.' },
 
   radarTitle:   { pt: 'Onde está o cuidado',                     en: 'Where the care is needed' },
   radarLead:    { pt: 'Ponto perto do centro: tranquilo. No meio: atenção. Na borda: crítico. Cada tema é explicado mais abaixo.', en: 'A point near the centre: clear. Halfway: attention. At the edge: critical. Each topic is explained further down.' },
@@ -3614,7 +3679,8 @@ const Cloud = (() => {
     if (typeof obj === 'string') return obj;
     return obj[state.lang] || obj.pt || obj.en || '';
   }
-  function ui(key) { return t(UI[key]); }
+  /* Com a conta aberta, vale o texto com o sufixo Cloud, quando existe. */
+  function ui(key) { return t(Cloud.user() && UI[`${key}Cloud`] || UI[key]); }
   function icon(name) {
     const d = ICONS[name] || ICONS.dots;
     return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -3658,10 +3724,9 @@ const Cloud = (() => {
   function fingerprint({ answers, projectName, otherModel, components }) {
     return JSON.stringify({ a: answers, n: projectName || '', o: otherModel || '', c: components || undefined });
   }
-  /* Fichas guardadas: só estas três funções tocam o armazenamento. São
-     assíncronas para que trocar o localStorage por um servidor não mude o resto.
-     Fichas antigas não tinham createdAt: vale a data em que foram guardadas. */
-  const sheets = {
+  /* Fichas deste navegador. Fichas antigas não tinham createdAt: vale a data em
+     que foram guardadas. */
+  const localSheets = {
     async list() {
       try {
         const list = JSON.parse(localStorage.getItem(HISTORY)) || [];
@@ -3670,14 +3735,38 @@ const Cloud = (() => {
     },
     /* Grava por cima quando o id já existe. Devolve false se não deu. */
     async save(sheet) {
-      const list = await sheets.list();
+      const list = await localSheets.list();
       const i = list.findIndex(x => x.id === sheet.id);
       if (i < 0) list.unshift(sheet);
       else list[i] = sheet;
       return store(HISTORY, list);
     },
-    async remove(id) { return store(HISTORY, (await sheets.list()).filter(x => x.id !== id)); }
+    async remove(id) { return store(HISTORY, (await localSheets.list()).filter(x => x.id !== id)); }
   };
+  /* O resto da tela só conhece estas três funções. Sem conta, as fichas ficam
+     neste navegador; com conta, na nuvem (cloud.js). save devolve true, false,
+     'pending' (sem rede, na fila) ou 'local' (a sessão acabou no caminho). */
+  const sheets = {
+    list: () => (Cloud.user() ? Cloud.sheets : localSheets).list(),
+    async save(sheet) {
+      if (!Cloud.user()) return localSheets.save(sheet);
+      const done = await Cloud.sheets.save(sheet);
+      if (done || Cloud.user()) return done;
+      return await keepHere([sheet]) && 'local';
+    },
+    remove: id => (Cloud.user() ? Cloud.sheets : localSheets).remove(id)
+  };
+  /* Traz para este navegador o que não chegou à conta, sem escrever por cima
+     de uma ficha local diferente com o mesmo id. */
+  async function keepHere(list) {
+    let ok = true;
+    for (const { unsent, ...sheet } of list) {
+      const clash = (await localSheets.list()).some(x => x.id === sheet.id && x.fp !== sheet.fp);
+      ok = await localSheets.save(clash ? { ...sheet, id: newId() } : sheet) && ok;
+    }
+    return ok;
+  }
+  const newId = () => 'h-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   /* Atualiza a ficha de onde as respostas vieram; sem ela, ou com asNew, cria outra. */
   async function saveCurrentSheet(asNew) {
     const s = scores(state.answers);
@@ -3687,7 +3776,8 @@ const Cloud = (() => {
     const old = asNew ? null : list.find(x => state.sheetId ? x.id === state.sheetId : x.fp === fp);
     const now = new Date().toISOString();
     const sheet = {
-      id: old?.id || 'h-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      // Sem rede a lista pode vir incompleta: a ficha de origem mantém o id.
+      id: old?.id || (!asNew && state.sheetId) || newId(),
       fp,
       createdAt: old?.createdAt || now,
       savedAt: now,
@@ -3699,10 +3789,11 @@ const Cloud = (() => {
       scores: s,
       badge: badgeOf(s)
     };
-    if (!await sheets.save(sheet)) return false;
-    state.sheetId = sheet.id;
+    const done = await sheets.save(sheet);
+    if (!done) return false;
+    state.sheetId = done === 'local' ? '' : sheet.id;
     persist();
-    return true;
+    return done;
   }
   /* "Nome", "Nome (2)", "Nome (3)": para distinguir a cópia da original na lista. */
   function freeName(name, list) {
@@ -3712,6 +3803,7 @@ const Cloud = (() => {
     for (let n = 2; taken.has(next); n++) next = `${base} (${n})`;
     return next;
   }
+  let saving = false;
   /* Botões de salvar, na ficha e no formulário. */
   async function pressSave(btn, asNew) {
     const gap = FORM_STEPS.find(n => !stepValid(n));
@@ -3720,7 +3812,12 @@ const Cloud = (() => {
       showMissing();
       return;
     }
-    if (!await saveCurrentSheet(asNew)) { ask(ui('histFail')); return; }
+    if (saving) return; // um segundo clique, com a rede lenta, criaria outra ficha
+    saving = true;
+    let done = false;
+    try { done = await saveCurrentSheet(asNew); } finally { saving = false; }
+    if (!done) { ask(ui('histFail')); return; }
+    if (done === 'pending') ask(ui('cloudPending'));
     const place = Math.max(0, $$('#result-root .sheet-actions').indexOf(btn.closest('.sheet-actions')));
     if (state.view === 'form') showView('result');
     $$('#result-root .sheet-actions').forEach((bar, i) => { bar.innerHTML = actionsHTML(i > 0); });
@@ -3730,11 +3827,19 @@ const Cloud = (() => {
     flash(again, 'histSaved', 'histUpdate');
   }
 
-  /* Pergunta ou aviso dentro da página. Sem o texto do botão "yes", só avisa. */
-  function ask(text, yes, danger) {
+  /* Pergunta ou aviso dentro da página. Sem o texto do botão "yes", só avisa.
+     Com a rede no meio, dois avisos podem chegar juntos: um espera o outro. */
+  let asking = Promise.resolve();
+  function ask(text, yes, danger, extra) {
+    const run = asking.then(() => openAsk(text, yes, danger, extra));
+    asking = run.catch(() => {});
+    return run;
+  }
+  function openAsk(text, yes, danger, { no, more } = {}) {
     const box = $('#ask');
     $('#ask-text').textContent = text;
-    $('#ask-no').textContent = ui(yes ? 'cancel' : 'close');
+    $('#ask-more').hidden = !more;
+    $('#ask-no').textContent = no || ui(yes ? 'cancel' : 'close');
     $('#ask-yes').textContent = yes || '';
     $('#ask-yes').hidden = !yes;
     $('#ask-yes').classList.toggle('btn-danger', !!danger);
@@ -3794,7 +3899,7 @@ const Cloud = (() => {
     const item = (await sheets.list()).find(x => x.id === id);
     const text = ui('histDeleteQ').replace('{name}', () => item.projectName || ui('histUntitled'));
     if (!await ask(text, ui('histDelete'), true)) return;
-    if (!await sheets.remove(id)) { ask(ui('histFail')); return; }
+    if (!await sheets.remove(id)) { ask(ui('histDeleteFail')); return; }
     if (state.sheetId === id) { state.sheetId = ''; persist(); }
     await renderHistory(true);
     ($('.hist-card .btn') || $('#history-root .btn')).focus();
@@ -3812,9 +3917,13 @@ const Cloud = (() => {
     if (item && name != null && name !== item.projectName) {
       const next = { ...item, projectName: name, savedAt: new Date().toISOString() };
       next.fp = fingerprint(next);
-      if (!await sheets.save(next)) ask(ui('histFail'));
-      // Rascunho desta mesma ficha: sem isto, salvar traria o nome antigo de volta.
-      else if (state.sheetId === id) { state.projectName = name; persist(); }
+      const done = await sheets.save(next);
+      if (!done) ask(ui('histFail'));
+      else {
+        if (done === 'pending') ask(ui('cloudPending'));
+        // Rascunho desta mesma ficha: sem isto, salvar traria o nome antigo de volta.
+        if (state.sheetId === id) { state.projectName = name; persist(); }
+      }
     }
     await renderHistory(true);
     $$('[data-hist-name]').find(b => b.dataset.histName === id)?.focus();
@@ -3832,10 +3941,19 @@ const Cloud = (() => {
   /* Com move, os cartões deslizam do lugar antigo para o novo. */
   async function renderHistory(move) {
     const root = $('#history-root');
+    if (Cloud.user() && !Cloud.loaded()) root.innerHTML = `<p class="hist-empty">${ui('cloudLoading')}</p>`;
     const list = (await sheets.list()).sort(SORTS[state.sort].by);
+    const notice = !Cloud.user()
+      ? (googleReady ? `<div class="notice"><p>${ui('signInHint')}</p>
+          <button type="button" class="btn btn-ghost" data-signin>${GOOGLE_ICON}${ui('signIn')}</button></div>` : '')
+      : Cloud.loadFailed() ? `<div class="notice" data-level="warn" role="status"><p>${ui('cloudLoadFail')}</p>
+          <button type="button" class="btn btn-ghost" data-retry>${ui('retry')}</button></div>`
+      : Cloud.waiting() ? `<div class="notice" data-level="warn" role="status"><p>${ui('cloudWaiting').replace('{n}', Cloud.waiting())}</p>
+          <button type="button" class="btn btn-ghost" data-retry>${ui('retry')}</button></div>` : '';
     const from = new Map(move && moving() ? $$('.hist-card', root).map(c => [c.dataset.id, c.getBoundingClientRect()]) : []);
     if (!list.length) {
-      root.innerHTML = `<p class="hist-empty">${ui('histEmpty')}</p>
+      // Sem resposta do servidor, não dá para afirmar que a conta está vazia.
+      root.innerHTML = `${notice}${Cloud.user() && Cloud.loadFailed() ? '' : `<p class="hist-empty">${ui('histEmpty')}</p>`}
         <button type="button" class="btn btn-primary" data-go="form">${ui('heroCta')}</button>`;
       markTerms();
       return;
@@ -3846,7 +3964,7 @@ const Cloud = (() => {
       </label>
       <div class="hist-get" role="group" aria-label="${ui('getAll')}"><span>${ui('getAll')}</span>${getButtons('all')}</div>
     </div>` : '';
-    root.innerHTML = `${bar}<div class="hist-list">${list.map(item => {
+    root.innerHTML = `${notice}${bar}<div class="hist-list">${list.map(item => {
       const name = item.projectName || ui('histUntitled');
       const id = escapeAttr(item.id);
       const badge = item.badge || 'mid';
@@ -3862,6 +3980,7 @@ const Cloud = (() => {
       return `<article class="hist-card" data-id="${id}">
         ${title}
         <div class="hist-meta">
+          ${item.unsent ? `<span class="tag tag-unsent">${ui('unsent')}</span>` : ''}
           <span class="tag">${ui(badge === 'low' ? 'badgeLow' : badge === 'high' ? 'badgeHigh' : 'badgeMid')}</span>
           <span class="tag">${ui('gaugeAutonomy')} ${sc.autonomy ?? '-'}</span>
           <span class="tag">${ui('gaugeTech')} ${sc.tech ?? '-'}</span>
@@ -3914,6 +4033,98 @@ const Cloud = (() => {
     $$('[data-i18n-placeholder]').forEach(el => { el.placeholder = ui(el.dataset.i18nPlaceholder); });
     $$('[data-i18n-title]').forEach(el => { el.setAttribute('title', ui(el.dataset.i18nTitle)); });
     $$('.flag-btn').forEach(btn => { btn.setAttribute('aria-pressed', btn.dataset.lang === state.lang ? 'true' : 'false'); });
+  }
+
+  /* --- Conta ------------------------------------------------------------- */
+  const GOOGLE_ICON = '<svg class="g-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.500-.2-2.3H12v4.3h5.900a5 5 0 0 1-2.2 3.300v2.800h3.6c2.100-2 3.3-4.800 3.3-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.500-1 7.300-2.7l-3.6-2.8c-1 .7-2.300 1.1-3.700 1.1-2.9 0-5.300-1.9-6.2-4.5H2.100v2.800A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.100a6.6 6.600 0 0 1 0-4.2V7.100H2.1a11 11 0 0 0 0 9.800z"/><path fill="#EA4335" d="M12 5.400c1.6 0 3.100.6 4.200 1.600l3.2-3.100C17.500 2.1 15 1 12 1A11 11 0 0 0 2.100 7.100l3.700 2.8C6.700 7.300 9.100 5.4 12 5.4z"/></svg>';
+  let googleReady = false;  // o projeto está com o login do Google ligado
+
+  function renderAccountButton() {
+    const btn = $('#account-btn');
+    const me = Cloud.user();
+    btn.hidden = !me && !googleReady;
+    const name = me ? (me.name || me.email).trim() : '';
+    const label = me ? `${ui('account')}: ${name}` : ui('signIn');
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('title', label);
+    btn.innerHTML = me
+      ? `<span class="acct-initial" data-raw>${escapeHtml([...name][0]?.toUpperCase() || '?')}</span><span class="acct-label" data-raw>${escapeHtml(name.split(/\s+/)[0])}</span>`
+      : `${GOOGLE_ICON}<span class="acct-label">${ui('signIn')}</span>`;
+  }
+  async function askSignIn() {
+    if (!await ask(ui('signInNote'), ui('signInGo'), false, { more: true })) return;
+    persist();
+    try { await Cloud.signIn(); } catch (_) { ask(ui('signInFail')); }
+  }
+  /* Entrou, saiu ou a sessão caiu: redesenha tudo o que depende disso. */
+  function accountChanged() {
+    renderAccountButton();
+    if (state.open?.kind === 'hist') showView('history');
+    refresh();
+  }
+  /* Primeiro acesso (conta ainda sem perfil): oferece copiar as fichas daqui. */
+  async function welcome() {
+    let found;
+    try { found = await Cloud.profile(); } catch (_) { return; }
+    if (found) return;
+    const mine = await localSheets.list();
+    if (mine.length && await ask(ui('copyQ').replace('{n}', mine.length), ui('copyYes'), false, { no: ui('copyNo') })) {
+      // Se a cópia falhar, o perfil não é criado e a oferta volta na próxima visita.
+      if (!await copyLocal()) return;
+    }
+    try { await Cloud.saveProfile({ name: (Cloud.user()?.name || '').slice(0, 120), role: '', institution: '' }); } catch (_) { /* fica para depois */ }
+  }
+  async function copyLocal() {
+    const done = await Cloud.sheets.copy((await localSheets.list()).map(({ unsent, ...s }) => s));
+    if (state.view === 'history') await renderHistory();
+    ask(ui(done ? 'copyDone' : 'copyError'));
+    return done;
+  }
+  /* Ao sair, o rascunho que veio de uma ficha da conta não fica para trás. */
+  async function releaseDraft() {
+    leaveSheet();
+    if (state.sheetId && !await unsaved()) Object.assign(state, draftFrom({}));
+    state.sheetId = '';
+    persist();
+  }
+  async function signOut() {
+    if (Cloud.waiting()) { Cloud.invalidate(); await sheets.list(); } // última tentativa de envio
+    const left = Cloud.waiting();
+    if (!await ask(left ? ui('signOutPending').replace('{n}', left) : ui('signOutQ'), ui('signOut'))) return;
+    await releaseDraft();
+    const unsent = Cloud.takePending();
+    Cloud.signOut();
+    await keepHere(unsent);
+    accountChanged();
+  }
+  async function sessionEnded() {
+    await keepHere(Cloud.takePending());
+    state.sheetId = '';
+    persist();
+    accountChanged();
+    ask(ui('sessionEnded'));
+  }
+  async function startAccount() {
+    Cloud.onEnded(sessionEnded);
+    window.addEventListener('storage', e => { if (Cloud.sync(e)) accountChanged(); });
+    window.addEventListener('online', async () => {
+      if (!Cloud.user()) return;
+      Cloud.invalidate();
+      if (state.view === 'history') renderHistory();
+      else if (Cloud.waiting()) await sheets.list();
+    });
+    renderAccountButton();
+    if (await Cloud.finishSignIn() === 'error') ask(ui('signInFail'));
+    // Fila de outra conta, ou de sessão que sumiu: vai para este navegador.
+    if (!Cloud.user() || Cloud.foreignPending()) await keepHere(Cloud.takePending());
+    if (Cloud.user()) {
+      accountChanged();
+      await welcome();
+    } else {
+      googleReady = await Cloud.googleOn();
+      renderAccountButton();
+      if (state.view === 'history') renderHistory();
+    }
   }
 
   function facetsFor(step) { return FACETS.filter(f => f.step === step); }
@@ -5045,6 +5256,7 @@ const Cloud = (() => {
     if (name === 'built') renderBuilt();
     if (name === 'about') renderAbout();
     renaming = '';
+    if (name === 'history') Cloud.invalidate(); // pega o que mudou em outro aparelho
     if (name === 'history') renderHistory().then(() => { if (!same) enter($('#history-root')); });
     if (name === 'home') { renderHow(); renderSample(); renderResume(); }
     markTerms();
@@ -5125,6 +5337,9 @@ const Cloud = (() => {
         openTerm(word);
         return;
       }
+      if (e.target.closest('#account-btn')) { if (Cloud.user()) signOut(); else askSignIn(); return; }
+      if (e.target.closest('[data-signin]')) { askSignIn(); return; }
+      if (e.target.closest('[data-retry]')) { Cloud.invalidate(); renderHistory(); return; }
       if (e.target.closest('#gloss-toggle')) { toggleGloss(!glossOpen()); return; }
       if (e.target.closest('#gloss-close')) { toggleGloss(false); return; }
       const go = e.target.closest('[data-go]');
@@ -5279,6 +5494,7 @@ const Cloud = (() => {
 
   function refresh() {
     applyLang();
+    renderAccountButton();
     applyTheme();
     renderGloss();
     if (state.view === 'home') { renderHow(); renderSample(); renderResume(); }
@@ -5299,6 +5515,7 @@ const Cloud = (() => {
   try { history.scrollRestoration = 'manual'; } catch (_) { /* moldura sem histórico */ }
   restoreNav(history.state?.view ? history.state : { view: 'home' }, { nav: true, silent: true });
   try { history.replaceState(history.state?.view ? history.state : { view: 'home', step: 1 }, ''); } catch (_) { /* idem */ }
+  startAccount();
 })();
 
   </script>

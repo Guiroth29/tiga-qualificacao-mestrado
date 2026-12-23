@@ -111,7 +111,8 @@
     if (typeof obj === 'string') return obj;
     return obj[state.lang] || obj.pt || obj.en || '';
   }
-  function ui(key) { return t(UI[key]); }
+  /* Com a conta aberta, vale o texto com o sufixo Cloud, quando existe. */
+  function ui(key) { return t(Cloud.user() && UI[`${key}Cloud`] || UI[key]); }
   function icon(name) {
     const d = ICONS[name] || ICONS.dots;
     return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -155,10 +156,9 @@
   function fingerprint({ answers, projectName, otherModel, components }) {
     return JSON.stringify({ a: answers, n: projectName || '', o: otherModel || '', c: components || undefined });
   }
-  /* Fichas guardadas: só estas três funções tocam o armazenamento. São
-     assíncronas para que trocar o localStorage por um servidor não mude o resto.
-     Fichas antigas não tinham createdAt: vale a data em que foram guardadas. */
-  const sheets = {
+  /* Fichas deste navegador. Fichas antigas não tinham createdAt: vale a data em
+     que foram guardadas. */
+  const localSheets = {
     async list() {
       try {
         const list = JSON.parse(localStorage.getItem(HISTORY)) || [];
@@ -167,14 +167,38 @@
     },
     /* Grava por cima quando o id já existe. Devolve false se não deu. */
     async save(sheet) {
-      const list = await sheets.list();
+      const list = await localSheets.list();
       const i = list.findIndex(x => x.id === sheet.id);
       if (i < 0) list.unshift(sheet);
       else list[i] = sheet;
       return store(HISTORY, list);
     },
-    async remove(id) { return store(HISTORY, (await sheets.list()).filter(x => x.id !== id)); }
+    async remove(id) { return store(HISTORY, (await localSheets.list()).filter(x => x.id !== id)); }
   };
+  /* O resto da tela só conhece estas três funções. Sem conta, as fichas ficam
+     neste navegador; com conta, na nuvem (cloud.js). save devolve true, false,
+     'pending' (sem rede, na fila) ou 'local' (a sessão acabou no caminho). */
+  const sheets = {
+    list: () => (Cloud.user() ? Cloud.sheets : localSheets).list(),
+    async save(sheet) {
+      if (!Cloud.user()) return localSheets.save(sheet);
+      const done = await Cloud.sheets.save(sheet);
+      if (done || Cloud.user()) return done;
+      return await keepHere([sheet]) && 'local';
+    },
+    remove: id => (Cloud.user() ? Cloud.sheets : localSheets).remove(id)
+  };
+  /* Traz para este navegador o que não chegou à conta, sem escrever por cima
+     de uma ficha local diferente com o mesmo id. */
+  async function keepHere(list) {
+    let ok = true;
+    for (const { unsent, ...sheet } of list) {
+      const clash = (await localSheets.list()).some(x => x.id === sheet.id && x.fp !== sheet.fp);
+      ok = await localSheets.save(clash ? { ...sheet, id: newId() } : sheet) && ok;
+    }
+    return ok;
+  }
+  const newId = () => 'h-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   /* Atualiza a ficha de onde as respostas vieram; sem ela, ou com asNew, cria outra. */
   async function saveCurrentSheet(asNew) {
     const s = scores(state.answers);
@@ -184,7 +208,8 @@
     const old = asNew ? null : list.find(x => state.sheetId ? x.id === state.sheetId : x.fp === fp);
     const now = new Date().toISOString();
     const sheet = {
-      id: old?.id || 'h-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      // Sem rede a lista pode vir incompleta: a ficha de origem mantém o id.
+      id: old?.id || (!asNew && state.sheetId) || newId(),
       fp,
       createdAt: old?.createdAt || now,
       savedAt: now,
@@ -196,10 +221,11 @@
       scores: s,
       badge: badgeOf(s)
     };
-    if (!await sheets.save(sheet)) return false;
-    state.sheetId = sheet.id;
+    const done = await sheets.save(sheet);
+    if (!done) return false;
+    state.sheetId = done === 'local' ? '' : sheet.id;
     persist();
-    return true;
+    return done;
   }
   /* "Nome", "Nome (2)", "Nome (3)": para distinguir a cópia da original na lista. */
   function freeName(name, list) {
@@ -209,6 +235,7 @@
     for (let n = 2; taken.has(next); n++) next = `${base} (${n})`;
     return next;
   }
+  let saving = false;
   /* Botões de salvar, na ficha e no formulário. */
   async function pressSave(btn, asNew) {
     const gap = FORM_STEPS.find(n => !stepValid(n));
@@ -217,7 +244,12 @@
       showMissing();
       return;
     }
-    if (!await saveCurrentSheet(asNew)) { ask(ui('histFail')); return; }
+    if (saving) return; // um segundo clique, com a rede lenta, criaria outra ficha
+    saving = true;
+    let done = false;
+    try { done = await saveCurrentSheet(asNew); } finally { saving = false; }
+    if (!done) { ask(ui('histFail')); return; }
+    if (done === 'pending') ask(ui('cloudPending'));
     const place = Math.max(0, $$('#result-root .sheet-actions').indexOf(btn.closest('.sheet-actions')));
     if (state.view === 'form') showView('result');
     $$('#result-root .sheet-actions').forEach((bar, i) => { bar.innerHTML = actionsHTML(i > 0); });
@@ -227,11 +259,19 @@
     flash(again, 'histSaved', 'histUpdate');
   }
 
-  /* Pergunta ou aviso dentro da página. Sem o texto do botão "yes", só avisa. */
-  function ask(text, yes, danger) {
+  /* Pergunta ou aviso dentro da página. Sem o texto do botão "yes", só avisa.
+     Com a rede no meio, dois avisos podem chegar juntos: um espera o outro. */
+  let asking = Promise.resolve();
+  function ask(text, yes, danger, extra) {
+    const run = asking.then(() => openAsk(text, yes, danger, extra));
+    asking = run.catch(() => {});
+    return run;
+  }
+  function openAsk(text, yes, danger, { no, more } = {}) {
     const box = $('#ask');
     $('#ask-text').textContent = text;
-    $('#ask-no').textContent = ui(yes ? 'cancel' : 'close');
+    $('#ask-more').hidden = !more;
+    $('#ask-no').textContent = no || ui(yes ? 'cancel' : 'close');
     $('#ask-yes').textContent = yes || '';
     $('#ask-yes').hidden = !yes;
     $('#ask-yes').classList.toggle('btn-danger', !!danger);
@@ -291,7 +331,7 @@
     const item = (await sheets.list()).find(x => x.id === id);
     const text = ui('histDeleteQ').replace('{name}', () => item.projectName || ui('histUntitled'));
     if (!await ask(text, ui('histDelete'), true)) return;
-    if (!await sheets.remove(id)) { ask(ui('histFail')); return; }
+    if (!await sheets.remove(id)) { ask(ui('histDeleteFail')); return; }
     if (state.sheetId === id) { state.sheetId = ''; persist(); }
     await renderHistory(true);
     ($('.hist-card .btn') || $('#history-root .btn')).focus();
@@ -309,9 +349,13 @@
     if (item && name != null && name !== item.projectName) {
       const next = { ...item, projectName: name, savedAt: new Date().toISOString() };
       next.fp = fingerprint(next);
-      if (!await sheets.save(next)) ask(ui('histFail'));
-      // Rascunho desta mesma ficha: sem isto, salvar traria o nome antigo de volta.
-      else if (state.sheetId === id) { state.projectName = name; persist(); }
+      const done = await sheets.save(next);
+      if (!done) ask(ui('histFail'));
+      else {
+        if (done === 'pending') ask(ui('cloudPending'));
+        // Rascunho desta mesma ficha: sem isto, salvar traria o nome antigo de volta.
+        if (state.sheetId === id) { state.projectName = name; persist(); }
+      }
     }
     await renderHistory(true);
     $$('[data-hist-name]').find(b => b.dataset.histName === id)?.focus();
@@ -329,10 +373,19 @@
   /* Com move, os cartões deslizam do lugar antigo para o novo. */
   async function renderHistory(move) {
     const root = $('#history-root');
+    if (Cloud.user() && !Cloud.loaded()) root.innerHTML = `<p class="hist-empty">${ui('cloudLoading')}</p>`;
     const list = (await sheets.list()).sort(SORTS[state.sort].by);
+    const notice = !Cloud.user()
+      ? (googleReady ? `<div class="notice"><p>${ui('signInHint')}</p>
+          <button type="button" class="btn btn-ghost" data-signin>${GOOGLE_ICON}${ui('signIn')}</button></div>` : '')
+      : Cloud.loadFailed() ? `<div class="notice" data-level="warn" role="status"><p>${ui('cloudLoadFail')}</p>
+          <button type="button" class="btn btn-ghost" data-retry>${ui('retry')}</button></div>`
+      : Cloud.waiting() ? `<div class="notice" data-level="warn" role="status"><p>${ui('cloudWaiting').replace('{n}', Cloud.waiting())}</p>
+          <button type="button" class="btn btn-ghost" data-retry>${ui('retry')}</button></div>` : '';
     const from = new Map(move && moving() ? $$('.hist-card', root).map(c => [c.dataset.id, c.getBoundingClientRect()]) : []);
     if (!list.length) {
-      root.innerHTML = `<p class="hist-empty">${ui('histEmpty')}</p>
+      // Sem resposta do servidor, não dá para afirmar que a conta está vazia.
+      root.innerHTML = `${notice}${Cloud.user() && Cloud.loadFailed() ? '' : `<p class="hist-empty">${ui('histEmpty')}</p>`}
         <button type="button" class="btn btn-primary" data-go="form">${ui('heroCta')}</button>`;
       markTerms();
       return;
@@ -343,7 +396,7 @@
       </label>
       <div class="hist-get" role="group" aria-label="${ui('getAll')}"><span>${ui('getAll')}</span>${getButtons('all')}</div>
     </div>` : '';
-    root.innerHTML = `${bar}<div class="hist-list">${list.map(item => {
+    root.innerHTML = `${notice}${bar}<div class="hist-list">${list.map(item => {
       const name = item.projectName || ui('histUntitled');
       const id = escapeAttr(item.id);
       const badge = item.badge || 'mid';
@@ -359,6 +412,7 @@
       return `<article class="hist-card" data-id="${id}">
         ${title}
         <div class="hist-meta">
+          ${item.unsent ? `<span class="tag tag-unsent">${ui('unsent')}</span>` : ''}
           <span class="tag">${ui(badge === 'low' ? 'badgeLow' : badge === 'high' ? 'badgeHigh' : 'badgeMid')}</span>
           <span class="tag">${ui('gaugeAutonomy')} ${sc.autonomy ?? '-'}</span>
           <span class="tag">${ui('gaugeTech')} ${sc.tech ?? '-'}</span>
@@ -411,6 +465,98 @@
     $$('[data-i18n-placeholder]').forEach(el => { el.placeholder = ui(el.dataset.i18nPlaceholder); });
     $$('[data-i18n-title]').forEach(el => { el.setAttribute('title', ui(el.dataset.i18nTitle)); });
     $$('.flag-btn').forEach(btn => { btn.setAttribute('aria-pressed', btn.dataset.lang === state.lang ? 'true' : 'false'); });
+  }
+
+  /* --- Conta ------------------------------------------------------------- */
+  const GOOGLE_ICON = '<svg class="g-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.500-.2-2.3H12v4.3h5.900a5 5 0 0 1-2.2 3.300v2.800h3.6c2.100-2 3.3-4.800 3.3-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.500-1 7.300-2.7l-3.6-2.8c-1 .7-2.300 1.1-3.700 1.1-2.9 0-5.300-1.9-6.2-4.5H2.100v2.800A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.100a6.6 6.600 0 0 1 0-4.2V7.100H2.1a11 11 0 0 0 0 9.800z"/><path fill="#EA4335" d="M12 5.400c1.6 0 3.100.6 4.200 1.600l3.2-3.100C17.500 2.1 15 1 12 1A11 11 0 0 0 2.100 7.100l3.700 2.8C6.700 7.300 9.100 5.4 12 5.4z"/></svg>';
+  let googleReady = false;  // o projeto está com o login do Google ligado
+
+  function renderAccountButton() {
+    const btn = $('#account-btn');
+    const me = Cloud.user();
+    btn.hidden = !me && !googleReady;
+    const name = me ? (me.name || me.email).trim() : '';
+    const label = me ? `${ui('account')}: ${name}` : ui('signIn');
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('title', label);
+    btn.innerHTML = me
+      ? `<span class="acct-initial" data-raw>${escapeHtml([...name][0]?.toUpperCase() || '?')}</span><span class="acct-label" data-raw>${escapeHtml(name.split(/\s+/)[0])}</span>`
+      : `${GOOGLE_ICON}<span class="acct-label">${ui('signIn')}</span>`;
+  }
+  async function askSignIn() {
+    if (!await ask(ui('signInNote'), ui('signInGo'), false, { more: true })) return;
+    persist();
+    try { await Cloud.signIn(); } catch (_) { ask(ui('signInFail')); }
+  }
+  /* Entrou, saiu ou a sessão caiu: redesenha tudo o que depende disso. */
+  function accountChanged() {
+    renderAccountButton();
+    if (state.open?.kind === 'hist') showView('history');
+    refresh();
+  }
+  /* Primeiro acesso (conta ainda sem perfil): oferece copiar as fichas daqui. */
+  async function welcome() {
+    let found;
+    try { found = await Cloud.profile(); } catch (_) { return; }
+    if (found) return;
+    const mine = await localSheets.list();
+    if (mine.length && await ask(ui('copyQ').replace('{n}', mine.length), ui('copyYes'), false, { no: ui('copyNo') })) {
+      // Se a cópia falhar, o perfil não é criado e a oferta volta na próxima visita.
+      if (!await copyLocal()) return;
+    }
+    try { await Cloud.saveProfile({ name: (Cloud.user()?.name || '').slice(0, 120), role: '', institution: '' }); } catch (_) { /* fica para depois */ }
+  }
+  async function copyLocal() {
+    const done = await Cloud.sheets.copy((await localSheets.list()).map(({ unsent, ...s }) => s));
+    if (state.view === 'history') await renderHistory();
+    ask(ui(done ? 'copyDone' : 'copyError'));
+    return done;
+  }
+  /* Ao sair, o rascunho que veio de uma ficha da conta não fica para trás. */
+  async function releaseDraft() {
+    leaveSheet();
+    if (state.sheetId && !await unsaved()) Object.assign(state, draftFrom({}));
+    state.sheetId = '';
+    persist();
+  }
+  async function signOut() {
+    if (Cloud.waiting()) { Cloud.invalidate(); await sheets.list(); } // última tentativa de envio
+    const left = Cloud.waiting();
+    if (!await ask(left ? ui('signOutPending').replace('{n}', left) : ui('signOutQ'), ui('signOut'))) return;
+    await releaseDraft();
+    const unsent = Cloud.takePending();
+    Cloud.signOut();
+    await keepHere(unsent);
+    accountChanged();
+  }
+  async function sessionEnded() {
+    await keepHere(Cloud.takePending());
+    state.sheetId = '';
+    persist();
+    accountChanged();
+    ask(ui('sessionEnded'));
+  }
+  async function startAccount() {
+    Cloud.onEnded(sessionEnded);
+    window.addEventListener('storage', e => { if (Cloud.sync(e)) accountChanged(); });
+    window.addEventListener('online', async () => {
+      if (!Cloud.user()) return;
+      Cloud.invalidate();
+      if (state.view === 'history') renderHistory();
+      else if (Cloud.waiting()) await sheets.list();
+    });
+    renderAccountButton();
+    if (await Cloud.finishSignIn() === 'error') ask(ui('signInFail'));
+    // Fila de outra conta, ou de sessão que sumiu: vai para este navegador.
+    if (!Cloud.user() || Cloud.foreignPending()) await keepHere(Cloud.takePending());
+    if (Cloud.user()) {
+      accountChanged();
+      await welcome();
+    } else {
+      googleReady = await Cloud.googleOn();
+      renderAccountButton();
+      if (state.view === 'history') renderHistory();
+    }
   }
 
   function facetsFor(step) { return FACETS.filter(f => f.step === step); }
@@ -1542,6 +1688,7 @@
     if (name === 'built') renderBuilt();
     if (name === 'about') renderAbout();
     renaming = '';
+    if (name === 'history') Cloud.invalidate(); // pega o que mudou em outro aparelho
     if (name === 'history') renderHistory().then(() => { if (!same) enter($('#history-root')); });
     if (name === 'home') { renderHow(); renderSample(); renderResume(); }
     markTerms();
@@ -1622,6 +1769,9 @@
         openTerm(word);
         return;
       }
+      if (e.target.closest('#account-btn')) { if (Cloud.user()) signOut(); else askSignIn(); return; }
+      if (e.target.closest('[data-signin]')) { askSignIn(); return; }
+      if (e.target.closest('[data-retry]')) { Cloud.invalidate(); renderHistory(); return; }
       if (e.target.closest('#gloss-toggle')) { toggleGloss(!glossOpen()); return; }
       if (e.target.closest('#gloss-close')) { toggleGloss(false); return; }
       const go = e.target.closest('[data-go]');
@@ -1776,6 +1926,7 @@
 
   function refresh() {
     applyLang();
+    renderAccountButton();
     applyTheme();
     renderGloss();
     if (state.view === 'home') { renderHow(); renderSample(); renderResume(); }
@@ -1796,4 +1947,5 @@
   try { history.scrollRestoration = 'manual'; } catch (_) { /* moldura sem histórico */ }
   restoreNav(history.state?.view ? history.state : { view: 'home' }, { nav: true, silent: true });
   try { history.replaceState(history.state?.view ? history.state : { view: 'home', step: 1 }, ''); } catch (_) { /* idem */ }
+  startAccount();
 })();
