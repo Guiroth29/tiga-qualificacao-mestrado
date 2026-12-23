@@ -160,6 +160,8 @@ const UI = {
   mainLabel:    { pt: 'Problema principal',                    en: 'Main problem' },
   secondLabel:  { pt: 'Problema secundário (opcional)',        en: 'Secondary problem (optional)' },
   noSecond:     { pt: 'Nenhum',                                en: 'None' },
+  yes:          { pt: 'Sim',                                    en: 'Yes' },
+  no:           { pt: 'Não',                                    en: 'No' },
   componentsLabel: { pt: 'Outros componentes (não entram na faceta)', en: 'Other components (not part of the facet)' },
   componentsPh: { pt: 'Ex.: ControlNet, MiniLM, Blender',      en: 'e.g. ControlNet, MiniLM, Blender' },
   restartConfirm:{ pt: 'Apagar as respostas e começar de novo?', en: 'Clear the answers and start over?' },
@@ -541,14 +543,16 @@ const FACETS = [
 
   {
     id: 'authorship', dim: 'risk', sq: 'SQ7', step: 4, multi: false, required: true,
+    gate: { value: 'unreported',
+            question: { pt: 'Autoria ou crédito chegou a ser discutido?', en: 'Has authorship or credit been discussed at all?' } },
     icon: 'signature',
     question: { pt: 'Como fica a autoria do que a ferramenta produz?',
                 en: 'What happens to the authorship of what the tool produces?' },
     hint:     { pt: 'Autoria é a segunda preocupação ética mais frequente do corpus: aparece em 17 dos 60 estudos.',
                 en: 'Authorship is the corpus’s second most frequent ethical concern: it appears in 17 of the 60 studies.' },
     formalName: { pt: 'Autoria e autenticidade', en: 'Authorship and authenticity' },
-    help:     { pt: 'Baixo: autoria humana clara, sem preocupação reportada. Moderado: tema discutido, com salvaguarda de autoria. Alto: geração autônoma sem atribuição clara. Não reportado: ausência de menção.',
-                en: 'Low: clear human authorship, no reported concern. Moderate: topic discussed, with an authorship safeguard. High: autonomous generation with no clear attribution. Not reported: no mention.' },
+    help:     { pt: 'Primeiro passo: se o estudo não discute autoria nem crédito, não reportado, mesmo havendo controle humano claro. Se discute: baixo, autoria humana clara, sem preocupação reportada; moderado, tema discutido, com salvaguarda de autoria; alto, geração autônoma sem atribuição clara.',
+                en: 'First step: if the study discusses neither authorship nor credit, not reported, even with clear human control. If it does: low, clear human authorship, no reported concern; moderate, discussed with an authorship safeguard; high, autonomous generation with no clear attribution.' },
     options: [
       { id: 'low', label: { pt: 'A autoria é claramente das pessoas da equipe', en: 'Authorship clearly belongs to the team' },
         desc: { pt: 'A ferramenta executa, mas o que vale é a decisão de quem assina.',

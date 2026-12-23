@@ -253,6 +253,27 @@
 
   function optionOf(facet, id) { return facet.options.find(o => o.id === id); }
 
+  /* Regra em dois passos: primeiro se o tema foi discutido, depois o nível. */
+  function gatedBlock(facet) {
+    const value = state.answers[facet.id];
+    const open = state.answers[`${facet.id}Gate`] === 'yes' || (!!value && value !== facet.gate.value);
+    const closed = value === facet.gate.value;
+    const choice = (id, checked) => `<label class="opt" data-multi="false">
+      <input class="opt-input" type="radio" name="${facet.id}Gate" value="${id}" ${checked ? 'checked' : ''}>
+      <span class="opt-inner"><span class="opt-mark">${icon('check')}</span><span class="opt-glyph">${icon(id === 'yes' ? 'check' : 'minus')}</span>
+        <span><span class="opt-label">${ui(id)}</span></span></span></label>`;
+    return `<p class="field-label opts-title">${t(facet.gate.question)}</p>`
+      + choice('yes', open) + choice('no', closed)
+      + (open ? `<hr class="opts-title">` + facet.options.filter(o => o.id !== facet.gate.value).map(o => optionCard(facet, o)).join('') : '');
+  }
+
+  function setGate(facet, choice) {
+    state.answers[`${facet.id}Gate`] = choice;
+    if (choice === 'no') state.answers[facet.id] = facet.gate.value;
+    else if (state.answers[facet.id] === facet.gate.value) state.answers[facet.id] = '';
+    persist();
+  }
+
   /* Respostas salvas antes da v2 podiam ter vários gargalos. */
   function normalize(answers) {
     const out = { ...answers };
@@ -480,7 +501,7 @@
         </div>
       </div>
       <div class="opts" data-cols="${cols}">
-        ${facet.ranked ? rankedBlock(facet) : facet.options.map(o => optionCard(facet, o)).join('')}
+        ${facet.ranked ? rankedBlock(facet) : facet.gate ? gatedBlock(facet) : facet.options.map(o => optionCard(facet, o)).join('')}
         ${other}
       </div>
     </fieldset>`;
@@ -1005,6 +1026,11 @@
         return;
       }
       const input = e.target.closest('.opt-input');
+      if (input && input.name.endsWith('Gate')) {
+        setGate(FACETS.find(f => `${f.id}Gate` === input.name), input.value);
+        rerender(input);
+        return;
+      }
       if (input) {
         const facet = FACETS.find(f => f.id === input.name.replace(/2$/, ''));
         if (!facet) return;
