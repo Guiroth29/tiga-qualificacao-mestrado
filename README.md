@@ -1,4 +1,4 @@
-# TIGA — qualificação de mestrado e ferramenta web
+# TIGA: pesquisa de mestrado e ferramenta web
 
 Pesquisa de mestrado em Informática (PPGInf / UFPR) de **Guilherme de Queiroz Lima Roth**.
 
@@ -6,32 +6,39 @@ A TIGA (*Taxonomy for Integrating Generative AI in Non-Interactive Audiovisual P
 
 Orientação: Natasha Malveira Costa Valentim. Coorientação: Rafael de Andrade Pereira.
 
-## Para a banca / orientadora: como ver o site
+**Artigo publicado** (mapeamento sistemático, WebMedia 2026):
+[10.5753/webmedia.2026.29899](https://doi.org/10.5753/webmedia.2026.29899)
+
+## Como ver o site
 
 Não é preciso instalar nada. Abra o link:
 
 **https://guiroth29.github.io/tiga-qualificacao-mestrado/**
 
-A página funciona em celular e tem modo claro e escuro, além dos botões de
-bandeira para alternar entre português e inglês. Todo push na `main` republica
-o site automaticamente.
+A página funciona em celular e computador, em português e inglês, nos modos claro
+e escuro. Todo push na `main` republica o site.
 
-O atalho **Ver um exemplo pronto** mostra uma ficha já preenchida (estudo MagicVFX do corpus). **Classificar meu projeto** percorre o protocolo da taxonomia e gera o resultado.
-
-**Minhas fichas** guarda classificações só neste navegador (não há login). Para a apresentação, use o exemplo pronto ou classifique um projeto na hora.
+- **Classificar meu projeto** percorre o protocolo da taxonomia e gera a ficha,
+  para um projeto próprio ou para um artigo.
+- **Abrir esta ficha** mostra um exemplo pronto (estudo MagicVFX do corpus).
+- A ficha começa pelo que fazer (até três ações). Números, gráficos e explicações
+  ficam em **Ver detalhes**.
+- **Mostrar termos técnicos** exibe o nome formal de cada campo.
+- **Minhas fichas** funciona sem cadastro, neste navegador. Quem quiser pode
+  entrar com a conta Google para guardá-las na nuvem.
+- Há ainda glossário, a aba **Como a TIGA foi construída?** e **Contato**.
 
 ## O que tem neste repositório
 
 | Pasta | Conteúdo |
 | --- | --- |
-| [`tiga-web/`](tiga-web/) | Ferramenta web (HTML, CSS e JavaScript). Sem servidor, sem banco e sem dependências. |
-| [`Qualificação_mestrado/`](Qualificação_mestrado/) | Fonte LaTeX da qualificação e um PDF compilado (`main.pdf`), quando disponível. |
+| [`tiga-web/`](tiga-web/) | Ferramenta web (HTML, CSS e JavaScript), sem dependências. Conta Google e banco (Supabase) são opcionais. |
+| [`Qualificação_mestrado/`](Qualificação_mestrado/) | Fonte LaTeX da qualificação e o PDF compilado (`main.pdf`). A dissertação é escrita no Overleaf e não está neste repositório. |
 
-## Levar o site para a apresentação, sem depender de internet
+## Usar sem internet
 
 O arquivo [`tiga-web/dist/tiga.html`](tiga-web/dist/tiga.html) é a ferramenta
-inteira num arquivo só: baixe, abra com duplo clique e ela funciona offline, com
-ou sem conexão na sala. Serve de plano B para a banca.
+inteira num arquivo só: baixe e abra com duplo clique. Nesse modo não há login.
 
 ## Rodar o site no computador
 
