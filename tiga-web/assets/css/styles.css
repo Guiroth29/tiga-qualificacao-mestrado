@@ -1252,6 +1252,22 @@ html[data-expert="on"] p.dim-chip { display: inline-flex !important; }
   #view-form .form-shell { padding-bottom: 0; }
 }
 
+/* Menu lateral do celular. */
+.menu-btn, .menu { display: none; }
+@media (max-width: 44rem) {
+  .menu-btn { display: grid; }
+  .menu[open] {
+    display: block; margin: 0; inset: 0 auto 0 0; padding: 0; overflow-y: auto;
+    width: min(18rem, 85vw); height: 100dvh; max-height: 100dvh;
+    background: var(--ground); color: var(--ink); border: 0; border-inline-end: 1px solid var(--line);
+  }
+  .menu::backdrop { background: rgba(0, 0, 0, .55); }
+  .menu-sheet { display: flex; flex-direction: column; gap: var(--sp-3); min-height: 100%; padding: var(--sp-4); }
+  .menu-sheet #menu-close { align-self: flex-end; }
+  .menu .header-nav { flex-direction: column; margin: 0; }
+  .menu .header-nav button { text-align: start; font-size: var(--fs-base); }
+}
+
 /* Rolagem suave só para quem não pediu movimento reduzido. */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
