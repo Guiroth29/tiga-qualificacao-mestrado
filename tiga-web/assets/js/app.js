@@ -1131,6 +1131,12 @@
       <p class="about-credit">${t(ABOUT.author)}</p>`;
   }
 
+  function renderPrivacy() {
+    $('#privacy-root').innerHTML = `
+      <p class="lead">${t(PRIVACY.lead)}</p>
+      ${PRIVACY.blocks.map(b => `<h2>${t(b.title)}</h2><p>${t(b.body)}</p>`).join('')}`;
+  }
+
   /* --- Como a TIGA foi construída --------------------------------------- */
   function renderBuilt() {
     const B = BUILT;
@@ -1784,6 +1790,7 @@
     if (name === 'result') renderResult(state.answers);
     if (name === 'built') renderBuilt();
     if (name === 'about') renderAbout();
+    if (name === 'privacy') renderPrivacy();
     renaming = '';
     if (name === 'history') Cloud.invalidate(); // pega o que mudou em outro aparelho
     if (name === 'history') renderHistory().then(() => { if (!same) enter($('#history-root')); });
@@ -1878,6 +1885,7 @@
       if (e.target.closest('#gloss-close')) { toggleGloss(false); return; }
       const go = e.target.closest('[data-go]');
       if (go) {
+        if (go.closest('#ask')) $('#ask').close();
         if (go.dataset.go === 'form') { newForm(); return; }
         if (go.dataset.go === 'resume') { resumeForm(); return; }
         showView(go.dataset.go, go.dataset.hash);
@@ -2038,6 +2046,7 @@
     else if (state.view === 'result') renderResult(state.answers);
     else if (state.view === 'built') renderBuilt();
     else if (state.view === 'about') renderAbout();
+    else if (state.view === 'privacy') renderPrivacy();
     else if (state.view === 'history') renderHistory();
     else if (state.view === 'account') renderAccount();
     markTerms();
@@ -2050,7 +2059,9 @@
   renderGloss();
   // O estado sobrevive ao recarregar: a pessoa volta para a tela em que estava.
   try { history.scrollRestoration = 'manual'; } catch (_) { /* moldura sem histórico */ }
-  restoreNav(history.state?.view ? history.state : { view: 'home' }, { nav: true, silent: true });
-  try { history.replaceState(history.state?.view ? history.state : { view: 'home', step: 1 }, ''); } catch (_) { /* idem */ }
+  // #privacidade é o endereço direto do aviso, para quem precisa apontar para ele.
+  const first = location.hash === '#privacidade' ? { view: 'privacy' } : { view: 'home' };
+  restoreNav(history.state?.view ? history.state : first, { nav: true, silent: true });
+  try { history.replaceState(history.state?.view ? history.state : { ...first, step: 1 }, ''); } catch (_) { /* idem */ }
   startAccount();
 })();
