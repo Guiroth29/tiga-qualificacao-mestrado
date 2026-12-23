@@ -1320,8 +1320,8 @@ const VERDICTS = [
               en: 'Before locking the schedule, test the tool at the piece’s real duration.' },
       warn: { pt: 'Reserve tempo no cronograma para refazer o que sair errado por causa desse problema.',
               en: 'Set aside time in the schedule to redo whatever goes wrong because of this problem.' },
-      alert:{ pt: 'Use planos curtos, mais cortes e visual estilizado. Se a ferramenta permitir, repita a mesma semente, e deixe uma pessoa revisar a continuidade no fim.',
-              en: 'Use short shots, more cuts and a stylised look. If the tool allows it, reuse the same seed, and have a person review continuity at the end.' }
+      alert:{ pt: 'Faça cenas curtas, com mais cortes e um visual menos realista. Se a ferramenta tiver o campo “semente” (um número que ajuda a repetir o resultado), use sempre o mesmo. No fim, peça a alguém para conferir se rosto, roupa e luz continuam iguais.',
+              en: 'Make short scenes, with more cuts and a less realistic look. If the tool has a “seed” field (a number that helps repeat a result), always use the same one. At the end, ask someone to check that faces, clothes and light stay the same.' }
     }
   },
   {
@@ -1377,8 +1377,8 @@ const RULES = [
     when: a => (a.output || []).includes('video') && (a.bottleneck || []).includes('temporal'),
     tone: 'warn',
     title: { pt: 'Vídeo pronto com imagem que muda entre os quadros', en: 'Finished video with an image that changes between frames' },
-    body: { pt: 'Em vídeo pronto, qualquer tremulação aparece e tira o público da história. Planos curtos, mais cortes e uma pessoa revisando a continuidade resolvem a maior parte dos casos, sem trocar de ferramenta.',
-            en: 'In finished video, any flicker shows and pulls the audience out of the story. Short shots, more cuts and a person reviewing continuity solve most cases, without changing tools.' }
+    body: { pt: 'Em vídeo pronto, qualquer tremida na imagem aparece e tira o público da história. Cenas curtas, mais cortes e uma pessoa conferindo se rosto, roupa e luz continuam iguais resolvem a maior parte dos casos, sem trocar de ferramenta.',
+            en: 'In finished video, any flicker shows and pulls the audience out of the story. Short scenes, more cuts and someone checking that faces, clothes and light stay the same solve most cases, without changing tools.' }
   },
   {
     id: 'closedNoRecord',
