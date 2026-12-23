@@ -1679,7 +1679,7 @@ const UI = {
   gaugeSocialFormal: { pt: 'Custo sociotécnico', en: 'Sociotechnical cost' },
   gaugeAutoHelp:{ pt: 'Quanto da decisão criativa ficou com a ferramenta. Vem de uma resposta: quem dá a palavra final.',
                   en: 'How much of the creative decision went to the tool. It comes from one answer: who has the final say.' },
-  gaugeTechHelp:{ pt: 'Quanto a tecnologia dá trabalho. É a média de quatro respostas: tecnologia, o que ela entrega, onde roda e o maior problema.', en: 'How demanding the technology is. It is the average of four answers: technology, what it delivers, where it runs and the biggest problem.' },
+  gaugeTechHelp:{ pt: 'Quanto a tecnologia dá trabalho. É a média de quatro respostas: tecnologia, o que ela entrega, quem faz o trabalho pesado e o maior problema.', en: 'How demanding the technology is. It is the average of four answers: technology, what it delivers, who does the heavy work and the biggest problem.' },
   gaugeSocHelp: { pt: 'Quanto o uso mexe com as pessoas. Não é dinheiro. É a média de cinco respostas: autoria, estereótipos, trabalho, repetir o resultado e aviso ao público.', en: 'How much the use affects people. It is not money. It is the average of five answers: authorship, stereotypes, work, repeating the result and telling the audience.' },
   autonomySay0: { pt: 'A máquina só ajuda', en: 'The machine only helps' },
   autonomySay1: { pt: 'A máquina cria junto', en: 'The machine creates alongside' },
@@ -1936,8 +1936,8 @@ const HOW_STEPS = [
   {
     n: '3', icon: 'chip',
     title: { pt: 'O que a ferramenta exige', en: 'What the tool demands' },
-    body:  { pt: 'Que tecnologia ela usa, o que ela entrega, onde roda e o que mais atrapalha.',
-             en: 'Which technology it uses, what it delivers, where it runs and what gets in the way the most.' }
+    body:  { pt: 'Que tecnologia ela usa, o que ela entrega, quem faz o trabalho pesado e o que mais atrapalha.',
+             en: 'Which technology it uses, what it delivers, who does the heavy work and what gets in the way the most.' }
   },
   {
     n: '4', icon: 'balance',
@@ -2476,25 +2476,25 @@ const FACETS = [
   {
     id: 'infra', dim: 'technical', sq: 'SQ11', step: 3, multi: false, required: true,
     icon: 'server',
-    question: { pt: 'Onde a IA funciona: no seu computador ou na internet?',
-                en: 'Where does the AI run: on your computer or online?' },
-    hint:     { pt: 'Não importa se você paga. Se usa ChatGPT, Claude ou Gemini pelo site ou aplicativo, grátis ou com assinatura, marque “Na internet”.',
-                en: 'It does not matter whether you pay. If you use ChatGPT, Claude or Gemini on the website or app, free or subscribed, pick “Online”.' },
+    question: { pt: 'Quem faz o trabalho pesado da IA?',
+                en: 'Who does the heavy work of the AI?' },
+    hint:     { pt: 'Trabalho pesado é gerar o texto, a imagem, o som ou o vídeo. Se você abre um site no seu computador e pede algo à IA, quem gera é a empresa, não a sua máquina.',
+                en: 'Heavy work means generating the text, image, sound or video. If you open a website on your computer and ask the AI for something, the company generates it, not your machine.' },
     formalName: { pt: 'Infraestrutura', en: 'Infrastructure' },
     help:     { pt: 'Atribuída por onde ocorre o processamento do modelo. Local: roda em máquina do usuário. Nuvem: acessado por API ou serviço remoto. Híbrido: combina os dois.',
                 en: 'Assigned by where model processing occurs. Local: runs on the user’s machine. Cloud: accessed by API or remote service. Hybrid: combines both.' },
     options: [
-      { id: 'local', label: { pt: 'Só no meu computador', en: 'Only on my own computer' },
-        desc: { pt: 'Você baixou a IA e ela funciona até sem internet. Exige placa de vídeo potente.',
-                en: 'You downloaded the AI and it works even offline. Requires a powerful graphics card.' },
+      { id: 'local', label: { pt: 'A minha própria máquina', en: 'My own machine' },
+        desc: { pt: 'Você instalou o modelo, e ele funciona até sem internet. Exige placa de vídeo potente.',
+                en: 'You installed the model, and it works even offline. Requires a powerful graphics card.' },
         formal: { pt: 'Local', en: 'Local' }, icon: 'desktop', score: 65 },
-      { id: 'cloud', label: { pt: 'Na internet, nos computadores da empresa dona da IA', en: 'Online, on the computers of the company that owns the AI' },
-        desc: { pt: 'Você usa por site ou aplicativo, grátis ou pago, e precisa de internet.',
-                en: 'You use it on a website or app, free or paid, and need an internet connection.' },
+      { id: 'cloud', label: { pt: 'A empresa dona do serviço', en: 'The company that owns the service' },
+        desc: { pt: 'Você só acessa por site ou aplicativo, e sem internet não funciona. ChatGPT e Claude entram aqui, grátis ou pagos.',
+                en: 'You only access it through a website or app, and it does not work offline. ChatGPT and Claude belong here, free or paid.' },
         formal: { pt: 'Nuvem', en: 'Cloud' }, icon: 'cloud', score: 45 },
-      { id: 'hybrid', label: { pt: 'Um pouco de cada', en: 'A bit of each' },
-        desc: { pt: 'Você usa as duas formas: uma IA instalada no seu computador e também uma por site ou aplicativo.',
-                en: 'You use both: an AI installed on your computer and also one on a website or app.' },
+      { id: 'hybrid', label: { pt: 'As duas', en: 'Both' },
+        desc: { pt: 'Uma parte é gerada por um modelo instalado na sua máquina, e outra por um serviço de site ou aplicativo.',
+                en: 'One part is generated by a model installed on your machine, and another by a website or app service.' },
         formal: { pt: 'Híbrido', en: 'Hybrid' }, icon: 'shuffle', score: 55 }
     ]
   },
@@ -2705,7 +2705,7 @@ const FACET_PLAIN = {
   family:          { pt: 'Tipo de tecnologia',       en: 'Type of technology' },
   baseModel:       { pt: 'Ferramenta que cria o material', en: 'Tool that creates the material' },
   output:          { pt: 'O que ela entrega',        en: 'What it delivers' },
-  infra:           { pt: 'Onde ela roda',            en: 'Where it runs' },
+  infra:           { pt: 'Quem faz o trabalho pesado', en: 'Who does the heavy work' },
   bottleneck:      { pt: 'Maior problema',           en: 'Biggest problem' },
   authorship:      { pt: 'Autoria e crédito',        en: 'Authorship and credit' },
   bias:            { pt: 'Estereótipos',             en: 'Stereotypes' },
@@ -2741,8 +2741,8 @@ const STUDY = {
     hint:     { pt: 'Marque tudo o que ele gera como resultado final.', en: 'Tick everything it generates as a final result.' }
   },
   infra: {
-    question: { pt: 'Onde a IA funciona, segundo o estudo: na máquina de quem usa ou na internet?', en: 'Where does the AI run, according to the study: on the user’s machine or online?' },
-    hint:     { pt: 'Placa de vídeo da própria equipe indica máquina local. Serviço on-line ou API indica servidor remoto.', en: 'The team’s own graphics card points to a local machine. An online service or API points to a remote server.' }
+    question: { pt: 'Quem faz o trabalho pesado da IA, segundo o estudo?', en: 'Who does the heavy work of the AI, according to the study?' },
+    hint:     { pt: 'Trabalho pesado é gerar o texto, a imagem, o som ou o vídeo. Se o estudo cita placa de vídeo própria, é a máquina de quem usa. Se cita serviço on-line ou API, é uma empresa.', en: 'Heavy work means generating the text, image, sound or video. If the study mentions its own graphics card, it is the user’s machine. If it mentions an online service or API, it is a company.' }
   },
   bottleneck: {
     question: { pt: 'Qual é o maior problema técnico que o estudo relata?', en: 'What is the biggest technical problem the study reports?' },
@@ -2797,9 +2797,9 @@ const STUDY_OPTIONS = {
     unknown: { label: { pt: "O estudo não informa o modelo", en: "The study does not name the model" }, desc: { pt: "O texto não diz qual modelo cria o material.", en: "The text does not say which model creates the material." } }
   },
   infra: {
-    local: { label: { pt: "Na máquina de quem usa", en: "On the user’s own machine" }, desc: { pt: "Exige placa de vídeo potente, e os arquivos não saem dali.", en: "Requires a powerful graphics card, and files never leave it." } },
-    cloud: { label: { pt: "Na internet, em servidor remoto", en: "Online, on a remote server" }, desc: { pt: "O acesso é pela internet e depende da empresa que oferece o serviço.", en: "Access is over the internet and depends on the company offering the service." } },
-    hybrid: { desc: { pt: "Parte roda na máquina de quem usa, e a geração pesada roda fora.", en: "Part runs on the user’s machine and the heavy generation runs elsewhere." } }
+    local: { label: { pt: "A máquina de quem usa", en: "The user’s own machine" }, desc: { pt: "O modelo fica instalado nela. Exige placa de vídeo potente, e os arquivos não saem dali.", en: "The model is installed on it. Requires a powerful graphics card, and files never leave it." } },
+    cloud: { label: { pt: "Uma empresa, em servidor remoto", en: "A company, on a remote server" }, desc: { pt: "A ferramenta só acessa o serviço pela internet e depende da empresa que o oferece.", en: "The tool only accesses the service over the internet and depends on the company offering it." } },
+    hybrid: { desc: { pt: "Uma parte é feita na máquina de quem usa, e outra em um serviço acessado pela internet.", en: "One part is done on the user’s machine, and another by a service accessed over the internet." } }
   },
   bottleneck: {
     stability: { desc: { pt: "Trava, dá erro ou ignora o controle dado pela pessoa. Só variar o resultado a cada tentativa não conta aqui.", en: "It crashes, errors out or ignores the control given. Results merely varying between attempts does not count here." } },
@@ -3040,8 +3040,8 @@ const VERDICTS = [
       return 'ok';
     },
     body: {
-      ok:   { pt: 'Você não marcou serviço fechado, e pelo menos parte roda na sua máquina. É a situação em que a decisão de outra empresa menos atrapalha.',
-              en: 'You ticked no closed service, and at least part runs on your machine. It is the situation where another company’s decision gets in the way the least.' },
+      ok:   { pt: 'Você não marcou serviço fechado, e pelo menos parte do trabalho da IA é feita na sua máquina. É a situação em que a decisão de outra empresa menos atrapalha.',
+              en: 'You ticked no closed service, and at least part of the AI’s work is done on your machine. It is the situation where another company’s decision gets in the way the least.' },
       warn: { pt: 'Parte do trabalho pode depender de um serviço que você não controla: preço, acesso e resultado podem mudar sem aviso no meio do projeto.',
               en: 'Part of the work may depend on a service you do not control: price, access and results can change without notice mid-project.' },
       alert:{ pt: 'Sua entrega se apoia em serviços fechados, que pertencem a poucas empresas. Se uma delas mudar o preço, as regras ou sair do ar, o projeto para.',
@@ -3111,7 +3111,7 @@ const TOPIC_WHY = {
     alert: { pt: 'A imagem muda de um quadro para o outro.', en: 'The image changes from one frame to the next.' }
   },
   dependency: {
-    ok:    { pt: 'Nenhum serviço fechado foi marcado, e pelo menos parte roda no próprio computador.', en: 'No closed service was ticked, and at least part runs on your own computer.' },
+    ok:    { pt: 'Nenhum serviço fechado foi marcado, e pelo menos parte do trabalho da IA é feita na própria máquina.', en: 'No closed service was ticked, and at least part of the AI’s work is done on your own machine.' },
     warn:  { pt: 'Parte do trabalho pode depender de uma empresa de fora.', en: 'Part of the work may depend on an outside company.' },
     alert: { pt: 'O trabalho se apoia em serviços fechados: se a empresa mudar as regras, o projeto para.', en: 'The work rests on closed services: if the company changes the rules, the project stops.' }
   }
@@ -3227,7 +3227,7 @@ const STUDY_VERDICTS = {
   },
   dependency: {
     ok: {
-      why: { pt: 'O estudo não usa serviço fechado, e pelo menos parte roda na máquina de quem usa.', en: 'The study uses no closed service, and at least part runs on the user’s machine.' },
+      why: { pt: 'O estudo não usa serviço fechado, e pelo menos parte do trabalho da IA é feita na máquina de quem usa.', en: 'The study uses no closed service, and at least part of the AI’s work is done on the user’s machine.' },
       so: { pt: 'É a situação em que a decisão de outra empresa menos atrapalha.', en: 'It is the situation where another company’s decision gets in the way the least.' }
     },
     warn: {
