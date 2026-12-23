@@ -1257,6 +1257,15 @@ html[data-expert="on"] p.dim-chip { display: inline-flex !important; }
   .form-nav { padding-bottom: max(var(--sp-4), env(safe-area-inset-bottom)); }
 }
 
+/* No celular o topo ocupa um quarto da tela: rola junto com a página. E a barra
+   Voltar/Continuar encosta no rodapé, sem faixa vazia entre os dois. */
+@media (max-width: 44rem) {
+  .app-header { position: relative; }
+  html { scroll-padding-top: .75rem; }
+  #view-form { padding-bottom: 0; }
+  #view-form .form-shell { padding-bottom: 0; }
+}
+
 /* Rolagem suave só para quem não pediu movimento reduzido. */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
