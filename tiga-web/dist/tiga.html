@@ -1665,6 +1665,7 @@ const UI = {
   otherPh:      { pt: 'Ex.: Adobe Firefly, ElevenLabs, Suno',  en: 'e.g. Adobe Firefly, ElevenLabs, Suno' },
 
   resultEyebrow:{ pt: 'Sua ficha',                   en: 'Your sheet' },
+  resultEyebrowStudy: { pt: 'Ficha do estudo', en: 'Study sheet' },
   resultTitle:  { pt: 'Perfil do uso de IA', en: 'AI usage profile' },
   costOf:       { pt: 'de 100',                                en: 'out of 100' },
   scaleTitle:   { pt: 'Como ler os três números', en: 'How to read the three numbers' },
@@ -1687,17 +1688,21 @@ const UI = {
   techSay0: { pt: 'Dá pouco trabalho', en: 'Takes little work' },
   techSay1: { pt: 'Dá algum trabalho', en: 'Takes some work' },
   techSay2: { pt: 'Dá muito trabalho', en: 'Takes a lot of work' },
-  socialSay0: { pt: 'Mexe pouco com as pessoas', en: 'Affects people a little' },
-  socialSay1: { pt: 'Mexe em parte com as pessoas', en: 'Affects people somewhat' },
-  socialSay2: { pt: 'Mexe muito com as pessoas', en: 'Affects people a lot' },
+  socialSay0: { pt: 'Afeta pouco as pessoas', en: 'Affects people a little' },
+  socialSay1: { pt: 'Afeta as pessoas em alguns pontos', en: 'Affects people in some ways' },
+  socialSay2: { pt: 'Afeta muito as pessoas', en: 'Affects people a lot' },
 
   verdictTitle: { pt: 'Explicação de cada tema', en: 'Each topic explained' },
   routeNow:     { pt: 'Faça agora',                            en: 'Do now' },
+  routeNowStudy: { pt: 'Comece por aqui', en: 'Start here' },
   routeCheck:   { pt: 'Antes de entregar',                     en: 'Before delivering' },
   routeElse:    { pt: 'Se não resolver',                       en: 'If it does not work' },
   actionLabel:  { pt: 'O que fazer',                           en: 'What to do' },
+  actionLabelStudy: { pt: 'Para quem for usar a ferramenta', en: 'If you use the tool' },
   actionAbove: { pt: 'Os passos para este tema estão no começo da ficha, em “O que fazer agora”.', en: 'The steps for this topic are at the start of the sheet, under “What to do now”.' },
+  actionAboveStudy: { pt: 'Os passos para este tema estão no começo da ficha, em “Cuidados para usar a ferramenta do estudo”.', en: 'The steps for this topic are at the start of the sheet, under “Precautions for using the study’s tool”.' },
   recTitle:     { pt: 'Recomendações para o seu caso',        en: 'Recommendations for your case' },
+  recTitleStudy: { pt: 'O que mais chama a atenção neste estudo', en: 'What else stands out in this study' },
   recEmpty:     { pt: 'Nada a acrescentar: siga o que está em cada tema acima.', en: 'Nothing to add: follow what is in each topic above.' },
   mapTitle:     { pt: 'Quem decide e quanto cuidado pede', en: 'Who decides and how much care it calls for' },
   mapCases:     { pt: 'Estudos de exemplo',                     en: 'Example studies' },
@@ -1709,13 +1714,13 @@ const UI = {
   mapLead:      { pt: 'Cada ponto é uma ficha. Mais à direita, a máquina decide mais. Mais acima, o uso pede mais cuidado.', en: 'Each dot is a sheet. Further right, the machine decides more. Higher up, the use calls for more care.' },
   barsLead:     { pt: 'De 0 a 100. Quanto mais alta a barra, mais cuidado ou trabalho.', en: 'From 0 to 100. The taller the bar, the more care or work.' },
   verdictLead: { pt: 'Do mais grave ao mais tranquilo. Crítico: resolva antes de entregar. Atenção: há algo a combinar ou anotar. Tranquilo: siga assim.', en: 'From the most serious to the clearest. Critical: settle it before delivering. Attention: there is something to agree or write down. Clear: carry on.' },
-  verdictStudy: { pt: 'Os conselhos abaixo falam com quem for usar a ferramenta do estudo em uma produção.', en: 'The advice below is for anyone who will use the study’s tool in a production.' },
+  verdictLeadStudy: { pt: 'Do mais grave ao mais tranquilo. Primeiro, o que o estudo diz. Depois, o que fazer se você for usar a ferramenta dele em uma produção.', en: 'From the most serious to the clearest. First, what the study says. Then, what to do if you use its tool in a production.' },
   actionsHelp:  { pt: '“Guardar” deixa a ficha em Minhas fichas, só neste navegador: sem conta, nada é enviado. CSV e Excel são tabelas; para mostrar a alguém, prefira o PDF.', en: '“Save” keeps the sheet under My sheets, only in this browser: without an account, nothing is sent. CSV and Excel are tables; to show it to someone, prefer the PDF.' },
   actionsHelpCloud: { pt: '“Guardar” deixa a ficha em Minhas fichas, na sua conta. CSV e Excel são tabelas; para mostrar a alguém, prefira o PDF.', en: '“Save” keeps the sheet under My sheets, in your account. CSV and Excel are tables; to show it to someone, prefer the PDF.' },
   compareTitle: { pt: 'Comparação com estudos reais',          en: 'Comparison with real studies' },
-  compareLead:  { pt: 'Três estudos científicos passaram pelas mesmas perguntas. Use-os como régua para saber se os seus números são altos ou baixos.', en: 'Three scientific studies went through the same questions. Use them as a yardstick to see whether your numbers are high or low.' },
+  compareLead: { pt: 'Estes estudos científicos passaram pelas mesmas perguntas. Use-os como régua para saber se os números desta ficha são altos ou baixos.', en: 'These scientific studies went through the same questions. Use them as a yardstick to see whether the numbers on this sheet are high or low.' },
   sheetTitle:   { pt: 'Ficha técnica completa',                en: 'Full spec sheet' },
-  sheetLead:    { pt: 'Suas respostas com o nome acadêmico de cada campo, para usar em um trabalho ou comparar com outras fichas. Em cinza, o que você marcou.', en: 'Your answers with the academic name of each field, to use in a paper or compare with other sheets. In grey, what you ticked.' },
+  sheetLead: { pt: 'As respostas com o nome acadêmico de cada campo, para usar em um trabalho ou comparar com outras fichas. Em cinza, a opção marcada.', en: 'The answers with the academic name of each field, to use in a paper or compare with other sheets. In grey, the option ticked.' },
   copySheet:    { pt: 'Copiar como texto',                          en: 'Copy as text' },
   copied:       { pt: 'Ficha copiada',                         en: 'Sheet copied' },
   copyFail:     { pt: 'Não foi possível copiar. Selecione o texto da ficha e copie manualmente.',
@@ -1723,17 +1728,23 @@ const UI = {
   printSheet:   { pt: 'Imprimir ou salvar em PDF',             en: 'Print or save as PDF' },
   notAnswered:  { pt: 'não respondido',                        en: 'not answered' },
   silenceTitle: { pt: 'Assuntos ainda não conversados',        en: 'Topics not discussed yet' },
+  silenceTitleStudy: { pt: 'Assuntos que o estudo não trata', en: 'Topics the study does not address' },
   silenceTitleFormal: { pt: 'Índice de silêncio', en: 'Silence index' },
   todoTitle:    { pt: 'O que fazer agora',                     en: 'What to do now' },
+  todoTitleStudy: { pt: 'Cuidados para usar a ferramenta do estudo', en: 'Precautions for using the study’s tool' },
   todoHint:     { pt: 'Marque o que já fez. A marca fica guardada neste navegador.', en: 'Tick what you have done. The mark is kept in this browser.' },
+  todoHintStudy: { pt: 'Conselhos para quem quiser usar esta ferramenta em uma produção. Não são uma crítica ao estudo.', en: 'Advice for anyone who wants to use this tool in a production. It is not a criticism of the study.' },
   teamCopy:     { pt: 'Copiar para mandar à equipe', en: 'Copy to send to the team' },
+  teamCopyStudy: { pt: 'Copiar este resumo', en: 'Copy this summary' },
   teamCopied:   { pt: 'Copiado. Agora é só colar.', en: 'Copied. Now just paste it.' },
   teamDone:     { pt: 'feito', en: 'done' },
   teamUnnamed:  { pt: 'meu projeto', en: 'my project' },
+  teamUnnamedStudy: { pt: 'estudo sem título', en: 'untitled study' },
   sampleResult: { pt: 'Resultado', en: 'Result' },
   todoNone:     { pt: 'Nenhum ponto pede ação agora. Guarde a ficha e refaça se algo mudar no uso.', en: 'Nothing calls for action now. Keep the sheet and redo it if the use changes.' },
-  todoMoreOne: { pt: 'Estes são os 3 pontos mais urgentes. Falta mais 1 tema: {list}.', en: 'These are the 3 most urgent points. There is 1 more topic: {list}.' },
-  todoMoreMany: { pt: 'Estes são os 3 pontos mais urgentes. Faltam mais {n} temas: {list}.', en: 'These are the 3 most urgent points. There are {n} more topics: {list}.' },
+  todoNoneStudy: { pt: 'Nenhum ponto do estudo pede cuidado especial antes de usar a ferramenta.', en: 'Nothing in the study calls for special care before using the tool.' },
+  todoMoreOne: { pt: 'Estes são os 3 pontos mais urgentes. Há mais 1 tema para resolver: {list}.', en: 'These are the 3 most urgent points. There is 1 more topic to settle: {list}.' },
+  todoMoreMany: { pt: 'Estes são os 3 pontos mais urgentes. Há mais {n} temas para resolver: {list}.', en: 'These are the 3 most urgent points. There are {n} more topics to settle: {list}.' },
   todoMoreGo: { pt: 'Ver todos os problemas', en: 'See all the problems' },
   detailsOpen:  { pt: 'Ver detalhes: números, gráficos e explicações', en: 'See details: numbers, charts and explanations' },
   familyAuto:   { pt: 'Sugerimos esta resposta pela ferramenta que você marcou. Pode trocar.', en: 'We suggested this answer from the tool you ticked. You can change it.' },
@@ -1757,6 +1768,9 @@ const UI = {
   badgeMidD:    { pt: 'Dá para usar, mas há pontos para anotar, combinar com a equipe ou avisar ao público antes de ampliar o uso.',
                   en: 'You can use it, but some points need to be written down, agreed with the team or told to the audience before expanding the use.' },
   badgeHighD: { pt: 'A máquina decide quase tudo ou há temas delicados sem solução. Comece pelo que está em “O que fazer agora”, antes de usar em um trabalho de verdade.', en: 'The machine decides almost everything or delicate topics are unsolved. Start with what is under “What to do now”, before using it on real work.' },
+  badgeLowDStudy: { pt: 'Uma pessoa segue decidindo e há pouco a resolver antes de usar a ferramenta do estudo.', en: 'A person keeps deciding and there is little to settle before using the study’s tool.' },
+  badgeMidDStudy: { pt: 'Dá para usar a ferramenta do estudo, mas há pontos a resolver antes de levá-la para uma produção.', en: 'The study’s tool can be used, but some points need settling before taking it into a production.' },
+  badgeHighDStudy: { pt: 'A máquina decide quase tudo ou há temas delicados sem solução. Veja os cuidados abaixo antes de levar a ferramenta do estudo para uma produção.', en: 'The machine decides almost everything or delicate topics are unsolved. See the precautions below before taking the study’s tool into a production.' },
 
   badgeHow: { pt: 'O resultado no topo da ficha (pede poucos, alguns ou muitos cuidados) sai de dois destes números: autonomia da máquina e impacto nas pessoas.', en: 'The result at the top of the sheet (calls for little, some or a lot of care) comes from two of these numbers: machine autonomy and impact on people.' },
 
@@ -1765,8 +1779,11 @@ const UI = {
   dimRi:        { pt: 'Dimensão de risco e ética',             en: 'Risk and ethics dimension' },
   silenceHelp:  { pt: 'Isso não quer dizer risco baixo: quer dizer que ainda falta conversar.',
                   en: 'That does not mean low risk: it means there is still a conversation to have.' },
+  silenceHelpStudy: { pt: 'Isso não quer dizer risco baixo: quer dizer que falta informação.', en: 'That does not mean low risk: it means information is missing.' },
   silenceNone:  { pt: 'Nenhum tema de risco ficou sem resposta: autoria, estereótipos, trabalho e aviso ao público.', en: 'No risk topic was left without an answer: authorship, stereotypes, work and telling the audience.' },
+  silenceNoneStudy: { pt: 'O estudo trata dos quatro temas de risco: autoria, estereótipos, trabalho e aviso ao público.', en: 'The study addresses all four risk topics: authorship, stereotypes, work and telling the audience.' },
   silenceOf:    { pt: 'Temas de risco que ninguém tratou ({n} de {total}): {list}.', en: 'Risk topics nobody has addressed ({n} of {total}): {list}.' },
+  silenceOfStudy: { pt: 'Temas de risco que ficaram de fora ({n} de {total}): {list}.', en: 'Risk topics left out ({n} of {total}): {list}.' },
   footerNote:   { pt: 'Versão preliminar, para uso em pesquisa e em produção.', en: 'Preliminary version, for research and production use.' },
   footerAuthor: { pt: 'Pesquisador: Guilherme de Queiroz Lima Roth', en: 'Researcher: Guilherme de Queiroz Lima Roth' },
   footerCredit: { pt: 'Pesquisa de mestrado · PPGInf / UFPR',  en: 'Master’s research · PPGInf / UFPR' },
@@ -1882,14 +1899,16 @@ const UI = {
 
   topicsTitle:  { pt: 'Onde estão os problemas',                 en: 'Where the problems are' },
   topicsLead:   { pt: '“O que fazer agora” traz só os mais urgentes. Aqui estão todos, do mais grave ao mais tranquilo. A explicação de cada um vem mais abaixo.', en: '“What to do now” shows only the most urgent ones. Here are all of them, from the most serious to the clearest. Each one is explained further down.' },
+  topicsLeadStudy: { pt: 'O que o estudo diz sobre cada tema, do mais grave ao mais tranquilo. No começo da ficha estão só os mais urgentes. A explicação de cada um vem mais abaixo.', en: 'What the study says about each topic, from the most serious to the clearest. The start of the sheet shows only the most urgent ones. Each one is explained further down.' },
   topicsBias:   { pt: 'Você também marcou que o problema com estereótipos persiste. Ele não faz parte destes 6 temas, mas conta no número “Impacto nas pessoas”.', en: 'You also ticked that the problem with stereotypes persists. It is not one of these 6 topics, but it counts towards the “Impact on people” number.' },
+  topicsBiasStudy: { pt: 'O estudo também encontrou estereótipos, e o problema continua. Isso não faz parte destes 6 temas, mas conta no número “Impacto nas pessoas”.', en: 'The study also found stereotypes, and they are still there. This is not one of these 6 topics, but it counts towards the “Impact on people” number.' },
   barsTitle:    { pt: 'Os três números, lado a lado', en: 'The three numbers, side by side' },
   pipeTitle:    { pt: 'Em que etapas a IA é usada',           en: 'In which stages AI is used' },
   pipeOn:       { pt: 'Usa IA',                                en: 'Uses AI' },
   pipeOff:      { pt: 'Não usa',                                  en: 'Does not' },
-  calcTitle:    { pt: 'Ver a conta: como suas respostas viraram estes três números', en: 'See the sums: how your answers became these three numbers' },
-  calcLead:     { pt: 'Cada resposta vale pontos, de 0 a 100, e cada número é a média dos pontos das respostas dele. Se você marcou mais de uma opção, vale a média delas. Isto é só a conta: os problemas estão na lista “Onde estão os problemas”.', en: 'Each answer is worth points, from 0 to 100, and each number is the average of its answers’ points. If you ticked more than one option, their average counts. This is only the arithmetic: the problems are in the list “Where the problems are”.' },
-  calcAnswer:   { pt: 'Sua resposta',                          en: 'Your answer' },
+  calcTitle: { pt: 'Ver a conta: como as respostas viraram estes três números', en: 'See the sums: how the answers became these three numbers' },
+  calcLead: { pt: 'Cada resposta vale pontos, de 0 a 100, e cada número é a média dos pontos das respostas dele. Quando há mais de uma opção marcada, vale a média delas. Isto é só a conta: os problemas estão na lista “Onde estão os problemas”.', en: 'Each answer is worth points, from 0 to 100, and each number is the average of its answers’ points. When more than one option is ticked, their average counts. This is only the arithmetic: the problems are in the list “Where the problems are”.' },
+  calcAnswer: { pt: 'Resposta', en: 'Answer' },
   calcPoints:   { pt: 'Pontos',                                en: 'Points' },
   calcMean:     { pt: 'Média das {n} respostas',               en: 'Average of the {n} answers' },
   calcOne:      { pt: 'Resultado (uma resposta só)',           en: 'Result (a single answer)' },
@@ -2792,7 +2811,8 @@ const STUDY_OPTIONS = {
   authorship: {
     low: { label: { pt: "A autoria é claramente das pessoas", en: "Authorship clearly belongs to people" }, desc: { pt: "O estudo fala do tema e não relata preocupação.", en: "The study addresses it and reports no concern." } },
     moderate: { label: { pt: "O tema é discutido, e há uma proteção", en: "It is discussed, and there is a safeguard" }, desc: { pt: "O estudo relata acordo, crédito definido, regra ou recurso que preserva a autoria.", en: "The study reports an agreement, a defined credit, a rule or a feature that preserves authorship." } },
-    high: { desc: { pt: "Pelo estudo, não dá para dizer de quem é o resultado.", en: "From the study, one cannot tell whose the result is." } }
+    high: { desc: { pt: "Pelo estudo, não dá para dizer de quem é o resultado.", en: "From the study, one cannot tell whose the result is." } },
+    unreported: { label: { pt: "O estudo não trata do assunto", en: "The study does not address it" }, desc: { pt: "O texto não fala de autoria, crédito ou direitos.", en: "The text does not mention authorship, credit or rights." } }
   },
   bias: {
     low: { label: { pt: "Conferiram e não acharam", en: "They checked and found none" }, desc: { pt: "Olharam o material e não viram estereótipos.", en: "They looked at the material and saw no stereotypes." } },
@@ -3063,6 +3083,106 @@ const TOPIC_WHY = {
   }
 };
 
+/* --- Vereditos de um estudo: o que o artigo diz, sem falar como se fosse um
+   projeto de quem lê. why aparece na lista de problemas; why e so formam a
+   explicação; act troca o conselho que supõe uma produção em andamento. --- */
+const STUDY_VERDICTS = {
+  authorship: {
+    ok: {
+      why: { pt: 'O estudo deixa claro de quem é o material, ou mostra um acordo sobre isso.', en: 'The study makes clear whose the material is, or shows an agreement about it.' },
+      so: { pt: 'É isso que permite dar crédito a uma pessoa quando a ferramenta é usada em uma peça.', en: 'That is what lets a person be credited when the tool is used on a piece.' }
+    },
+    warn: {
+      why: { pt: 'O estudo não diz de quem é o material gerado.', en: 'The study does not say whose the generated material is.' },
+      so: { pt: 'Quem usar a ferramenta vai ter que decidir por conta própria quem assina e o que pode ser reutilizado.', en: 'Whoever uses the tool will have to decide on their own who signs it and what can be reused.' },
+      act: { pt: 'Antes de entregar qualquer peça, defina em uma linha quem assina o material gerado e o que a produtora pode reutilizar dele.', en: 'Before delivering any piece, define in one line who signs the generated material and what the studio may reuse from it.' }
+    },
+    alert: {
+      why: { pt: 'Pelo estudo, não dá para dizer de quem é o resultado.', en: 'From the study, nobody can say whose the result is.' },
+      so: { pt: 'É a situação mais arriscada: o material sai pronto e, sem saber em que obras o modelo se apoiou, ninguém garante que a peça está livre para uso.', en: 'This is the riskiest situation: the material comes out finished and, without knowing which works the model leaned on, nobody can assure the piece is clear for use.' }
+    }
+  },
+  labor: {
+    silent: {
+      why: { pt: 'O estudo não trata do efeito sobre o trabalho.', en: 'The study does not address the effect on work.' },
+      so: { pt: 'Não falar do assunto não quer dizer que não haja efeito.', en: 'Not talking about it does not mean there is no effect.' },
+      act: { pt: 'Converse com quem faz a tarefa hoje e registre o que vai mudar antes de adotar a ferramenta.', en: 'Talk to whoever does the task today and record what will change before adopting the tool.' }
+    },
+    ok: {
+      why: { pt: 'Pelo estudo, a ferramenta poupa tempo e ninguém perde a função.', en: 'According to the study, the tool saves time and nobody loses their role.' },
+      so: { pt: 'É o uso mais fácil de defender diante de uma equipe.', en: 'This is the easiest use to defend to a team.' }
+    },
+    warn: {
+      why: { pt: 'Pelo estudo, a ferramenta muda o que a pessoa faz no dia a dia.', en: 'According to the study, the tool changes what the person does day to day.' },
+      so: { pt: 'Ela executa menos e escolhe e revisa mais. É a mudança mais comum nos estudos sobre o tema.', en: 'They execute less and choose and review more. This is the most common change in studies on the subject.' }
+    },
+    alert: {
+      why: { pt: 'O estudo afirma que a ferramenta dispensa uma função.', en: 'The study states that the tool removes a role.' },
+      so: { pt: 'Além do efeito sobre as pessoas, a equipe que usar a ferramenta perde quem sabia fazer aquela tarefa.', en: 'Beyond the effect on people, a team that uses the tool loses whoever knew how to do that task.' }
+    }
+  },
+  reproducibility: {
+    ok: {
+      why: { pt: 'O estudo abre os dados e o modelo, e o resultado é estável.', en: 'The study opens its data and model, and the result is stable.' },
+      so: { pt: 'Outra pessoa consegue repetir o processo e chegar a um resultado parecido.', en: 'Someone else can repeat the process and get a similar result.' },
+      act: { pt: 'Guarde o comando, a versão e as configurações que usar junto do projeto de edição.', en: 'Keep the prompt, the version and the settings you use alongside the edit project.' }
+    },
+    warn: {
+      why: { pt: 'Com o que o estudo publica, dá para repetir o processo só em parte.', en: 'With what the study publishes, the process can be repeated only in part.' },
+      so: { pt: 'Ele depende de dados fechados, ou o resultado varia um pouco a cada tentativa.', en: 'It depends on closed data, or the result varies somewhat at each attempt.' }
+    },
+    alert: {
+      why: { pt: 'Com o que o estudo publica, não dá para repetir o resultado.', en: 'With what the study publishes, the result cannot be repeated.' },
+      so: { pt: 'Os dados são fechados e o resultado varia muito a cada tentativa. Em uma produção, uma mudança pedida meses depois sairia diferente do que já foi entregue.', en: 'The data are closed and the result varies a lot at each attempt. In a production, a change requested months later would come out different from what was delivered.' },
+      act: { pt: 'Desde o primeiro teste, mantenha um registro simples: comando usado, data, versão da ferramenta e arquivo gerado. Quatro colunas em uma planilha já resolvem.', en: 'From the first test, keep a simple log: prompt used, date, tool version and generated file. Four columns in a spreadsheet are enough.' }
+    }
+  },
+  perceptibility: {
+    ok: {
+      why: { pt: 'O estudo quer que o público saiba que houve IA.', en: 'The study wants the audience to know AI was used.' },
+      so: { pt: 'Isso protege a peça de questionamentos depois e acompanha as regras que já começaram a exigir esse aviso.', en: 'That protects the piece from later challenges and keeps up with rules that have begun to require such notice.' }
+    },
+    warn: {
+      why: { pt: 'O estudo não diz se o público deve ser avisado.', en: 'The study does not say whether the audience should be told.' },
+      so: { pt: 'Quase metade dos 60 estudos da pesquisa também não diz.', en: 'Nearly half of the 60 studies in the research do not say either.' },
+      act: { pt: 'Decida isso antes de começar, e não na entrega. Uma linha na ficha técnica costuma bastar e evita a discussão depois.', en: 'Decide this before starting, not at delivery. One line in the spec sheet usually suffices and heads off the later argument.' }
+    },
+    alert: {
+      why: { pt: 'O estudo busca que ninguém perceba o uso de IA.', en: 'The study aims for nobody to notice that AI was used.' },
+      so: { pt: 'É a escolha que mais expõe uma peça a críticas e a problemas com regras, e quanto mais real o resultado, mais pesa não avisar.', en: 'This choice exposes a piece the most to criticism and rule problems, and the more real the result, the heavier it is not to tell.' }
+    }
+  },
+  bottleneck: {
+    ok: {
+      why: { pt: 'O estudo não relata problema técnico sério.', en: 'The study reports no serious technical problem.' },
+      so: { pt: 'Isso vale para os testes que ele fez. Em um projeto maior, este costuma ser o primeiro ponto a mudar.', en: 'That holds for the tests it ran. On a larger project, this is usually the first point to change.' }
+    },
+    warn: {
+      why: { pt: 'O estudo relata um problema técnico, mas dá para contornar.', en: 'The study reports a technical problem, but it can be worked around.' },
+      so: { pt: 'O importante é não descobrir esse limite na véspera de uma entrega.', en: 'What matters is not finding that limit the day before a delivery.' }
+    },
+    alert: {
+      why: { pt: 'O estudo relata que a imagem muda de um quadro para o outro.', en: 'The study reports that the image changes from one frame to the next.' },
+      so: { pt: 'Rosto, roupa ou luz não se mantêm. É o problema técnico específico mais comum na pesquisa (16 dos 60 estudos) e o que mais separa um teste de um vídeo que dá para entregar.', en: 'Face, clothing or light do not hold. It is the most common specific technical problem in the research (16 of 60 studies) and what most separates a test from a video you can deliver.' }
+    }
+  },
+  dependency: {
+    ok: {
+      why: { pt: 'O estudo não usa serviço fechado, e pelo menos parte roda na máquina de quem usa.', en: 'The study uses no closed service, and at least part runs on the user’s machine.' },
+      so: { pt: 'É a situação em que a decisão de outra empresa menos atrapalha.', en: 'It is the situation where another company’s decision gets in the way the least.' }
+    },
+    warn: {
+      why: { pt: 'Parte do sistema pode depender de uma empresa de fora.', en: 'Part of the system may depend on an outside company.' },
+      so: { pt: 'Preço, acesso e resultado podem mudar sem aviso.', en: 'Price, access and results can change without notice.' }
+    },
+    alert: {
+      why: { pt: 'O sistema do estudo se apoia em serviços fechados.', en: 'The study’s system rests on closed services.' },
+      so: { pt: 'Eles pertencem a poucas empresas. Se uma delas mudar o preço, as regras ou sair do ar, a ferramenta para.', en: 'They belong to a few companies. If one of them changes its price or rules, or goes offline, the tool stops.' }
+    }
+  }
+};
+
+/* study: a mesma recomendação, quando a ficha é de um artigo. */
 const RULES = [
   {
     id: 'underreported',
@@ -3071,7 +3191,10 @@ const RULES = [
     title: { pt: 'Combinação incomum: a máquina decide muito e quase nenhum risco foi marcado',
              en: 'Unusual combination: the machine decides a lot and almost no risk was ticked' },
     body: { pt: 'Nos 60 estudos da pesquisa, quanto mais a máquina decide, maior costuma ser o impacto nas pessoas. O seu caso foge disso. Reveja as respostas sobre autoria, trabalho e aviso ao público: pode ser que falte olhar de perto.',
-            en: 'Across the 60 studies in the research, the more the machine decides, the higher the sociotechnical cost tends to be. Your case breaks that pattern. Review your answers on authorship, work and telling the audience: something may need a closer look.' }
+            en: 'Across the 60 studies in the research, the more the machine decides, the higher the impact on people tends to be. Your case breaks that pattern. Review your answers on authorship, work and telling the audience: something may need a closer look.' },
+    study: {
+      body: { pt: 'Nos 60 estudos da pesquisa, quanto mais a máquina decide, maior costuma ser o impacto nas pessoas. Este estudo foge disso. Releia o que ele diz sobre autoria, trabalho e aviso ao público: pode ser que falte olhar de perto.', en: 'Across the 60 studies in the research, the more the machine decides, the higher the impact on people tends to be. This study breaks that pattern. Reread what it says about authorship, work and telling the audience: something may need a closer look.' }
+    }
   },
   {
     id: 'autonomousInvisible',
@@ -3079,7 +3202,11 @@ const RULES = [
     tone: 'alert',
     title: { pt: 'A máquina decide sozinha e o público não será avisado', en: 'The machine decides alone and the audience will not be told' },
     body: { pt: 'É a combinação mais arriscada da ficha, e pesa mais quanto mais real fica o resultado. Trate o aviso ao público como item obrigatório da entrega, como se faz com autorização de uso de imagem.',
-            en: 'This is the riskiest combination on the sheet, and it weighs more the more real the result looks. Treat telling the audience as a mandatory delivery item, as you would an image release.' }
+            en: 'This is the riskiest combination on the sheet, and it weighs more the more real the result looks. Treat telling the audience as a mandatory delivery item, as you would an image release.' },
+    study: {
+      title: { pt: 'O sistema decide sozinho e busca que o público não perceba', en: 'The system decides alone and aims for the audience not to notice' },
+      body: { pt: 'É a combinação mais arriscada da ficha, e pesa mais quanto mais real fica o resultado. Quem usar a ferramenta deve tratar o aviso ao público como item obrigatório da entrega, como se faz com autorização de uso de imagem.', en: 'This is the riskiest combination on the sheet, and it weighs more the more real the result looks. Whoever uses the tool should treat telling the audience as a mandatory delivery item, as with an image release.' }
+    }
   },
   {
     id: 'videoTemporal',
@@ -3095,15 +3222,23 @@ const RULES = [
     tone: 'warn',
     title: { pt: 'Serviço fechado e nada anotado', en: 'Closed service and nothing written down' },
     body: { pt: 'É a combinação que mais dificulta retomar um projeto: a empresa atualiza a ferramenta quando quer, e só as suas anotações mostram como você chegou ao resultado. Anote comando, data e versão.',
-            en: 'This combination makes it hardest to resume a project: the company updates the tool whenever it wants, and only your notes show how you got the result. Write down prompt, date and version.' }
+            en: 'This combination makes it hardest to resume a project: the company updates the tool whenever it wants, and only your notes show how you got the result. Write down prompt, date and version.' },
+    study: {
+      title: { pt: 'Serviço fechado e resultado difícil de repetir', en: 'Closed service and a result that is hard to repeat' },
+      body: { pt: 'É a combinação que mais dificulta repetir um resultado: a empresa atualiza a ferramenta quando quer, e o estudo não permite refazer o caminho. Quem usar deve anotar comando, data e versão.', en: 'This combination makes a result hardest to repeat: the company updates the tool whenever it wants, and the study does not let you retrace the path. Whoever uses it should write down prompt, date and version.' }
+    }
   },
   {
     id: 'silenceHeavy',
     when: (a, s) => s.silence >= 2,
     tone: 'warn',
     title: { pt: 'Há mais de um assunto que ninguém tratou', en: 'More than one topic nobody has addressed' },
-    body: { pt: 'São os assuntos ainda não conversados, nos detalhes da ficha. Escolha um, converse com a equipe e refaça a resposta: o resultado já muda.',
-            en: 'They are the topics not discussed yet, in the sheet details. Pick one, talk to the team and answer again: the result already changes.' }
+    body: { pt: 'A lista está em “Assuntos ainda não conversados”, nesta ficha. Escolha um, converse com a equipe e refaça a resposta: o resultado já muda.',
+            en: 'The list is under “Topics not discussed yet”, on this sheet. Pick one, talk to the team and answer again: the result already changes.' },
+    study: {
+      title: { pt: 'O estudo deixa mais de um assunto de fora', en: 'The study leaves out more than one topic' },
+      body: { pt: 'A lista está em “Assuntos que o estudo não trata”, nesta ficha. Quem usar a ferramenta precisa olhar cada um por conta própria.', en: 'The list is under “Topics the study does not address”, on this sheet. Whoever uses the tool needs to look at each one on their own.' }
+    }
   },
   {
     id: 'localHeavy',
@@ -3111,7 +3246,11 @@ const RULES = [
     tone: 'info',
     title: { pt: 'Vídeo ou animação gerados na sua máquina', en: 'Video or animation generated on your machine' },
     body: { pt: 'É o uso que mais exige da placa de vídeo. O lado bom é que o material não sai da produtora; o ruim é o computador ficar ocupado por horas. Meça quantas horas de render o projeto gasta antes de fechar o orçamento.',
-            en: 'This use demands the most from the graphics card. The upside is that the material never leaves the studio; the downside is a computer tied up for hours. Measure how many render hours the project takes before locking the budget.' }
+            en: 'This use demands the most from the graphics card. The upside is that the material never leaves the studio; the downside is a computer tied up for hours. Measure how many render hours the project takes before locking the budget.' },
+    study: {
+      title: { pt: 'Vídeo ou animação gerados na máquina de quem usa', en: 'Video or animation generated on the user’s machine' },
+      body: { pt: 'É o uso que mais exige da placa de vídeo. O lado bom é que o material não sai dali; o ruim é o computador ficar ocupado por horas. Quem for usar deve medir essas horas antes de fechar um orçamento.', en: 'This use demands the most from the graphics card. The upside is that the material never leaves that machine; the downside is a computer tied up for hours. Whoever uses it should measure those hours before locking a budget.' }
+    }
   },
   {
     id: 'videoStage',
@@ -3119,7 +3258,11 @@ const RULES = [
     tone: 'info',
     title: { pt: 'Vídeo pronto: confira a etapa que você marcou', en: 'Finished video: check the stage you ticked' },
     body: { pt: 'Um vídeo pronto parece caber em qualquer etapa. Marque a da tarefa que ele de fato faz ou ajuda a fazer, não a de um uso que poderia ter.',
-            en: 'A finished video seems to fit any stage. Tick the one for the task it actually does or helps with, not for a use it might have.' }
+            en: 'A finished video seems to fit any stage. Tick the one for the task it actually does or helps with, not for a use it might have.' },
+    study: {
+      title: { pt: 'Vídeo pronto: atenção à etapa marcada', en: 'Finished video: mind the stage ticked' },
+      body: { pt: 'Um vídeo pronto parece caber em qualquer etapa. Vale a da tarefa que o estudo diz fazer ou apoiar, não a de um uso que a ferramenta poderia ter.', en: 'A finished video seems to fit any stage. What counts is the task the study says it does or supports, not a use the tool might have.' }
+    }
   },
   {
     id: 'assistantSolid',
@@ -3127,7 +3270,10 @@ const RULES = [
     tone: 'good',
     title: { pt: 'Uso bem resolvido', en: 'A well-settled use' },
     body: { pt: 'A ferramenta faz uma tarefa específica, as pessoas decidem e há pouco a resolver. É o uso que os estudos mostram funcionar melhor em produção de verdade. O próximo passo é medir em horas quanto tempo ela poupa.',
-            en: 'The tool does a specific task, people decide and there is little to settle. It is the use that studies show working best in real production. The next step is to measure in hours how much time it saves.' }
+            en: 'The tool does a specific task, people decide and there is little to settle. It is the use that studies show working best in real production. The next step is to measure in hours how much time it saves.' },
+    study: {
+      body: { pt: 'A ferramenta faz uma tarefa específica, uma pessoa decide e há pouco a resolver. É o uso que os estudos mostram funcionar melhor em produção de verdade.', en: 'The tool does a specific task, a person decides and there is little to settle. It is the use that studies show working best in real production.' }
+    }
   },
   {
     id: 'preOnly',
@@ -3135,7 +3281,10 @@ const RULES = [
     tone: 'good',
     title: { pt: 'IA só na pré-produção', en: 'AI only in pre-production' },
     body: { pt: 'É o caminho mais tranquilo para usar IA: um erro vira ideia em vez de defeito e, em geral, o material gerado não chega ao público. Se algo dele for para a tela, volte à pergunta sobre avisar o público.',
-            en: 'This is the smoothest way to use AI: a mistake becomes an idea instead of a defect and, in general, the generated material does not reach the audience. If any of it goes on screen, go back to the question about telling the audience.' }
+            en: 'This is the smoothest way to use AI: a mistake becomes an idea instead of a defect and, in general, the generated material does not reach the audience. If any of it goes on screen, go back to the question about telling the audience.' },
+    study: {
+      body: { pt: 'É o caminho mais tranquilo para usar IA: um erro vira ideia em vez de defeito e, em geral, o material gerado não chega ao público. Se algo dele for para a tela, é preciso decidir se o público será avisado.', en: 'This is the smoothest way to use AI: a mistake becomes an idea instead of a defect and, in general, the generated material does not reach the audience. If any of it goes on screen, someone must decide whether the audience will be told.' }
+    }
   }
 ];
 
@@ -4774,6 +4923,20 @@ const Cloud = (() => {
   function setDone(key, on) {
     store(DONE, [...doneList().filter(k => k !== key), ...(on ? [key] : [])]);
   }
+  /* Ficha de artigo não fala como se o projeto fosse de quem lê: usa o texto com
+     final "Study", quando existe, e o que o estudo diz em cada tema. */
+  function voice(key) { return state.study && UI[`${key}Study`] ? `${key}Study` : key; }
+  function say(key) { return ui(voice(key)); }
+  function topicText(v, key) {
+    const own = state.study && STUDY_VERDICTS[v.id][key];
+    return {
+      why: t(own ? own.why : TOPIC_WHY[v.id][key]),
+      body: own ? `${t(own.why)} ${t(own.so)}` : t(v.body[key]),
+      action: own?.act || v.action[key]
+    };
+  }
+  const ruleText = r => ({ title: r.title, body: r.body, ...(state.study && r.study) });
+
   let todoNow = [];
   let todoMore = '';  // aviso dos temas que não couberam nas três ações
 
@@ -5481,12 +5644,12 @@ const Cloud = (() => {
       return text ? t(text).replace('{n}', n).replace('{total}', rows.length) : '';
     }).filter(Boolean).join(' ');
     return `<p class="topics-sum">${lines}</p>
-      <p class="lead">${ui('topicsLead')}</p>
+      <p class="lead">${say('topicsLead')}</p>
       <ul class="topics">${rows.map(r => `<li data-level="${r.level}">
         <span class="level-pill">${levelLabel(r.level)}</span>
-        <div><h3>${t(r.v.title)}</h3><p>${t(TOPIC_WHY[r.v.id][r.key])}</p></div>
+        <div><h3>${t(r.v.title)}</h3><p>${topicText(r.v, r.key).why}</p></div>
       </li>`).join('')}</ul>
-      ${answers.bias === 'high' ? `<p class="topics-note">${ui('topicsBias')}</p>` : ''}`;
+      ${answers.bias === 'high' ? `<p class="topics-note">${say('topicsBias')}</p>` : ''}`;
   }
 
   function renderPipe(answers) {
@@ -5636,7 +5799,7 @@ const Cloud = (() => {
 
   function sheetText(answers, s) {
     const lines = [
-      `TIGA: ${ui('resultEyebrow')}`,
+      `TIGA: ${say('resultEyebrow')}`,
       state.projectName ? `${ui(nameKey())}: ${state.projectName}` : '',
       `${ui('gaugeAutonomy')}: ${s.autonomy}/100`,
       `${ui('gaugeTech')}: ${s.tech}/100`,
@@ -5670,7 +5833,7 @@ const Cloud = (() => {
     // Esta regra já abre "O que fazer agora": não se repete nas recomendações.
     const recs = rules.filter(r => r.id !== 'underreported');
     const recHTML = recs.length
-      ? recs.map(r => `<article class="rec" data-tone="${r.tone}"><h3>${t(r.title)}</h3><p>${t(r.body)}</p></article>`).join('')
+      ? recs.map(r => ({ tone: r.tone, ...ruleText(r) })).map(r => `<article class="rec" data-tone="${r.tone}"><h3>${t(r.title)}</h3><p>${t(r.body)}</p></article>`).join('')
       : `<p class="rec-empty">${ui('recEmpty')}</p>`;
     const others = casesToCompare();
     const cases = others.map(c => {
@@ -5690,8 +5853,8 @@ const Cloud = (() => {
     /* Primeiro a resposta: até três ações, das mais graves para as menos. */
     const topics = rankedTopics(answers);
     const all = [
-      ...rules.filter(r => r.id === 'underreported').map(r => ({ id: r.id, level: 'alert', title: r.title, text: r.body })),
-      ...topics.filter(x => x.level !== 'ok').map(({ v, level, key }) => ({ id: v.id, level, title: v.title, text: v.action[key], key }))
+      ...rules.filter(r => r.id === 'underreported').map(r => ({ id: r.id, level: 'alert', title: ruleText(r).title, text: ruleText(r).body })),
+      ...topics.filter(x => x.level !== 'ok').map(({ v, level, key }) => ({ id: v.id, level, title: v.title, text: topicText(v, key).action, key }))
     ];
     const todo = all.slice(0, 3);
     const rest = all.slice(3).map(x => `“${t(x.title)}”`);
@@ -5702,35 +5865,36 @@ const Cloud = (() => {
     todoNow = todo.map(x => ({ ...x, route: ROUTES[x.id]?.[x.key] ? x.key : null, key: doneKey(answers, x.id, x.level) }));
     const done = new Set(doneList());
     const todoHTML = todo.length
-      ? `<p class="todo-hint">${ui('todoHint')}</p><ol class="todo">${todoNow.map(x => `<li data-level="${x.level}"><div class="todo-row"><label class="todo-check"><input type="checkbox" data-done="${x.key}"${done.has(x.key) ? ' checked' : ''}><strong>${t(x.title)}</strong></label><span class="level-pill">${levelLabel(x.level)}</span></div>${x.route ? routeHTML(x.id, x.route, x.text) : `<span>${t(x.text)}</span>`}</li>`).join('')}</ol>${todoMore ? `<p class="todo-more">${todoMore} <button type="button" class="link-btn" data-topics>${ui('todoMoreGo')}</button></p>` : ''}<button type="button" class="btn btn-ghost todo-team" data-team>${ui('teamCopy')}</button>`
-      : `<p class="rec-empty">${ui('todoNone')}</p>`;
+      ? `<p class="todo-hint">${say('todoHint')}</p><ol class="todo">${todoNow.map(x => `<li data-level="${x.level}"><div class="todo-row">${state.study ? `<strong>${t(x.title)}</strong>` : `<label class="todo-check"><input type="checkbox" data-done="${x.key}"${done.has(x.key) ? ' checked' : ''}><strong>${t(x.title)}</strong></label>`}<span class="level-pill">${levelLabel(x.level)}</span></div>${x.route ? routeHTML(x.id, x.route, x.text) : `<span>${t(x.text)}</span>`}</li>`).join('')}</ol>${todoMore ? `<p class="todo-more">${todoMore} <button type="button" class="link-btn" data-topics>${ui('todoMoreGo')}</button></p>` : ''}<button type="button" class="btn btn-ghost todo-team" data-team>${say('teamCopy')}</button>`
+      : `<p class="rec-empty">${say('todoNone')}</p>`;
     const verdicts = topics.map(({ v, level, key }) => {
       const above = todo.some(x => x.id === v.id);
-      const action = ROUTES[v.id]?.[key] ? routeHTML(v.id, key, v.action[key]) : t(v.action[key]);
+      const text = topicText(v, key);
+      const action = ROUTES[v.id]?.[key] ? routeHTML(v.id, key, text.action) : t(text.action);
       return `<article class="verdict" data-level="${level}">
         <div class="verdict-top">
           <span class="verdict-ico">${icon(v.icon)}</span>
           <h3>${t(v.title)}</h3>
           <span class="level-pill">${levelLabel(level)}</span>
         </div>
-        <p class="verdict-body">${t(v.body[key])}</p>
-        <div class="verdict-action">${above ? ui('actionAbove') : `<strong>${ui('actionLabel')}</strong>${action}`}</div>
+        <p class="verdict-body">${text.body}</p>
+        <div class="verdict-action">${above ? say('actionAbove') : `<strong>${say('actionLabel')}</strong>${action}`}</div>
       </article>`;
     }).join('');
     const formal = key => `<small class="formal-name expert-only">${ui(key)}</small>`;
 
     $('#result-root').innerHTML = `
       <header class="result-head">
-        <p class="eyebrow">${ui('resultEyebrow')}</p>
+        <p class="eyebrow">${say('resultEyebrow')}</p>
         <h1 class="result-title">${ui('resultTitle')}</h1>
         ${name ? `<p class="project-kicker" data-raw>${escapeHtml(name)}</p>` : ''}
         <div class="badge" data-level="${badge}">
           <span class="badge-name">${ui(badge === 'low' ? 'badgeLow' : badge === 'high' ? 'badgeHigh' : 'badgeMid')}</span>
           ${formal(badge === 'low' ? 'badgeLowFormal' : badge === 'high' ? 'badgeHighFormal' : 'badgeMidFormal')}
-          <span class="badge-desc">${ui(badge === 'low' ? 'badgeLowD' : badge === 'high' ? 'badgeHighD' : 'badgeMidD')}</span>
+          <span class="badge-desc">${say(badge === 'low' ? 'badgeLowD' : badge === 'high' ? 'badgeHighD' : 'badgeMidD')}</span>
         </div>
         <section class="todo-block">
-          <h2>${ui('todoTitle')}</h2>
+          <h2>${say('todoTitle')}</h2>
           ${todoHTML}
         </section>
         <div class="sheet-actions">${actionsHTML()}</div>
@@ -5782,9 +5946,9 @@ const Cloud = (() => {
       <div class="silence-box" data-n="${s.silence}">
         <div class="silence-n">${s.silence}</div>
         <div>
-          <h3>${ui('silenceTitle')}</h3>
+          <h3>${say('silenceTitle')}</h3>
           ${formal('silenceTitleFormal')}
-          <p>${s.silence ? `${ui('silenceOf').replace('{n}', s.silence).replace('{total}', SILENCE_IDS.length).replace('{list}', silentIds(answers).map(id => t(FACET_PLAIN[id]).toLowerCase()).join(', '))} ${ui('silenceHelp')}` : ui('silenceNone')}</p>
+          <p>${s.silence ? `${say('silenceOf').replace('{n}', s.silence).replace('{total}', SILENCE_IDS.length).replace('{list}', silentIds(answers).map(id => t(FACET_PLAIN[id]).toLowerCase()).join(', '))} ${say('silenceHelp')}` : say('silenceNone')}</p>
         </div>
       </div>
 
@@ -5795,12 +5959,12 @@ const Cloud = (() => {
 
       <section class="result-block">
         <h2>${ui('verdictTitle')}</h2>
-        <p class="lead">${ui('verdictLead')}${state.study ? ` ${ui('verdictStudy')}` : ''}</p>
+        <p class="lead">${say('verdictLead')}</p>
         <div class="verdicts">${verdicts}</div>
       </section>
 
       <section class="result-block">
-        <h2>${ui('recTitle')}</h2>
+        <h2>${say('recTitle')}</h2>
         <div class="recs">${recHTML}</div>
       </section>
 
@@ -5931,18 +6095,18 @@ const Cloud = (() => {
 
   /* Texto curto para colar numa conversa com a equipe. */
   /* Os três passos de um conselho: agora, antes de entregar e se não resolver. */
-  const routeSteps = (id, key, now) => [['routeNow', now], ['routeCheck', ROUTES[id][key][0]], ['routeElse', ROUTES[id][key][1]]];
+  const routeSteps = (id, key, now) => [[voice('routeNow'), now], ['routeCheck', ROUTES[id][key][0]], ['routeElse', ROUTES[id][key][1]]];
   const routeHTML = (id, key, now) => `<dl class="route">${routeSteps(id, key, now)
     .map(([k, v], i) => `<div><dt>${i + 1}. ${ui(k)}</dt><dd>${t(v)}</dd></div>`).join('')}</dl>`;
 
   async function copyTeam(btn) {
     const badge = badgeOf(scores(state.answers));
-    const done = new Set(doneList());
+    const done = new Set(state.study ? [] : doneList());
     const text = [
-      `TIGA: ${state.projectName || ui('teamUnnamed')}`,
+      `TIGA: ${state.projectName || say('teamUnnamed')}`,
       ui(badge === 'low' ? 'badgeLow' : badge === 'high' ? 'badgeHigh' : 'badgeMid'),
       '',
-      ui('todoTitle') + ':',
+      say('todoTitle') + ':',
       ...todoNow.map((x, i) => `${i + 1}. ${t(x.title)} (${levelLabel(x.level)}${done.has(x.key) ? `, ${ui('teamDone')}` : ''}): ${x.route ? routeSteps(x.id, x.route, x.text).map(([k, v]) => `\n   ${ui(k)}: ${t(v)}`).join('') : t(x.text)}`),
       ...(todoMore ? ['', todoMore] : []),
       '',
@@ -5950,7 +6114,7 @@ const Cloud = (() => {
     ].join('\n');
     try {
       await navigator.clipboard.writeText(text);
-      flash(btn, 'teamCopied', 'teamCopy');
+      flash(btn, 'teamCopied', voice('teamCopy'));
     } catch (_) {
       ask(ui('copyFail'));
     }
