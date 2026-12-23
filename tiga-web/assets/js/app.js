@@ -112,7 +112,7 @@
         lang: saved.lang || 'pt',
         theme: saved.theme || 'system',
         expert: !!saved.expert,
-        answers: saved.answers || {},
+        answers: normalize(saved.answers || {}),
         projectName: saved.projectName || '',
         otherModel: saved.otherModel || '',
         components: saved.components || ''
@@ -164,7 +164,7 @@
   function openHistory(id) {
     const item = loadHistory().find(x => x.id === id);
     if (!item) return;
-    state.answers = { ...item.answers };
+    state.answers = normalize(item.answers);
     state.projectName = item.projectName || '';
     state.otherModel = item.otherModel || '';
     state.components = item.components || '';
@@ -252,6 +252,37 @@
   }
 
   function optionOf(facet, id) { return facet.options.find(o => o.id === id); }
+
+  /* Respostas salvas antes da v2 podiam ter vários gargalos. */
+  function normalize(answers) {
+    const out = { ...answers };
+    if (Array.isArray(out.bottleneck)) out.bottleneck = out.bottleneck.slice(0, 2);
+    return out;
+  }
+
+  function setRanked(facet, rank, id) {
+    const [main, second] = state.answers[facet.id] || [];
+    let next = rank === 0 ? [id, second] : [main, id];
+    if (optionOf(facet, next[0])?.exclusive || next[0] === next[1]) next = [next[0]];
+    state.answers[facet.id] = next.filter(Boolean);
+    persist();
+  }
+
+  function rankedBlock(facet) {
+    const [main, second] = state.answers[facet.id] || [];
+    const card = (o, name, checked) => `<label class="opt" data-multi="false">
+      <input class="opt-input" type="radio" name="${name}" value="${o.id}" ${checked ? 'checked' : ''}>
+      <span class="opt-inner"><span class="opt-mark">${icon('check')}</span><span class="opt-glyph">${icon(o.icon)}</span>
+        <span><span class="opt-label">${t(o.label)}</span><span class="opt-desc">${t(o.desc || '')}</span></span></span></label>`;
+    let html = `<p class="field-label opts-title">${ui('mainLabel')}</p>`
+      + facet.options.map(o => optionCard(facet, o, { type: 'radio', checked: main === o.id })).join('');
+    if (main && !optionOf(facet, main)?.exclusive) {
+      html += `<p class="field-label opts-title">${ui('secondLabel')}</p>`
+        + card({ id: '', label: UI.noSecond, icon: 'minus' }, `${facet.id}2`, !second)
+        + facet.options.filter(o => o.id !== main && !o.exclusive).map(o => card(o, `${facet.id}2`, second === o.id)).join('');
+    }
+    return html;
+  }
 
   function setAnswer(facet, id, on) {
     if (facet.multi) {
@@ -397,9 +428,9 @@
     $('#step-count').textContent = ui('stepOf').replace('{n}', state.step).replace('{total}', '5');
   }
 
-  function optionCard(facet, opt) {
-    const type = facet.multi ? 'checkbox' : 'radio';
-    const checked = isChecked(facet, opt.id) ? 'checked' : '';
+  function optionCard(facet, opt, as) {
+    const type = as?.type || (facet.multi ? 'checkbox' : 'radio');
+    const checked = (as ? as.checked : isChecked(facet, opt.id)) ? 'checked' : '';
     const corpus = opt.corpus != null
       ? `<span class="tag" title="${ui('corpusChipT')}">${ui('corpusChip').replace('{n}', opt.corpus)}</span>` : '';
     const formal = opt.formal
@@ -422,7 +453,7 @@
     const cols = facet.options.length > 3 ? 2 : 1;
     const hintBits = [
       facet.required ? '' : `<span class="tag">${ui('optional')}</span>`,
-      facet.multi ? `<span class="tag">${ui('multiHint')}</span>` : `<span class="tag">${ui('singleHint')}</span>`,
+      facet.multi && !facet.ranked ? `<span class="tag">${ui('multiHint')}</span>` : `<span class="tag">${ui('singleHint')}</span>`,
       facet.options.some(o => o.id === 'unknown' || o.silence) ? `<span class="tag">${ui('dontKnowOk')}</span>` : ''
     ].join('');
     const other = facet.allowOther ? `
@@ -449,7 +480,7 @@
         </div>
       </div>
       <div class="opts" data-cols="${cols}">
-        ${facet.options.map(o => optionCard(facet, o)).join('')}
+        ${facet.ranked ? rankedBlock(facet) : facet.options.map(o => optionCard(facet, o)).join('')}
         ${other}
       </div>
     </fieldset>`;
@@ -898,6 +929,13 @@
     }
   }
 
+  /* Redesenha o formulário sem tirar o foco de quem navega por teclado. */
+  function rerender(input) {
+    const sel = `input[name="${input.name}"][value="${input.value}"]`;
+    renderForm();
+    $(sel)?.focus();
+  }
+
   function bind() {
     $('#expert-toggle').checked = state.expert;
     document.documentElement.dataset.expert = state.expert ? 'on' : 'off';
@@ -968,11 +1006,14 @@
       }
       const input = e.target.closest('.opt-input');
       if (input) {
-        const facet = FACETS.find(f => f.id === input.name);
+        const facet = FACETS.find(f => f.id === input.name.replace(/2$/, ''));
         if (!facet) return;
-        setAnswer(facet, input.value, input.checked);
-        if (facet.multi && (optionOf(facet, input.value)?.exclusive || facet.options.some(o => o.exclusive))) {
-          renderForm();
+        if (facet.ranked) {
+          setRanked(facet, input.name.endsWith('2') ? 1 : 0, input.value);
+          rerender(input);
+        } else {
+          setAnswer(facet, input.value, input.checked);
+          if (facet.multi && facet.options.some(o => o.exclusive)) rerender(input);
         }
         state.error = false;
         const err = $('#form-error');

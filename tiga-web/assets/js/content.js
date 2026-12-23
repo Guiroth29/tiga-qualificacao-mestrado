@@ -157,6 +157,9 @@ const UI = {
   homeHow:      { pt: 'Cinco passos',                          en: 'Five steps' },
   formTitle:    { pt: 'Classificar projeto',                   en: 'Classify a project' },
   otherLabel:   { pt: 'Outro modelo ou ferramenta',            en: 'Another model or tool' },
+  mainLabel:    { pt: 'Problema principal',                    en: 'Main problem' },
+  secondLabel:  { pt: 'Problema secundário (opcional)',        en: 'Secondary problem (optional)' },
+  noSecond:     { pt: 'Nenhum',                                en: 'None' },
   componentsLabel: { pt: 'Outros componentes (não entram na faceta)', en: 'Other components (not part of the facet)' },
   componentsPh: { pt: 'Ex.: ControlNet, MiniLM, Blender',      en: 'e.g. ControlNet, MiniLM, Blender' },
   restartConfirm:{ pt: 'Apagar as respostas e começar de novo?', en: 'Clear the answers and start over?' },
@@ -491,23 +494,23 @@ const FACETS = [
   },
 
   {
-    id: 'bottleneck', dim: 'technical', sq: 'SQ6', step: 3, multi: true, required: true,
+    id: 'bottleneck', dim: 'technical', sq: 'SQ6', step: 3, multi: true, required: true, ranked: true,
     icon: 'alert',
     question: { pt: 'Qual é o maior problema que você enfrenta com a ferramenta?',
                 en: 'What is the biggest problem you face with the tool?' },
-    hint:     { pt: 'Marque o que realmente atrapalha o seu trabalho.',
-                en: 'Tick what actually gets in the way of your work.' },
+    hint:     { pt: 'Escolha o problema principal e, se houver, um secundário.',
+                en: 'Pick the main problem and, if there is one, a secondary one.' },
     formalName: { pt: 'Gargalo dominante', en: 'Dominant bottleneck' },
-    help:     { pt: 'Atribuída pelos desafios técnicos mais citados. Admite mais de um valor. A coerência temporal é o obstáculo nomeado dominante do corpus.',
-                en: 'Assigned by the most cited technical challenges. Accepts more than one value. Temporal coherence is the corpus’s dominant named obstacle.' },
+    help:     { pt: 'Um gargalo principal, tomado da seção de limitações do estudo, e no máximo um secundário. Estabilidade do sistema vale apenas para falha de execução ou de controle, distinta da variabilidade da saída.',
+                en: 'One main bottleneck, taken from the study’s limitations section, and at most one secondary. System stability applies only to execution or control failure, distinct from output variability.' },
     options: [
       { id: 'temporal', label: { pt: 'A imagem não se mantém igual entre um quadro e outro', en: 'The image does not hold from one frame to the next' },
         desc: { pt: 'O rosto muda, a camisa listrada troca o número de listras, a luz pisca. A indústria chama isso de cintilação.',
                 en: 'The face changes, the striped shirt swaps its number of stripes, the light flickers. The industry calls it flickering.' },
         formal: { pt: 'Coerência temporal', en: 'Temporal coherence' }, corpus: 16, icon: 'flicker', score: 85 },
-      { id: 'stability', label: { pt: 'O resultado é imprevisível', en: 'The result is unpredictable' },
-        desc: { pt: 'O mesmo comando devolve coisas muito diferentes a cada tentativa.',
-                en: 'The same command returns very different things on each attempt.' },
+      { id: 'stability', label: { pt: 'A ferramenta falha ou não obedece', en: 'The tool fails or does not obey' },
+        desc: { pt: 'Trava, dá erro ou ignora o controle que você deu. Só variar o resultado a cada tentativa não conta aqui.',
+                en: 'It crashes, errors out or ignores the control you gave. Results merely varying between attempts does not count here.' },
         formal: { pt: 'Estabilidade do sistema', en: 'System stability' }, corpus: 7, icon: 'dice', score: 65 },
       { id: 'latency', label: { pt: 'Demora demais', en: 'It takes too long' },
         desc: { pt: 'Cada tentativa leva tempo o bastante para atrapalhar o cronograma.',
@@ -770,7 +773,7 @@ const VERDICTS = [
     level: a => {
       const b = a.bottleneck || [];
       if (!b.length || (b.length === 1 && b[0] === 'none')) return 'ok';
-      if (b.includes('temporal') || b.length >= 3) return 'alert';
+      if (b.includes('temporal')) return 'alert';
       return 'warn';
     },
     body: {
