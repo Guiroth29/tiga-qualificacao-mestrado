@@ -1,7 +1,7 @@
 /* =========================================================================
    TIGA: conteúdo bilíngue e definição da taxonomia
    Taxonomia de Integração da IA Generativa no Audiovisual Não Interativo
-   Base empírica: MSL com 60 estudos primários (IEEE Xplore + ACM DL, 2023-2025)
+   Base empírica: MSL com 60 estudos primários (IEEE Xplore + ACM DL, janela de busca 2022 a 2025)
    ========================================================================= */
 
 /* --- Textos de interface ------------------------------------------------ */
@@ -246,8 +246,8 @@ const ABOUT = {
     en: 'The purpose is not to grade the quality of the piece. It is to fill in the same fields every time (stage, autonomy, technique and risk) so that two projects, two studies or two tools can be compared side by side. At the end, the sheet shows how much care that setup demands around authorship, labour, reproducibility and disclosure to the audience.'
   },
   p2: {
-    pt: 'A estrutura veio de um mapeamento sistemático da literatura com 60 estudos primários recuperados na IEEE Xplore e na ACM Digital Library, publicados entre 2023 e abril de 2025. Cada pergunta desta ficha corresponde a uma faceta da taxonomia, e cada faceta rastreia uma subquestão daquele mapeamento.',
-    en: 'The structure comes from a systematic mapping of the literature with 60 primary studies retrieved from IEEE Xplore and the ACM Digital Library, published between 2023 and April 2025. Each question on this sheet corresponds to a facet of the taxonomy, and each facet traces back to a sub-question in that mapping.'
+    pt: 'A estrutura veio de um mapeamento sistemático da literatura com 60 estudos primários recuperados na IEEE Xplore e na ACM Digital Library, numa busca que cobriu publicações de 2022 a 2025 (de 1º de janeiro de 2022 até a exportação, em 26 de abril de 2025). Nenhum estudo de 2022 passou pelos critérios de seleção, e 2025 entra só em parte. Cada pergunta desta ficha corresponde a uma faceta da taxonomia, e cada faceta rastreia uma subquestão daquele mapeamento.',
+    en: 'The structure comes from a systematic mapping of the literature with 60 primary studies retrieved from IEEE Xplore and the ACM Digital Library, in a search covering publications from 2022 to 2025 (from 1 January 2022 up to the export on 26 April 2025). No 2022 study met the selection criteria, and 2025 is only partially covered. Each question on this sheet corresponds to a facet of the taxonomy, and each facet traces back to a sub-question in that mapping.'
   },
   p3: {
     pt: 'Esta é a versão preliminar do artefato, em desenvolvimento no mestrado em Informática da Universidade Federal do Paraná (PPGInf/UFPR). A validação por painel de especialistas e por concordância entre avaliadores ainda está em curso. Use-a como mapa de prontidão, não como laudo definitivo.',
