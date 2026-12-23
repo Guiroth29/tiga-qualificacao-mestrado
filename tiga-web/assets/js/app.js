@@ -807,6 +807,20 @@
   function setDone(key, on) {
     store(DONE, [...doneList().filter(k => k !== key), ...(on ? [key] : [])]);
   }
+  /* Ficha de artigo não fala como se o projeto fosse de quem lê: usa o texto com
+     final "Study", quando existe, e o que o estudo diz em cada tema. */
+  function voice(key) { return state.study && UI[`${key}Study`] ? `${key}Study` : key; }
+  function say(key) { return ui(voice(key)); }
+  function topicText(v, key) {
+    const own = state.study && STUDY_VERDICTS[v.id][key];
+    return {
+      why: t(own ? own.why : TOPIC_WHY[v.id][key]),
+      body: own ? `${t(own.why)} ${t(own.so)}` : t(v.body[key]),
+      action: own?.act || v.action[key]
+    };
+  }
+  const ruleText = r => ({ title: r.title, body: r.body, ...(state.study && r.study) });
+
   let todoNow = [];
   let todoMore = '';  // aviso dos temas que não couberam nas três ações
 
@@ -1514,12 +1528,12 @@
       return text ? t(text).replace('{n}', n).replace('{total}', rows.length) : '';
     }).filter(Boolean).join(' ');
     return `<p class="topics-sum">${lines}</p>
-      <p class="lead">${ui('topicsLead')}</p>
+      <p class="lead">${say('topicsLead')}</p>
       <ul class="topics">${rows.map(r => `<li data-level="${r.level}">
         <span class="level-pill">${levelLabel(r.level)}</span>
-        <div><h3>${t(r.v.title)}</h3><p>${t(TOPIC_WHY[r.v.id][r.key])}</p></div>
+        <div><h3>${t(r.v.title)}</h3><p>${topicText(r.v, r.key).why}</p></div>
       </li>`).join('')}</ul>
-      ${answers.bias === 'high' ? `<p class="topics-note">${ui('topicsBias')}</p>` : ''}`;
+      ${answers.bias === 'high' ? `<p class="topics-note">${say('topicsBias')}</p>` : ''}`;
   }
 
   function renderPipe(answers) {
@@ -1669,7 +1683,7 @@
 
   function sheetText(answers, s) {
     const lines = [
-      `TIGA: ${ui('resultEyebrow')}`,
+      `TIGA: ${say('resultEyebrow')}`,
       state.projectName ? `${ui(nameKey())}: ${state.projectName}` : '',
       `${ui('gaugeAutonomy')}: ${s.autonomy}/100`,
       `${ui('gaugeTech')}: ${s.tech}/100`,
@@ -1703,7 +1717,7 @@
     // Esta regra já abre "O que fazer agora": não se repete nas recomendações.
     const recs = rules.filter(r => r.id !== 'underreported');
     const recHTML = recs.length
-      ? recs.map(r => `<article class="rec" data-tone="${r.tone}"><h3>${t(r.title)}</h3><p>${t(r.body)}</p></article>`).join('')
+      ? recs.map(r => ({ tone: r.tone, ...ruleText(r) })).map(r => `<article class="rec" data-tone="${r.tone}"><h3>${t(r.title)}</h3><p>${t(r.body)}</p></article>`).join('')
       : `<p class="rec-empty">${ui('recEmpty')}</p>`;
     const others = casesToCompare();
     const cases = others.map(c => {
@@ -1723,8 +1737,8 @@
     /* Primeiro a resposta: até três ações, das mais graves para as menos. */
     const topics = rankedTopics(answers);
     const all = [
-      ...rules.filter(r => r.id === 'underreported').map(r => ({ id: r.id, level: 'alert', title: r.title, text: r.body })),
-      ...topics.filter(x => x.level !== 'ok').map(({ v, level, key }) => ({ id: v.id, level, title: v.title, text: v.action[key], key }))
+      ...rules.filter(r => r.id === 'underreported').map(r => ({ id: r.id, level: 'alert', title: ruleText(r).title, text: ruleText(r).body })),
+      ...topics.filter(x => x.level !== 'ok').map(({ v, level, key }) => ({ id: v.id, level, title: v.title, text: topicText(v, key).action, key }))
     ];
     const todo = all.slice(0, 3);
     const rest = all.slice(3).map(x => `“${t(x.title)}”`);
@@ -1735,35 +1749,36 @@
     todoNow = todo.map(x => ({ ...x, route: ROUTES[x.id]?.[x.key] ? x.key : null, key: doneKey(answers, x.id, x.level) }));
     const done = new Set(doneList());
     const todoHTML = todo.length
-      ? `<p class="todo-hint">${ui('todoHint')}</p><ol class="todo">${todoNow.map(x => `<li data-level="${x.level}"><div class="todo-row"><label class="todo-check"><input type="checkbox" data-done="${x.key}"${done.has(x.key) ? ' checked' : ''}><strong>${t(x.title)}</strong></label><span class="level-pill">${levelLabel(x.level)}</span></div>${x.route ? routeHTML(x.id, x.route, x.text) : `<span>${t(x.text)}</span>`}</li>`).join('')}</ol>${todoMore ? `<p class="todo-more">${todoMore} <button type="button" class="link-btn" data-topics>${ui('todoMoreGo')}</button></p>` : ''}<button type="button" class="btn btn-ghost todo-team" data-team>${ui('teamCopy')}</button>`
-      : `<p class="rec-empty">${ui('todoNone')}</p>`;
+      ? `<p class="todo-hint">${say('todoHint')}</p><ol class="todo">${todoNow.map(x => `<li data-level="${x.level}"><div class="todo-row">${state.study ? `<strong>${t(x.title)}</strong>` : `<label class="todo-check"><input type="checkbox" data-done="${x.key}"${done.has(x.key) ? ' checked' : ''}><strong>${t(x.title)}</strong></label>`}<span class="level-pill">${levelLabel(x.level)}</span></div>${x.route ? routeHTML(x.id, x.route, x.text) : `<span>${t(x.text)}</span>`}</li>`).join('')}</ol>${todoMore ? `<p class="todo-more">${todoMore} <button type="button" class="link-btn" data-topics>${ui('todoMoreGo')}</button></p>` : ''}<button type="button" class="btn btn-ghost todo-team" data-team>${say('teamCopy')}</button>`
+      : `<p class="rec-empty">${say('todoNone')}</p>`;
     const verdicts = topics.map(({ v, level, key }) => {
       const above = todo.some(x => x.id === v.id);
-      const action = ROUTES[v.id]?.[key] ? routeHTML(v.id, key, v.action[key]) : t(v.action[key]);
+      const text = topicText(v, key);
+      const action = ROUTES[v.id]?.[key] ? routeHTML(v.id, key, text.action) : t(text.action);
       return `<article class="verdict" data-level="${level}">
         <div class="verdict-top">
           <span class="verdict-ico">${icon(v.icon)}</span>
           <h3>${t(v.title)}</h3>
           <span class="level-pill">${levelLabel(level)}</span>
         </div>
-        <p class="verdict-body">${t(v.body[key])}</p>
-        <div class="verdict-action">${above ? ui('actionAbove') : `<strong>${ui('actionLabel')}</strong>${action}`}</div>
+        <p class="verdict-body">${text.body}</p>
+        <div class="verdict-action">${above ? say('actionAbove') : `<strong>${say('actionLabel')}</strong>${action}`}</div>
       </article>`;
     }).join('');
     const formal = key => `<small class="formal-name expert-only">${ui(key)}</small>`;
 
     $('#result-root').innerHTML = `
       <header class="result-head">
-        <p class="eyebrow">${ui('resultEyebrow')}</p>
+        <p class="eyebrow">${say('resultEyebrow')}</p>
         <h1 class="result-title">${ui('resultTitle')}</h1>
         ${name ? `<p class="project-kicker" data-raw>${escapeHtml(name)}</p>` : ''}
         <div class="badge" data-level="${badge}">
           <span class="badge-name">${ui(badge === 'low' ? 'badgeLow' : badge === 'high' ? 'badgeHigh' : 'badgeMid')}</span>
           ${formal(badge === 'low' ? 'badgeLowFormal' : badge === 'high' ? 'badgeHighFormal' : 'badgeMidFormal')}
-          <span class="badge-desc">${ui(badge === 'low' ? 'badgeLowD' : badge === 'high' ? 'badgeHighD' : 'badgeMidD')}</span>
+          <span class="badge-desc">${say(badge === 'low' ? 'badgeLowD' : badge === 'high' ? 'badgeHighD' : 'badgeMidD')}</span>
         </div>
         <section class="todo-block">
-          <h2>${ui('todoTitle')}</h2>
+          <h2>${say('todoTitle')}</h2>
           ${todoHTML}
         </section>
         <div class="sheet-actions">${actionsHTML()}</div>
@@ -1815,9 +1830,9 @@
       <div class="silence-box" data-n="${s.silence}">
         <div class="silence-n">${s.silence}</div>
         <div>
-          <h3>${ui('silenceTitle')}</h3>
+          <h3>${say('silenceTitle')}</h3>
           ${formal('silenceTitleFormal')}
-          <p>${s.silence ? `${ui('silenceOf').replace('{n}', s.silence).replace('{total}', SILENCE_IDS.length).replace('{list}', silentIds(answers).map(id => t(FACET_PLAIN[id]).toLowerCase()).join(', '))} ${ui('silenceHelp')}` : ui('silenceNone')}</p>
+          <p>${s.silence ? `${say('silenceOf').replace('{n}', s.silence).replace('{total}', SILENCE_IDS.length).replace('{list}', silentIds(answers).map(id => t(FACET_PLAIN[id]).toLowerCase()).join(', '))} ${say('silenceHelp')}` : say('silenceNone')}</p>
         </div>
       </div>
 
@@ -1828,12 +1843,12 @@
 
       <section class="result-block">
         <h2>${ui('verdictTitle')}</h2>
-        <p class="lead">${ui('verdictLead')}${state.study ? ` ${ui('verdictStudy')}` : ''}</p>
+        <p class="lead">${say('verdictLead')}</p>
         <div class="verdicts">${verdicts}</div>
       </section>
 
       <section class="result-block">
-        <h2>${ui('recTitle')}</h2>
+        <h2>${say('recTitle')}</h2>
         <div class="recs">${recHTML}</div>
       </section>
 
@@ -1964,18 +1979,18 @@
 
   /* Texto curto para colar numa conversa com a equipe. */
   /* Os três passos de um conselho: agora, antes de entregar e se não resolver. */
-  const routeSteps = (id, key, now) => [['routeNow', now], ['routeCheck', ROUTES[id][key][0]], ['routeElse', ROUTES[id][key][1]]];
+  const routeSteps = (id, key, now) => [[voice('routeNow'), now], ['routeCheck', ROUTES[id][key][0]], ['routeElse', ROUTES[id][key][1]]];
   const routeHTML = (id, key, now) => `<dl class="route">${routeSteps(id, key, now)
     .map(([k, v], i) => `<div><dt>${i + 1}. ${ui(k)}</dt><dd>${t(v)}</dd></div>`).join('')}</dl>`;
 
   async function copyTeam(btn) {
     const badge = badgeOf(scores(state.answers));
-    const done = new Set(doneList());
+    const done = new Set(state.study ? [] : doneList());
     const text = [
-      `TIGA: ${state.projectName || ui('teamUnnamed')}`,
+      `TIGA: ${state.projectName || say('teamUnnamed')}`,
       ui(badge === 'low' ? 'badgeLow' : badge === 'high' ? 'badgeHigh' : 'badgeMid'),
       '',
-      ui('todoTitle') + ':',
+      say('todoTitle') + ':',
       ...todoNow.map((x, i) => `${i + 1}. ${t(x.title)} (${levelLabel(x.level)}${done.has(x.key) ? `, ${ui('teamDone')}` : ''}): ${x.route ? routeSteps(x.id, x.route, x.text).map(([k, v]) => `\n   ${ui(k)}: ${t(v)}`).join('') : t(x.text)}`),
       ...(todoMore ? ['', todoMore] : []),
       '',
@@ -1983,7 +1998,7 @@
     ].join('\n');
     try {
       await navigator.clipboard.writeText(text);
-      flash(btn, 'teamCopied', 'teamCopy');
+      flash(btn, 'teamCopied', voice('teamCopy'));
     } catch (_) {
       ask(ui('copyFail'));
     }
