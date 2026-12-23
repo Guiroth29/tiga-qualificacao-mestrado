@@ -1032,7 +1032,7 @@ html[data-gloss] .gloss-sheet { transform: none; }
 .hbars .k { color: var(--ink-2); }
 .hbars .n { font-weight: 700; font-variant-numeric: tabular-nums; }
 .hbars .track { grid-column: 1 / -1; height: 8px; border-radius: 2px 4px 4px 2px; background: var(--surface-sunk); overflow: hidden; }
-.hbars .fill, .fbar .fill, .mini-track span { transform-origin: left; }
+.hbars .fill, .mini-track span { transform-origin: left; }
 .hbars .fill { display: block; height: 100%; width: calc(var(--v) * 100%); border-radius: 0 4px 4px 0; background: var(--accent); }
 .hbars [data-rest] .fill { background: var(--case-2); }
 
@@ -1131,9 +1131,9 @@ html[data-expert="on"] p.dim-chip { display: inline-flex !important; }
     --bad: #AE3B2A; --bad-soft: #fff;
   }
   .result-title { font-size: var(--fs-xl); }
-  .viz-card, .rec, .silence-box, .sheet-dim, .topics li { break-inside: avoid; }
+  .viz-card, .rec, .silence-box, .sheet-dim, .topics li, .calc-table { break-inside: avoid; }
   .viz-card, .hist-card { box-shadow: none; }
-  .fbar .fill, .hbars .fill, .dots i, .funnel li::before, .viz-legend i, .map-legend i, .scale i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .hbars .fill, .dots i, .funnel li::before, .viz-legend i, .map-legend i, .scale i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   html[data-gloss] body { padding: 0; }
   .term { text-decoration: none; }
   body { background: #fff; color: #111; }
@@ -1154,6 +1154,7 @@ html[data-expert="on"] p.dim-chip { display: inline-flex !important; }
 .viz-card > h3 { font-size: var(--fs-md); margin-bottom: var(--sp-3); }
 .result-block .viz-grid { margin-bottom: var(--sp-4); }
 .viz-card .lead { font-size: var(--fs-sm); margin-bottom: var(--sp-4); }
+.viz-solo { margin-bottom: var(--sp-8); }
 
 .map-svg circle { transform-box: fill-box; transform-origin: center; }
 .bars-svg rect { transform-box: fill-box; transform-origin: bottom; }
@@ -1187,20 +1188,21 @@ html[data-expert="on"] p.dim-chip { display: inline-flex !important; }
 .viz-legend .c2 { background: var(--case-3); }
 .hist-when { font-size: var(--fs-sm); color: var(--ink-3); }
 
-.facet-bars { display: grid; gap: var(--sp-4); }
-.facet-group h3 {
-  font-size: var(--fs-xs); letter-spacing: .12em; text-transform: uppercase;
-  color: var(--ink-3); margin-bottom: var(--sp-3);
-}
-.fbar { display: grid; grid-template-columns: minmax(8rem, 28%) minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center; margin-bottom: var(--sp-2); }
-@container page (max-width: 40rem) { .fbar { grid-template-columns: minmax(0, 1fr) auto; } .fbar .k { grid-column: 1 / -1; } }
-.fbar .k { font-size: var(--fs-sm); color: var(--ink-2); }
-.fbar .track { height: 10px; background: var(--surface-sunk); border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
-.fbar .fill { display: block; height: 100%; border-radius: 99px; }
-.fbar .fill[data-tone="good"] { background: var(--good); }
-.fbar .fill[data-tone="warn"] { background: var(--warn); }
-.fbar .fill[data-tone="bad"]  { background: var(--bad); }
-.fbar .n { font-family: var(--font-mono); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; color: var(--ink-3); min-width: 2.2rem; text-align: end; }
+/* A conta dos três números, recolhida logo abaixo deles. */
+.calc { margin-bottom: var(--sp-6); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); padding-inline: var(--sp-4); }
+.calc > summary { cursor: pointer; font-weight: 700; padding-block: var(--sp-3); }
+.calc > summary:hover { color: var(--accent); }
+.calc > .lead { font-size: var(--fs-sm); margin-bottom: var(--sp-4); }
+.calc-grid { display: grid; gap: var(--sp-5); grid-template-columns: minmax(0, 1fr); padding-bottom: var(--sp-4); }
+@container page (min-width: 52rem) { .calc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; } }
+.calc-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.calc-table caption { text-align: start; font-family: var(--font-display); font-weight: 700; font-size: var(--fs-base); margin-bottom: var(--sp-2); }
+.calc-table :is(th, td) { padding-block: var(--sp-2); border-bottom: 1px solid var(--line); vertical-align: top; }
+.calc-table th { text-align: start; font-weight: 600; overflow-wrap: anywhere; }
+.calc-table :is(td, thead th:last-child) { text-align: end; padding-inline-start: var(--sp-3); overflow-wrap: normal; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.calc-table thead th { font-size: var(--fs-xs); color: var(--ink-3); }
+.calc-table small { display: block; font-weight: 400; font-size: inherit; color: var(--ink-2); }
+.calc-table tfoot :is(th, td) { font-weight: 700; border-bottom: 0; }
 
 .hist-list { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); }
 .hist-card {
@@ -1882,8 +1884,12 @@ const UI = {
   pipeTitle:    { pt: 'Em que etapas a IA é usada',           en: 'In which stages AI is used' },
   pipeOn:       { pt: 'Usa IA',                                en: 'Uses AI' },
   pipeOff:      { pt: 'Não usa',                                  en: 'Does not' },
-  facetTitle:   { pt: 'De onde vêm os números',                    en: 'Where the numbers come from' },
-  facetLead:    { pt: 'Cada resposta vale de 0 a 100, e os três números são a média delas. Quanto maior a barra, mais cuidado ou trabalho aquela resposta traz.', en: 'Each answer is worth 0 to 100, and the three numbers are their average. The longer the bar, the more care or work that answer brings.' },
+  calcTitle:    { pt: 'Ver a conta: como suas respostas viraram estes três números', en: 'See the sums: how your answers became these three numbers' },
+  calcLead:     { pt: 'Cada resposta vale pontos, de 0 a 100, e cada número é a média dos pontos das respostas dele. Se você marcou mais de uma opção, vale a média delas. Isto é só a conta: os problemas estão na lista “Onde estão os problemas”.', en: 'Each answer is worth points, from 0 to 100, and each number is the average of its answers’ points. If you ticked more than one option, their average counts. This is only the arithmetic: the problems are in the list “Where the problems are”.' },
+  calcAnswer:   { pt: 'Sua resposta',                          en: 'Your answer' },
+  calcPoints:   { pt: 'Pontos',                                en: 'Points' },
+  calcMean:     { pt: 'Média das {n} respostas',               en: 'Average of the {n} answers' },
+  calcOne:      { pt: 'Resultado (uma resposta só)',           en: 'Result (a single answer)' },
 };
 
 /* --- Passos do protocolo (espelham a rubrica da taxonomia) ------------- */
@@ -3008,7 +3014,8 @@ const TOPIC_SUM = {
   alert: {
     none: { pt: 'Nenhum dos {total} temas tem problema sério.', en: 'None of the {total} topics has a serious problem.' },
     one:  { pt: '1 dos {total} temas tem problema sério (Crítico).', en: '1 of the {total} topics has a serious problem (Critical).' },
-    many: { pt: '{n} dos {total} temas têm problema sério (Crítico).', en: '{n} of the {total} topics have a serious problem (Critical).' }
+    many: { pt: '{n} dos {total} temas têm problema sério (Crítico).', en: '{n} of the {total} topics have a serious problem (Critical).' },
+    all:  { pt: 'Os {total} temas têm problema sério (Crítico).', en: 'All {total} topics have a serious problem (Critical).' }
   },
   warn: {
     one:  { pt: '1 pede atenção.', en: '1 calls for attention.' },
@@ -4832,7 +4839,7 @@ const Cloud = (() => {
   /* Gráficos: cada marca cresce a partir da própria base quando a linha ou o
      desenho entra na janela. */
   const GROW = [
-    ['.hbars li, .fbar, .mini-g', '.fill, .mini-track span', 'scaleX(0)'],
+    ['.hbars li, .mini-g', '.fill, .mini-track span', 'scaleX(0)'],
     ['.bars-svg', 'rect', 'scaleY(0)'],
     ['.map-svg', 'circle', 'scale(0)'],
     ['.gauge', '.gauge-ring .fill', 'rotate(-200deg)'],
@@ -5461,12 +5468,13 @@ const Cloud = (() => {
       const level = v.level(answers);
       return { v, level, why: TOPIC_WHY[v.id][v.textKey?.(answers) || level] };
     }).sort((x, y) => order.indexOf(x.level) - order.indexOf(y.level));
-    const sum = order.map(level => {
+    const lines = order.map(level => {
       const n = rows.filter(r => r.level === level).length;
-      const text = TOPIC_SUM[level][n === 0 ? 'none' : n === 1 ? 'one' : 'many'];
+      const sum = TOPIC_SUM[level];
+      const text = n === rows.length && sum.all || sum[n === 0 ? 'none' : n === 1 ? 'one' : 'many'];
       return text ? t(text).replace('{n}', n).replace('{total}', rows.length) : '';
     }).filter(Boolean).join(' ');
-    return `<p class="topics-sum">${sum}</p>
+    return `<p class="topics-sum">${lines}</p>
       <p class="lead">${ui('topicsLead')}</p>
       <ul class="topics">${rows.map(r => `<li data-level="${r.level}">
         <span class="level-pill">${levelLabel(r.level)}</span>
@@ -5532,24 +5540,24 @@ const Cloud = (() => {
     <div class="viz-legend">${legend}</div>`;
   }
 
-  function renderFacetBars(answers) {
+  /* A conta de cada número: resposta, pontos e média. Sem cor nem nível, para
+     não disputar com a lista de problemas. */
+  function renderCalc(answers, s) {
     const groups = [
-      { key: 'operational', title: ui('gaugeAutonomy') },
-      { key: 'technical', title: ui('gaugeTech') },
-      { key: 'risk', title: ui('gaugeSocial') }
+      { key: 'operational', title: ui('gaugeAutonomy'), total: s.autonomy },
+      { key: 'technical', title: ui('gaugeTech'), total: s.tech },
+      { key: 'risk', title: ui('gaugeSocial'), total: s.social }
     ];
-    return `<div class="facet-bars">${groups.map(g => {
-      const rows = FACETS.filter(f => f.dim === g.key && f.id !== 'stage').map(f => {
-        const n = scoreOf(f, answers);
-        if (n == null) return '';
-        return `<div class="fbar">
-          <span class="k">${escapeHtml(t(FACET_PLAIN[f.id]))}</span>
-          <span class="track"><span class="fill" data-tone="${tone(n)}" style="width:${n}%"></span></span>
-          <span class="n">${n}</span>
-        </div>`;
-      }).join('');
-      return `<div class="facet-group"><h3>${g.title}</h3>${rows}</div>`;
-    }).join('')}</div>`;
+    const answer = f => [answers[f.id]].flat().map(id => optionOf(f, id)).filter(Boolean).map(o => t(worded(f, o).label)).join('; ');
+    return groups.map(g => {
+      const rows = FACETS.filter(f => f.dim === g.key).map(f => ({ f, n: scoreOf(f, answers) })).filter(r => r.n != null);
+      return `<table class="calc-table">
+        <caption>${g.title}</caption>
+        <thead><tr><th scope="col">${ui('calcAnswer')}</th><th scope="col">${ui('calcPoints')}</th></tr></thead>
+        <tbody>${rows.map(({ f, n }) => `<tr><th scope="row">${escapeHtml(t(FACET_PLAIN[f.id]))}<small>${escapeHtml(answer(f))}</small></th><td>${n}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><th scope="row">${rows.length > 1 ? ui('calcMean').replace('{n}', rows.length) : ui('calcOne')}</th><td>${g.total}</td></tr></tfoot>
+      </table>`;
+    }).join('');
   }
 
   function renderMap(s, cases) {
@@ -5753,6 +5761,12 @@ const Cloud = (() => {
         </article>
       </div>
 
+      <details class="calc"${state.calc ? ' open' : ''}>
+        <summary>${ui('calcTitle')}</summary>
+        <p class="lead">${ui('calcLead')}</p>
+        <div class="calc-grid">${renderCalc(answers, s)}</div>
+      </details>
+
       <div class="silence-box" data-n="${s.silence}">
         <div class="silence-n">${s.silence}</div>
         <div>
@@ -5762,17 +5776,10 @@ const Cloud = (() => {
         </div>
       </div>
 
-      <div class="viz-grid">
-        <article class="viz-card">
-          <h3>${ui('pipeTitle')}</h3>
-          ${renderPipe(answers)}
-        </article>
-        <article class="viz-card">
-          <h3>${ui('facetTitle')}</h3>
-          <p class="lead">${ui('facetLead')}</p>
-          ${renderFacetBars(answers)}
-        </article>
-      </div>
+      <article class="viz-card viz-solo">
+        <h3>${ui('pipeTitle')}</h3>
+        ${renderPipe(answers)}
+      </article>
 
       <section class="result-block">
         <h2>${ui('verdictTitle')}</h2>
@@ -5812,6 +5819,7 @@ const Cloud = (() => {
       </section>
       </details>`;
     $('.result-more').addEventListener('toggle', e => { state.details = e.target.open; });
+    $('.calc').addEventListener('toggle', e => { state.calc = e.target.open; });
   }
 
   /* --- Navigation ------------------------------------------------------ */
@@ -6126,7 +6134,7 @@ const Cloud = (() => {
     });
 
     window.addEventListener('beforeprint', () => {
-      $$('.result-more').forEach(d => { d.open = true; });
+      $$('.result-more, .calc').forEach(d => { d.open = true; });
       settle();
     });
     window.addEventListener('scroll', () => {
