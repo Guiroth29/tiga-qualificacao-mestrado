@@ -24,6 +24,12 @@
     bottleneck:      { pt: 'Gargalo',      en: 'Bottleneck' },
     dependency:      { pt: 'Dependência',  en: 'Dependency' }
   };
+  const SILENCE_NAMES = {
+    authorship:     { pt: 'autoria e crédito',  en: 'authorship and credit' },
+    bias:           { pt: 'estereótipos',       en: 'stereotypes' },
+    labor:          { pt: 'trabalho da equipe', en: 'the team’s work' },
+    perceptibility: { pt: 'aviso ao público',   en: 'telling the audience' }
+  };
   const SILENCE_IDS = FACETS.filter(f => f.options.some(o => o.silence)).map(f => f.id);
   const RING = 2 * Math.PI * 52;
 
@@ -509,6 +515,10 @@
     return s == null ? null : s;
   }
 
+  /* Temas de risco que ficaram sem tratamento. */
+  function silentIds(answers) {
+    return SILENCE_IDS.filter(id => optionOf(FACETS.find(f => f.id === id), answers[id])?.silence);
+  }
   function scores(answers) {
     const autoF = FACETS.find(f => f.id === 'autonomy');
     const autonomy = scoreOf(autoF, answers) ?? 50;
@@ -518,14 +528,7 @@
     const riskIds = ['authorship', 'bias', 'labor', 'reproducibility', 'perceptibility'];
     const riskVals = riskIds.map(id => scoreOf(FACETS.find(f => f.id === id), answers)).filter(v => v != null);
     const social = riskVals.length ? Math.round(riskVals.reduce((a, b) => a + b, 0) / riskVals.length) : 50;
-    let silence = 0;
-    for (const id of SILENCE_IDS) {
-      const f = FACETS.find(x => x.id === id);
-      const val = answers[id];
-      const ids = Array.isArray(val) ? val : (val ? [val] : []);
-      if (ids.some(i => optionOf(f, i)?.silence)) silence += 1;
-    }
-    return { autonomy, tech, social, silence };
+    return { autonomy, tech, social, silence: silentIds(answers).length };
   }
 
   function tone(n) {
@@ -533,6 +536,7 @@
     if (n < 67) return 'warn';
     return 'bad';
   }
+  function toneLabel(n) { return ui({ good: 'levelLow', warn: 'levelMid', bad: 'levelHigh' }[tone(n)]); }
   function badgeOf(s) {
     if (s.social < 35 && s.autonomy < 50) return 'low';
     if (s.social >= 62 || s.autonomy >= 90) return 'high';
@@ -1398,34 +1402,42 @@
         <div class="badge" data-level="${badge}">
           <span class="badge-name">${ui(badge === 'low' ? 'badgeLow' : badge === 'high' ? 'badgeHigh' : 'badgeMid')}</span>
           <span class="badge-desc">${ui(badge === 'low' ? 'badgeLowD' : badge === 'high' ? 'badgeHighD' : 'badgeMidD')}</span>
+          <span class="badge-how">${ui('badgeHow')}</span>
         </div>
         <div class="sheet-actions">${actionsHTML()}</div>
       </header>
 
+      <div class="caveat">
+        <h2>${ui('scaleTitle')}</h2>
+        <p>${ui('scaleBody')}</p>
+        <p class="scale">${[['good', 'scaleLow'], ['warn', 'scaleMid'], ['bad', 'scaleHigh']].map(([to, key]) => `<span><i data-tone="${to}"></i>${ui(key)}</span>`).join('')}</p>
+      </div>
       <div class="gauges">
         <article class="gauge" data-tone="${tone(s.autonomy)}">
           ${gaugeSVG(s.autonomy)}
           <h3>${ui('gaugeAutonomy')}</h3>
+          <span class="level-pill">${toneLabel(s.autonomy)}</span>
           <p>${ui('gaugeAutoHelp')}</p>
         </article>
         <article class="gauge" data-tone="${tone(s.tech)}">
           ${gaugeSVG(s.tech)}
           <h3>${ui('gaugeTech')}</h3>
+          <span class="level-pill">${toneLabel(s.tech)}</span>
           <p>${ui('gaugeTechHelp')}</p>
         </article>
         <article class="gauge" data-tone="${tone(s.social)}">
           ${gaugeSVG(s.social)}
           <h3>${ui('gaugeSocial')}</h3>
+          <span class="level-pill">${toneLabel(s.social)}</span>
           <p>${ui('gaugeSocHelp')}</p>
         </article>
       </div>
-      <p class="caveat">${ui('costCaveat')}</p>
 
       <div class="silence-box" data-n="${s.silence}">
         <div class="silence-n">${s.silence}</div>
         <div>
           <h3>${ui('silenceTitle')}</h3>
-          <p>${s.silence ? `${ui('silenceOf').replace('{n}', s.silence).replace('{total}', SILENCE_IDS.length)} ${ui('silenceHelp')}` : ui('silenceNone')}</p>
+          <p>${s.silence ? `${ui('silenceOf').replace('{n}', s.silence).replace('{total}', SILENCE_IDS.length).replace('{list}', silentIds(answers).map(id => t(SILENCE_NAMES[id])).join(', '))} ${ui('silenceHelp')}` : ui('silenceNone')}</p>
         </div>
       </div>
 
