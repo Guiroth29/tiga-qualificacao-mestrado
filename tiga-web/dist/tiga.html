@@ -929,6 +929,11 @@ html[data-expert="on"] .sheet-k { display: flex; flex-wrap: wrap; align-items: c
 
 /* Textos corridos acompanham a largura da página. */
 .about, .about .lead, .how-lead, .gloss-list { max-width: none; }
+.lead, .hero-lead, .step-lead, .result-sub, .sample-note { max-width: none; }
+
+/* Rodapé sempre no fim da janela, mesmo com pouco conteúdo. */
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+main { flex: 1 0 auto; }
 
 /* Telas de 320 px: os vereditos não podem passar da largura. */
 .verdicts { grid-template-columns: minmax(0, 1fr); }
@@ -1042,7 +1047,6 @@ html[data-expert="on"] .sheet-k { display: flex; flex-wrap: wrap; align-items: c
         <div class="page-head">
           <p class="eyebrow" data-i18n="navGlossary"></p>
           <h1 data-i18n="glossTitle"></h1>
-          <p class="lead" data-i18n="glossLead"></p>
         </div>
         <dl class="gloss-list" id="gloss-list"></dl>
       </div>
@@ -1064,6 +1068,7 @@ html[data-expert="on"] .sheet-k { display: flex; flex-wrap: wrap; align-items: c
       <div>
         <p class="mark">TIGA</p>
         <p data-i18n="footerCredit"></p>
+        <p data-i18n="footerAuthor"></p>
       </div>
       <p data-i18n="footerNote"></p>
     </div>
@@ -1196,8 +1201,6 @@ const UI = {
   silenceTitle: { pt: 'Índice de silêncio',                    en: 'Silence index' },
 
   glossTitle:   { pt: 'Glossário',                             en: 'Glossary' },
-  glossLead:    { pt: 'Os termos que aparecem nas perguntas, explicados sem jargão.',
-                  en: 'The terms used in the questions, explained without jargon.' },
   aboutTitle:   { pt: 'Sobre esta ferramenta',                 en: 'About this tool' },
   backHome:     { pt: 'Voltar ao início',                      en: 'Back to start' },
   levelOk:      { pt: 'Tranquilo',                             en: 'Clear' },
@@ -1223,6 +1226,7 @@ const UI = {
   silenceOf:    { pt: '{n} de {total} em aberto',              en: '{n} of {total} still open' },
   footerNote:   { pt: 'Versão preliminar do artefato, para uso em pesquisa e em produção. Não avalia qualidade artística.',
                   en: 'Preliminary version of the artifact, for research and production use. It does not judge artistic quality.' },
+  footerAuthor: { pt: 'Pesquisador: Guilherme de Queiroz Lima Roth', en: 'Researcher: Guilherme de Queiroz Lima Roth' },
   footerCredit: { pt: 'Pesquisa de mestrado · PPGInf / UFPR',  en: 'Master’s research · PPGInf / UFPR' },
   projectOptional:{ pt: 'opcional, aparece na ficha',          en: 'optional, shown on the sheet' },
   howCta:       { pt: 'Começar a classificar',                 en: 'Start classifying' },
@@ -2158,7 +2162,39 @@ const GLOSSARY = [
            en: 'Each field on the sheet. The taxonomy is faceted because one project receives a value in every field at once, instead of being filed into a single drawer.' } },
   { term: { pt: 'Mapeamento sistemático', en: 'Systematic mapping' },
     def: { pt: 'Um levantamento feito com regra escrita antes: onde buscar, o que incluir, o que excluir e quem avalia. É o que separa uma revisão de literatura de uma leitura pessoal do assunto.',
-           en: 'A survey run under rules written in advance: where to search, what to include, what to exclude and who assesses. It is what separates a literature review from a personal reading of the subject.' } }
+           en: 'A survey run under rules written in advance: where to search, what to include, what to exclude and who assesses. It is what separates a literature review from a personal reading of the subject.' } },
+  { term: { pt: "Rubrica", en: "Rubric" },
+    def: { pt: "As regras que dizem quando marcar cada alternativa, para que duas pessoas classifiquem o mesmo caso do mesmo jeito.", en: "The rules saying when to tick each option, so two people classify the same case the same way." } },
+  { term: { pt: "Grau de autonomia", en: "Degree of autonomy" },
+    def: { pt: "Quem dá a palavra final: a ferramenta pode ser assistente (executa uma tarefa conferida por alguém), colaboradora (pessoa e máquina se alternam) ou geradora autônoma (entrega a peça quase pronta).", en: "Who has the final say: the tool may be an assistant (performs a task someone checks), a collaborator (person and machine take turns) or an autonomous generator (delivers a near-finished piece)." } },
+  { term: { pt: "Modelo base", en: "Base model" },
+    def: { pt: "O modelo que de fato gera o material, como Stable Diffusion ou GPT-4. Apoios como CLIP, ControlNet ou Blender não contam.", en: "The model that actually generates the material, such as Stable Diffusion or GPT-4. Helpers such as CLIP, ControlNet or Blender do not count." } },
+  { term: { pt: "Modelo de difusão", en: "Diffusion model" },
+    def: { pt: "Gera imagem ou vídeo partindo de ruído e limpando aos poucos até chegar ao que foi pedido.", en: "Generates image or video by starting from noise and cleaning it step by step." } },
+  { term: { pt: "Transformer", en: "Transformer" },
+    def: { pt: "Arquitetura por trás dos grandes modelos de linguagem: olha a sequência inteira para decidir o próximo pedaço.", en: "The architecture behind large language models: it looks at the whole sequence to decide the next piece." } },
+  { term: { pt: "GAN", en: "GAN" },
+    def: { pt: "Duas redes que competem: uma cria, a outra tenta descobrir se é falso.", en: "Two competing networks: one creates, the other tries to spot the fake." } },
+  { term: { pt: "Autoencoder", en: "Autoencoder" },
+    def: { pt: "Rede que comprime o material em uma versão resumida e depois o reconstrói.", en: "A network that compresses material into a summary and then rebuilds it." } },
+  { term: { pt: "RNN", en: "RNN" },
+    def: { pt: "Rede recorrente: processa a sequência um passo por vez, guardando memória do anterior.", en: "Recurrent network: processes a sequence one step at a time, remembering the previous one." } },
+  { term: { pt: "Gargalo", en: "Bottleneck" },
+    def: { pt: "O problema técnico que mais atrapalha o resultado, como falta de coerência entre quadros ou demora.", en: "The technical problem that most hurts the result, such as incoherence between frames or latency." } },
+  { term: { pt: "Autoria e autenticidade", en: "Authorship and authenticity" },
+    def: { pt: "De quem é o resultado e se fica claro quanto dele veio de pessoas.", en: "Whose the result is, and whether it is clear how much came from people." } },
+  { term: { pt: "Viés algorítmico", en: "Algorithmic bias" },
+    def: { pt: "Padrão indesejado que o modelo repete, como representar sempre o mesmo tipo de pessoa em um papel.", en: "An unwanted pattern the model repeats, such as always casting the same kind of person in a role." } },
+  { term: { pt: "Reprodutibilidade", en: "Reproducibility" },
+    def: { pt: "Possibilidade de repetir o processo e chegar perto do mesmo resultado.", en: "Whether the process can be repeated with a similar result." } },
+  { term: { pt: "Perceptibilidade", en: "Perceptibility" },
+    def: { pt: "Se o público fica sabendo, ou consegue notar, que houve uso de IA.", en: "Whether the audience learns, or can tell, that AI was used." } },
+  { term: { pt: "Não reportado e índice de silêncio", en: "Not reported and silence index" },
+    def: { pt: "Não reportado é o tema que ninguém tratou. O índice de silêncio conta quantas frentes de risco ficaram assim; silêncio não é risco baixo.", en: "Not reported is a topic nobody addressed. The silence index counts such risk fronts; silence is not low risk." } },
+  { term: { pt: "Asset", en: "Asset" },
+    def: { pt: "Peça reaproveitável (modelo 3D, textura, movimento) que ainda será montada em outro software.", en: "A reusable piece (3D model, texture, motion) still to be assembled in other software." } },
+  { term: { pt: "Corpus", en: "Corpus" },
+    def: { pt: "O conjunto dos 60 estudos analisados no mapeamento que deu origem à taxonomia.", en: "The set of 60 studies analysed in the mapping behind the taxonomy." } }
 ];
 
 /* =========================================================================
