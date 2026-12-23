@@ -1370,6 +1370,7 @@
         <span class="q-icon">${icon(facet.icon)}</span>
         <div>
           <p class="dim-chip expert-only">${t(DIMS[facet.dim === 'operational' ? 'operational' : facet.dim === 'technical' ? 'technical' : 'risk'])}</p>
+          ${whoChip(facet)}
           <h2 class="q-title">${t(ask.question)}</h2>
           <p class="q-hint">${t(ask.hint)}</p>
           ${facet.id === 'family' ? `<p class="q-hint q-auto" id="family-auto"${state.autoFamily && state.answers.family === state.autoFamily && !state.study ? '' : ' hidden'}>${ui('familyAuto')}</p>` : ''}
@@ -1387,6 +1388,15 @@
         ${other}
       </div>
     </fieldset>`;
+  }
+
+  /* Diz de quem a pergunta fala, para a resposta sobre a própria experiência
+     não se misturar com a descrição da ferramenta. */
+  const ABOUT_TOOL = ['family', 'baseModel', 'output', 'infra'];
+  function whoChip(facet) {
+    if (state.study === null) return '';
+    const key = state.study ? 'whoStudy' : ABOUT_TOOL.includes(facet.id) ? 'whoTool' : 'whoYou';
+    return `<p class="who-chip">${ui(key)}</p>`;
   }
 
   /* Primeira pergunta: define se o formulário fala de um projeto ou de um
