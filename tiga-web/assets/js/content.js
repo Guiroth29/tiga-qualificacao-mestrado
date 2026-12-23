@@ -163,7 +163,7 @@ const UI = {
   yes:          { pt: 'Sim',                                    en: 'Yes' },
   no:           { pt: 'Não',                                    en: 'No' },
   studyMode:    { pt: 'Estou classificando um estudo (artigo), e não um projeto meu', en: 'I am classifying a study (paper), not a project of mine' },
-  studyNote:    { pt: 'Nas alternativas, leia “eu” ou “a equipe” como quem o estudo descreve. O que o artigo não diz fica como não discutido.', en: 'In the options, read “I” or “the team” as whoever the study describes. What the paper does not say counts as not discussed.' },
+  studyNote:    { pt: 'Responda pelo que o artigo relata. O que ele não diz fica como não discutido.', en: 'Answer from what the paper reports. What it does not say counts as not discussed.' },
   csvSheet:     { pt: 'Baixar em tabela (CSV)',                 en: 'Download as table (CSV)' },
   componentsLabel: { pt: 'Outros componentes (não entram na faceta)', en: 'Other components (not part of the facet)' },
   componentsPh: { pt: 'Ex.: ControlNet, CLIP, Blender',        en: 'e.g. ControlNet, CLIP, Blender' },
@@ -742,6 +742,56 @@ const STUDY = {
   perceptibility: {
     question: { pt: 'O estudo declara intenção de sinalizar a origem sintética?', en: 'Does the study declare an intention to signal synthetic origin?' },
     hint:     { pt: 'Sem declaração, é não informada.', en: 'With no declaration, it is not informed.' }
+  }
+};
+
+/* Alternativas em terceira pessoa, usadas no modo estudo. */
+const STUDY_OPTIONS = {
+  autonomy: {
+    assistant: { desc: { pt: "A ferramenta executa uma tarefa específica e uma pessoa confere. Aumentar resolução, tirar um objeto da cena, limpar ruído, recortar um personagem.", en: "The tool performs a specific task and a person checks it. Upscaling, removing an object, cleaning noise, cutting out a character." } },
+    collaborator: { desc: { pt: "Pessoa e ferramenta se alternam até chegar ao resultado, como em roteiro a quatro mãos, concept art ou storyboard.", en: "Person and tool alternate until the result, as in co-writing, concept art or storyboarding." } },
+    autonomous: { desc: { pt: "A pessoa dá o comando e a ferramenta entrega a peça quase pronta, escolhendo sozinha entre as próprias opções.", en: "The person gives the command and the tool delivers a near-finished piece, picking among its own options." } }
+  },
+  interaction: {
+    prompt: { label: { pt: "Por texto", en: "Through text" }, desc: { pt: "O usuário descreve em texto e a ferramenta produz (prompt).", en: "The user describes it in text and the tool produces (prompt)." } },
+    multimodal: { desc: { pt: "O usuário entrega uma referência visual, um áudio ou um vídeo junto com a instrução.", en: "The user provides a visual, audio or video reference along with the instruction." } }
+  },
+  family: {
+    unknown: { label: { pt: "O estudo não informa", en: "The study does not say" }, desc: { pt: "A arquitetura não é declarada.", en: "The architecture is not declared." } }
+  },
+  baseModel: {
+    gpt: { desc: { pt: "Serviço fechado: o controle é pelo comando, não por dentro.", en: "Closed service: it is steered by the prompt, not from inside." } },
+    unknown: { label: { pt: "O estudo não informa o modelo", en: "The study does not name the model" }, desc: { pt: "O modelo que produz a saída não é declarado.", en: "The model that produces the output is not declared." } }
+  },
+  infra: {
+    local: { label: { pt: "Na máquina do usuário", en: "On the user’s machine" }, desc: { pt: "Exige placa de vídeo potente, e os arquivos não saem do ambiente do usuário.", en: "Requires a powerful graphics card, and files stay in the user’s environment." } },
+    cloud: { label: { pt: "Em servidor remoto", en: "On a remote server" }, desc: { pt: "Acesso por API ou serviço, dependente de conexão e do fornecedor.", en: "Accessed by API or service, dependent on the connection and the vendor." } },
+    hybrid: { desc: { pt: "Parte roda na máquina do usuário e a geração pesada roda fora.", en: "Part runs on the user’s machine and heavy generation runs elsewhere." } }
+  },
+  bottleneck: {
+    stability: { desc: { pt: "Trava, dá erro ou ignora o controle dado pelo usuário. Só variar o resultado não conta aqui.", en: "It crashes, errors out or ignores the user’s control. Results merely varying does not count here." } },
+    none: { label: { pt: "O estudo não relata gargalo sério", en: "The study reports no serious bottleneck" }, desc: { pt: "A ferramenta atende ao que o estudo propõe.", en: "The tool meets what the study sets out to do." } }
+  },
+  authorship: {
+    moderate: { label: { pt: "O tema é discutido, com salvaguarda", en: "Discussed, with a safeguard" }, desc: { pt: "O estudo relata acordo, crédito definido ou política sobre o assunto.", en: "The study reports an agreement, defined credit or a policy." } },
+    high: { desc: { pt: "O estudo não permite dizer de quem é o resultado.", en: "The study does not allow saying whose the result is." } }
+  },
+  bias: {
+    low: { label: { pt: "O estudo avaliou e não observou viés", en: "Assessed and no bias observed" }, desc: { pt: "Houve conferência do material, sem problema relatado.", en: "The material was reviewed, with no problem reported." } },
+    moderate: { label: { pt: "O estudo implementou mitigação", en: "Mitigation implemented" }, desc: { pt: "O viés foi tratado na prática.", en: "The bias was handled in practice." } },
+    high: { label: { pt: "Viés observado e não mitigado", en: "Bias observed and not mitigated" }, desc: { pt: "Inclui o caso em que a mitigação foi apenas proposta.", en: "Includes a merely proposed mitigation." } },
+    recognized: { label: { pt: "O estudo cita o risco, mas não avalia", en: "The study names the risk but does not assess it" } },
+    unreported: { label: { pt: "O estudo não aborda o tema", en: "The study does not address it" }, desc: { pt: "Não há menção a viés.", en: "There is no mention of bias." } }
+  },
+  labor: {
+    unreported: { label: { pt: "O estudo não discute o tema", en: "The study does not discuss it" }, desc: { pt: "O efeito sobre o trabalho não é tratado.", en: "The effect on work is not addressed." } }
+  },
+  reproducibility: {
+    high: { label: { pt: "Sim, o processo está documentado", en: "Yes, the process is documented" } }
+  },
+  perceptibility: {
+    absent: { label: { pt: "Não, a intenção é passar despercebido", en: "No, the intention is to go unnoticed" }, desc: { pt: "O estudo busca que o espectador não distinga o que foi gerado.", en: "The study aims for viewers not to tell what was generated." } },
+    unreported: { label: { pt: "O estudo não declara intenção", en: "The study declares no intention" }, desc: { pt: "Não há declaração sobre sinalização.", en: "There is no statement about disclosure." } }
   }
 };
 
