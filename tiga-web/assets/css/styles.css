@@ -39,6 +39,9 @@
   --case-2:        #6C848E;
   --case-3:        #33474F;
 
+  /* Fundo fluido: todo texto da página mantém contraste AA sobre estas cores. */
+  --flow-1: #C6E8EC;  --flow-2: #DDE2F8;  --flow-3: #F5E6D3;
+
   --shadow-sm: 0 1px 2px rgba(12, 26, 32, .06), 0 1px 3px rgba(12, 26, 32, .04);
   --shadow-md: 0 2px 4px rgba(12, 26, 32, .06), 0 8px 20px rgba(12, 26, 32, .07);
   --shadow-lg: 0 4px 8px rgba(12, 26, 32, .07), 0 20px 44px rgba(12, 26, 32, .10);
@@ -110,6 +113,7 @@
     --case-2:        #8DA5AE;
     --case-3:        #D6E2E6;
 
+    --flow-1: #10343B;  --flow-2: #222B50;  --flow-3: #351F3A;
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, .5);
     --shadow-md: 0 2px 4px rgba(0, 0, 0, .4), 0 8px 20px rgba(0, 0, 0, .45);
     --shadow-lg: 0 4px 8px rgba(0, 0, 0, .4), 0 20px 44px rgba(0, 0, 0, .55);
@@ -149,6 +153,8 @@
   --case-1:        #536C76;
   --case-2:        #8DA5AE;
   --case-3:        #D6E2E6;
+
+  --flow-1: #10343B;  --flow-2: #222B50;  --flow-3: #351F3A;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .5);
   --shadow-md: 0 2px 4px rgba(0, 0, 0, .4), 0 8px 20px rgba(0, 0, 0, .45);
@@ -385,8 +391,6 @@ html[data-scrolled] .app-header::before { opacity: 1; }
 .view { overflow-x: clip; }
 
 /* --- Home --------------------------------------------------------------- */
-/* Luz de projeção atrás da abertura e do título do resultado. */
-#view-home, #view-result { background: radial-gradient(60rem 26rem at 85% -6rem, var(--accent-soft), transparent 70%); }
 .hero { display: grid; gap: var(--sp-7); grid-template-columns: minmax(0, 1fr); align-items: start; }
 .hero > * { min-width: 0; }
 @container page (min-width: 62rem) { .hero { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: var(--sp-8); } }
@@ -758,6 +762,10 @@ html[data-expert="off"] .q-meta:not(:has(> :not(.expert-only))) { margin-top: 0;
 .sheet-v { font-weight: 600; }
 .sheet-actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-5); }
 
+/* --- Fundo fluido ------------------------------------------------------- */
+/* Desenhado em poucos pixels e ampliado: a própria ampliação suaviza as formas. */
+.flow { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
+
 /* --- Glossário (painel lateral) ----------------------------------------- */
 /* O painel recorta, a folha desliza dentro dele: nada sobra para fora da tela. */
 .gloss-panel {
@@ -965,7 +973,7 @@ html[data-expert="on"] p.expert-only { display: block !important; }
 
 /* --- Impressão ---------------------------------------------------------- */
 @media print {
-  .app-header, .app-footer, .skip-link, .gloss-panel, .form-nav, .hero-actions,
+  .flow, .app-header, .app-footer, .skip-link, .gloss-panel, .form-nav, .hero-actions,
   .sheet-actions, .sample-foot, .built-nav, .ctl-group, .header-nav, .btn { display: none !important; }
   .view[hidden] { display: none !important; }
   .view { padding: 0; }
