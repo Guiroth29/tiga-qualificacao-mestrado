@@ -2538,8 +2538,8 @@ const FACETS = [
   {
     id: 'bias', dim: 'risk', sq: 'SQ7', step: 4, multi: false, required: true,
     icon: 'balance',
-    question: { pt: 'Vocês avaliaram se a ferramenta reproduz estereótipos?',
-                en: 'Have you assessed whether the tool reproduces stereotypes?' },
+    question: { pt: 'Vocês conferiram se o que a ferramenta gera repete estereótipos?',
+                en: 'Have you checked whether what the tool generates repeats stereotypes?' },
     hint:     { pt: 'Ex.: todo médico gerado é homem, todo vilão tem o mesmo sotaque, toda periferia é violenta.',
                 en: 'E.g. every generated doctor is a man, every villain has the same accent, every poor area is violent.' },
     formalName: { pt: 'Viés algorítmico', en: 'Algorithmic bias' },
@@ -2714,8 +2714,8 @@ const STUDY = {
     }
   },
   bias: {
-    question: { pt: 'O que o estudo diz sobre viés, como estereótipos no material gerado?', en: 'What does the study say about bias, such as stereotypes in the generated material?' },
-    hint:     { pt: 'Se a correção foi só sugerida, e não feita, o problema conta como não corrigido.', en: 'If a fix was only suggested, not made, the problem counts as not corrected.' }
+    question: { pt: 'Os autores conferiram se o material gerado repete estereótipos?', en: 'Did the authors check whether the generated material repeats stereotypes?' },
+    hint:     { pt: 'Estereótipo é, por exemplo, todo médico gerado ser homem. Se os autores só sugeriram como corrigir, o problema continua.', en: 'A stereotype is, for example, every generated doctor being a man. If the authors only suggested a fix, the problem persists.' }
   },
   labor: {
     question: { pt: 'O que o estudo diz sobre o efeito no trabalho das pessoas?', en: 'What does the study say about the effect on people’s work?' },
@@ -2766,11 +2766,11 @@ const STUDY_OPTIONS = {
     high: { desc: { pt: "Pelo estudo, não dá para dizer de quem é o resultado.", en: "From the study, one cannot tell whose the result is." } }
   },
   bias: {
-    low: { label: { pt: "Avaliou e não encontrou problema", en: "It assessed and found no problem" }, desc: { pt: "O material foi conferido, sem viés relatado.", en: "The material was reviewed, with no bias reported." } },
-    moderate: { label: { pt: "Encontrou e corrigiu", en: "It found and corrected it" }, desc: { pt: "O estudo pôs em prática uma medida contra o viés.", en: "The study put a measure against bias into practice." } },
-    high: { label: { pt: "Encontrou, e o problema continua", en: "It found it, and the problem persists" }, desc: { pt: "Não houve correção, ou ela foi só sugerida.", en: "There was no fix, or it was only suggested." } },
-    recognized: { label: { pt: "Cita o risco, mas não avalia", en: "It names the risk but does not assess it" }, desc: { pt: "O texto menciona o viés, sem medir nem corrigir.", en: "The text mentions bias without measuring or correcting it." } },
-    unreported: { label: { pt: "Não fala do assunto", en: "It does not address it" }, desc: { pt: "O texto não menciona viés.", en: "The text does not mention bias." } }
+    low: { label: { pt: "Conferiram e não acharam", en: "They checked and found none" }, desc: { pt: "Olharam o material e não viram estereótipos.", en: "They looked at the material and saw no stereotypes." } },
+    moderate: { label: { pt: "Acharam e corrigiram", en: "They found some and fixed them" }, desc: { pt: "Fizeram algo para resolver, e não só sugeriram.", en: "They did something about it, not just suggested it." } },
+    high: { label: { pt: "Acharam, e o problema continua", en: "They found some, and they are still there" }, desc: { pt: "Não corrigiram, ou só sugeriram como corrigir.", en: "They did not fix it, or only suggested how." } },
+    recognized: { label: { pt: "Só avisam que pode acontecer", en: "They only warn it can happen" }, desc: { pt: "Falam do risco, mas não conferiram o material.", en: "They mention the risk but did not check the material." } },
+    unreported: { label: { pt: "Não falam disso", en: "They do not mention it" }, desc: { pt: "O estudo não toca no assunto.", en: "The study does not bring it up." } }
   },
   output: {
     asset: { desc: { pt: "Uma parte que ainda será montada em outro programa: personagem 3D, movimento, textura.", en: "A part still to be assembled in another program: 3D character, motion, texture." } }
