@@ -580,6 +580,26 @@
     </fieldset>`;
   }
 
+  /* Primeira pergunta: define se o formulário fala de um projeto ou de um
+     artigo (state.study). Não é faceta, por isso fica fora de FACETS. */
+  function subjectBlock() {
+    const card = (value, label, desc, glyph, checked) => `<label class="opt" data-multi="false">
+      <input class="opt-input" type="radio" name="subject" value="${value}" ${checked ? 'checked' : ''}>
+      <span class="opt-inner"><span class="opt-mark">${icon('check')}</span><span class="opt-glyph">${icon(glyph)}</span>
+        <span><span class="opt-label">${ui(label)}</span><span class="opt-desc">${ui(desc)}</span></span></span></label>`;
+    return `<fieldset class="qblock">
+      <legend class="sr-only">${ui('subjectQ')}</legend>
+      <div class="q-head">
+        <span class="q-icon">${icon('doc')}</span>
+        <h2 class="q-title">${ui('subjectQ')}</h2>
+      </div>
+      <div class="opts" data-cols="2">
+        ${card('project', 'subjectProject', 'subjectProjectD', 'film', !state.study)}
+        ${card('study', 'subjectStudy', 'subjectStudyD', 'text', state.study)}
+      </div>
+    </fieldset>`;
+  }
+
   function renderForm() {
     renderStepper();
     const facets = facetsFor(state.step);
@@ -597,25 +617,20 @@
     };
     const nameField = state.step === 1 ? `
       <div class="qblock">
-        <label class="field-label" for="project-name">${ui('projectName')} <span class="tag">${ui('projectOptional')}</span></label>
+        <label class="field-label" for="project-name">${ui('projectName')} <small>(${ui('projectOptional')})</small></label>
         <input class="text-input" id="project-name" value="${escapeAttr(state.projectName)}" placeholder="${ui('projectPh')}" autocomplete="off">
       </div>` : '';
-    const studyField = `
-      <div class="study-field">
-        <label><input type="checkbox" id="study-toggle" ${state.study ? 'checked' : ''}> ${ui('studyMode')}</label>
-        ${state.study ? `<p class="q-hint">${ui('studyNote')}</p>` : ''}
-      </div>`;
     const last = state.step === 4;
     $('#form-root').innerHTML = `
       <header class="step-head">
-        <p class="eyebrow">${ui('formTitle')}</p>
+        <p class="eyebrow">${ui(state.study ? 'formTitleStudy' : 'formTitle')}</p>
         <h1 class="step-title">${t(titles[state.step])}</h1>
         <p class="step-lead">${t(leads[state.step])}</p>
         <p class="expert-note">${ui('expertNudge')}</p>
         ${state.resumed ? `<p class="step-resume">${ui('resumed')} <button type="button" class="btn btn-quiet" data-restart>${ui('restart')}</button></p>` : ''}
       </header>
-      ${studyField}
       ${nameField}
+      ${state.step === 1 ? subjectBlock() : ''}
       ${facets.map(questionBlock).join('')}
       <div class="form-nav">
         <button type="button" class="btn btn-ghost" data-back>${ui('back')}</button>
@@ -980,6 +995,7 @@
      navegador (e do celular) não tirar a pessoa do site. */
   function pushNav(hash) {
     const entry = { view: state.view, step: state.step, open: state.open, hash: hash || null };
+    if (JSON.stringify(entry) === JSON.stringify(history.state)) return;
     try { history.pushState(entry, ''); } catch (_) { /* moldura sem histórico */ }
   }
   function restoreNav(entry, opts) {
@@ -1132,13 +1148,6 @@
     });
 
     document.addEventListener('change', e => {
-      if (e.target.id === 'study-toggle') {
-        state.study = e.target.checked;
-        persist();
-        renderForm();
-        $('#study-toggle').focus();
-        return;
-      }
       if (e.target.id === 'expert-toggle') {
         state.expert = e.target.checked;
         document.documentElement.dataset.expert = state.expert ? 'on' : 'off';
@@ -1146,6 +1155,12 @@
         return;
       }
       const input = e.target.closest('.opt-input');
+      if (input?.name === 'subject') {
+        state.study = input.value === 'study';
+        persist();
+        rerender(input);
+        return;
+      }
       if (input && input.name.endsWith('Gate')) {
         setGate(FACETS.find(f => `${f.id}Gate` === input.name), input.value);
         rerender(input);
