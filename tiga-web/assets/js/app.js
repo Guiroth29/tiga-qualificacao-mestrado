@@ -86,6 +86,7 @@
     projectName: '',
     otherModel: '',
     components: '',
+    study: false,
     error: false
   };
 
@@ -115,7 +116,8 @@
         answers: normalize(saved.answers || {}),
         projectName: saved.projectName || '',
         otherModel: saved.otherModel || '',
-        components: saved.components || ''
+        components: saved.components || '',
+        study: !!saved.study
       });
     } catch (_) { /* ignore */ }
   }
@@ -123,7 +125,7 @@
     localStorage.setItem(STORAGE, JSON.stringify({
       lang: state.lang, theme: state.theme, expert: state.expert,
       answers: state.answers, projectName: state.projectName, otherModel: state.otherModel,
-      components: state.components
+      components: state.components, study: state.study
     }));
   }
 
@@ -471,6 +473,7 @@
   }
 
   function questionBlock(facet) {
+    const ask = state.study ? STUDY[facet.id] : facet;
     const cols = facet.options.length > 3 ? 2 : 1;
     const hintBits = [
       facet.required ? '' : `<span class="tag">${ui('optional')}</span>`,
@@ -485,13 +488,13 @@
         <input class="text-input" id="components" value="${escapeAttr(state.components)}" placeholder="${ui('componentsPh')}">
       </div>` : '';
     return `<fieldset class="qblock">
-      <legend class="sr-only">${t(facet.question)}</legend>
+      <legend class="sr-only">${t(ask.question)}</legend>
       <div class="q-head">
         <span class="q-icon">${icon(facet.icon)}</span>
         <div>
           <p class="dim-chip">${t(DIMS[facet.dim === 'operational' ? 'operational' : facet.dim === 'technical' ? 'technical' : 'risk'])}</p>
-          <h2 class="q-title">${t(facet.question)}</h2>
-          <p class="q-hint">${t(facet.hint)}</p>
+          <h2 class="q-title">${t(ask.question)}</h2>
+          <p class="q-hint">${t(ask.hint)}</p>
           <p class="q-hint expert-only">${t(facet.help)}</p>
           <div class="q-meta">
             ${hintBits}
@@ -527,6 +530,11 @@
         <label class="field-label" for="project-name">${ui('projectName')} <span class="tag">${ui('projectOptional')}</span></label>
         <input class="text-input" id="project-name" value="${escapeAttr(state.projectName)}" placeholder="${ui('projectPh')}" autocomplete="off">
       </div>` : '';
+    const studyField = `
+      <div class="study-field">
+        <label><input type="checkbox" id="study-toggle" ${state.study ? 'checked' : ''}> ${ui('studyMode')}</label>
+        ${state.study ? `<p class="q-hint">${ui('studyNote')}</p>` : ''}
+      </div>`;
     const last = state.step === 4;
     $('#form-root').innerHTML = `
       <header class="step-head">
@@ -536,6 +544,7 @@
         <p class="expert-note">${ui('expertNudge')}</p>
       </header>
       <div class="form-error" id="form-error" hidden>${icon('alert')}<span>${ui('required')}</span></div>
+      ${studyField}
       ${nameField}
       ${facets.map(questionBlock).join('')}
       <div class="form-nav">
@@ -1020,6 +1029,13 @@
     });
 
     document.addEventListener('change', e => {
+      if (e.target.id === 'study-toggle') {
+        state.study = e.target.checked;
+        persist();
+        renderForm();
+        $('#study-toggle').focus();
+        return;
+      }
       if (e.target.id === 'expert-toggle') {
         state.expert = e.target.checked;
         document.documentElement.dataset.expert = state.expert ? 'on' : 'off';
