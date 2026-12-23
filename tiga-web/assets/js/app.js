@@ -16,14 +16,6 @@
     az:     { key: 'sortAZ', by: byName },
     za:     { key: 'sortZA', by: (a, b) => byName(b, a) }
   };
-  const RADAR_SHORT = {
-    authorship:      { pt: 'Autoria',      en: 'Authorship' },
-    labor:           { pt: 'Trabalho',     en: 'Work' },
-    reproducibility: { pt: 'Repetir',      en: 'Repeating' },
-    perceptibility:  { pt: 'Público',      en: 'Audience' },
-    bottleneck:      { pt: 'Problema',     en: 'Problem' },
-    dependency:      { pt: 'Dependência',  en: 'Dependence' }
-  };
   const SILENCE_IDS = FACETS.filter(f => f.options.some(o => o.silence)).map(f => f.id);
   const RING = 2 * Math.PI * 52;
 
@@ -872,7 +864,7 @@
   const CALM = matchMedia('(prefers-reduced-motion: reduce)');
   const EASE = 'cubic-bezier(.2, .8, .2, 1)';
   const BLOCKS = `.hero > *, .how-title, .how-lead, .how-cell, .what-is, .page-head, .about > *, .hist-card, .hist-empty,
-    .step-head, .qblock, .result-head, .gauge, .caveat, .silence-box, .result-block > :is(h2, .lead), .viz-card, .verdict,
+    .step-head, .qblock, .result-head, .gauge, .caveat, .silence-box, .topics li, .result-block > :is(h2, .lead), .viz-card, .verdict,
     .rec, .case-card, .sheet, .built-block > :is(h2, h3, p), .funnel li, .facts > div, .stats li, .charts-group summary,
     .cycle li, .timeline li`;
   let watcher = null;
@@ -885,7 +877,6 @@
   const GROW = [
     ['.hbars li, .fbar, .mini-g', '.fill, .mini-track span', 'scaleX(0)'],
     ['.bars-svg', 'rect', 'scaleY(0)'],
-    ['.radar-svg', '.shape', 'scale(0)'],
     ['.map-svg', 'circle', 'scale(0)'],
     ['.gauge', '.gauge-ring .fill', 'rotate(-200deg)'],
     ['.dots', '[data-on]', 'scale(0)']
@@ -1505,41 +1496,26 @@
     </div>`;
   }
 
-  function radarValue(level) {
-    return { ok: 22, warn: 58, alert: 94 }[level] || 58;
-  }
-  function renderRadar(answers) {
-    const items = VERDICTS;
-    const n = items.length;
-    const cx = 170, cy = 140, r = 100;
-    const polar = (i, pct) => {
-      const ang = -Math.PI / 2 + (i * 2 * Math.PI / n);
-      const rr = (pct / 100) * r;
-      return [cx + rr * Math.cos(ang), cy + rr * Math.sin(ang)];
-    };
-    const web = [25, 50, 75, 100].map(pct => {
-      const pts = items.map((_, i) => polar(i, pct).join(',')).join(' ');
-      return `<polygon class="web" points="${pts}"/>`;
-    }).join('');
-    const axes = items.map((_, i) => {
-      const [x, y] = polar(i, 100);
-      return `<line class="axis" x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
-    }).join('');
-    const vals = items.map(v => radarValue(v.level(answers)));
-    const poly = vals.map((val, i) => polar(i, val).map(n => n.toFixed(1)).join(',')).join(' ');
-    const dots = vals.map((val, i) => {
-      const [x, y] = polar(i, val);
-      return `<circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5"/>`;
-    }).join('');
-    const labels = items.map((v, i) => {
-      const [x, y] = polar(i, 122);
-      return `<text class="lbl" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle">${escapeHtml(t(RADAR_SHORT[v.id] || v.title))}</text>`;
-    }).join('');
-    return `<svg class="radar-svg" viewBox="0 0 340 280" role="img" aria-label="${ui('radarTitle')}">
-      ${web}${axes}
-      <g class="shape"><polygon class="fill" points="${poly}"/>${dots}</g>
-      ${labels}
-    </svg>`;
+  /* Os seis temas, do mais grave ao mais tranquilo, com o motivo de cada nível.
+     "O que fazer agora" mostra só os primeiros; aqui a lista é completa. */
+  function renderTopics(answers) {
+    const order = ['alert', 'warn', 'ok'];
+    const rows = VERDICTS.map(v => {
+      const level = v.level(answers);
+      return { v, level, why: TOPIC_WHY[v.id][v.textKey?.(answers) || level] };
+    }).sort((x, y) => order.indexOf(x.level) - order.indexOf(y.level));
+    const sum = order.map(level => {
+      const n = rows.filter(r => r.level === level).length;
+      const text = TOPIC_SUM[level][n === 0 ? 'none' : n === 1 ? 'one' : 'many'];
+      return text ? t(text).replace('{n}', n).replace('{total}', rows.length) : '';
+    }).filter(Boolean).join(' ');
+    return `<p class="topics-sum">${sum}</p>
+      <p class="lead">${ui('topicsLead')}</p>
+      <ul class="topics">${rows.map(r => `<li data-level="${r.level}">
+        <span class="level-pill">${levelLabel(r.level)}</span>
+        <div><h3>${t(r.v.title)}</h3><p>${t(r.why)}</p></div>
+      </li>`).join('')}</ul>
+      ${answers.bias === 'high' ? `<p class="topics-note">${ui('topicsBias')}</p>` : ''}`;
   }
 
   function renderPipe(answers) {
@@ -1786,6 +1762,11 @@
       <details class="result-more"${state.details ? ' open' : ''}>
       <summary>${ui('detailsOpen')}</summary>
 
+      <section class="result-block">
+        <h2>${ui('topicsTitle')}</h2>
+        ${renderTopics(answers)}
+      </section>
+
       <div class="caveat">
         <h2>${ui('scaleTitle')}</h2>
         <p class="badge-how">${ui('badgeHow')}</p>
@@ -1828,9 +1809,6 @@
         <article class="viz-card">
           <h3>${ui('pipeTitle')}</h3>
           ${renderPipe(answers)}
-          <h3 class="viz-next">${ui('radarTitle')}</h3>
-          <p class="lead">${ui('radarLead')}</p>
-          ${renderRadar(answers)}
         </article>
         <article class="viz-card">
           <h3>${ui('facetTitle')}</h3>

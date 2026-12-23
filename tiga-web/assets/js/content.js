@@ -280,8 +280,9 @@ const UI = {
   delAccountDone: { pt: 'Sua conta e os dados dela foram apagados.', en: 'Your account and its data were deleted.' },
   delFail:      { pt: 'Não foi possível apagar agora. Confira a conexão e tente de novo.', en: 'Could not delete right now. Check your connection and try again.' },
 
-  radarTitle:   { pt: 'Onde está o cuidado',                     en: 'Where the care is needed' },
-  radarLead:    { pt: 'Ponto perto do centro: tranquilo. No meio: atenção. Na borda: crítico. Cada tema é explicado mais abaixo.', en: 'A point near the centre: clear. Halfway: attention. At the edge: critical. Each topic is explained further down.' },
+  topicsTitle:  { pt: 'Onde estão os problemas',                 en: 'Where the problems are' },
+  topicsLead:   { pt: '“O que fazer agora” traz só os mais urgentes. Aqui estão todos, do mais grave ao mais tranquilo. A explicação de cada um vem mais abaixo.', en: '“What to do now” shows only the most urgent ones. Here are all of them, from the most serious to the clearest. Each one is explained further down.' },
+  topicsBias:   { pt: 'Você também marcou que o problema com estereótipos persiste. Ele não faz parte destes 6 temas, mas conta no número “Impacto nas pessoas”.', en: 'You also ticked that the problem with stereotypes persists. It is not one of these 6 topics, but it counts towards the “Impact on people” number.' },
   barsTitle:    { pt: 'Os três números, lado a lado', en: 'The three numbers, side by side' },
   pipeTitle:    { pt: 'Em que etapas a IA é usada',           en: 'In which stages AI is used' },
   pipeOn:       { pt: 'Usa IA',                                en: 'Uses AI' },
@@ -1407,6 +1408,56 @@ const VERDICTS = [
 ];
 
 /* --- Recomendações condicionais ---------------------------------------- */
+/* --- Lista "Onde estão os problemas": contagem e motivo de cada nível --- */
+const TOPIC_SUM = {
+  alert: {
+    none: { pt: 'Nenhum dos {total} temas tem problema sério.', en: 'None of the {total} topics has a serious problem.' },
+    one:  { pt: '1 dos {total} temas tem problema sério (Crítico).', en: '1 of the {total} topics has a serious problem (Critical).' },
+    many: { pt: '{n} dos {total} temas têm problema sério (Crítico).', en: '{n} of the {total} topics have a serious problem (Critical).' }
+  },
+  warn: {
+    one:  { pt: '1 pede atenção.', en: '1 calls for attention.' },
+    many: { pt: '{n} pedem atenção.', en: '{n} call for attention.' }
+  },
+  ok: {
+    one:  { pt: '1 está tranquilo.', en: '1 is clear.' },
+    many: { pt: '{n} estão tranquilos.', en: '{n} are clear.' }
+  }
+};
+const TOPIC_WHY = {
+  authorship: {
+    ok:    { pt: 'Está claro ou combinado de quem é o material.', en: 'It is clear or agreed whose the material is.' },
+    warn:  { pt: 'Falta combinar de quem é o material gerado.', en: 'Whose the generated material is still has to be agreed.' },
+    alert: { pt: 'Não dá para dizer quem é o autor do material.', en: 'Nobody can say who the author of the material is.' }
+  },
+  labor: {
+    silent: { pt: 'Ninguém conversou ainda sobre o efeito no trabalho da equipe.', en: 'Nobody has talked yet about the effect on the team’s work.' },
+    ok:    { pt: 'A IA poupa tempo e ninguém perde a função.', en: 'AI saves time and nobody loses their role.' },
+    warn:  { pt: 'A IA muda o que as pessoas fazem no dia a dia.', en: 'AI changes what people do day to day.' },
+    alert: { pt: 'A IA dispensa uma função que existia antes.', en: 'AI does away with a role that existed before.' }
+  },
+  reproducibility: {
+    ok:    { pt: 'Está tudo anotado: dá para refazer o mesmo resultado.', en: 'Everything is written down: the same result can be made again.' },
+    warn:  { pt: 'Só parte está anotada: ao refazer, o resultado pode mudar.', en: 'Only part is written down: made again, the result may change.' },
+    alert: { pt: 'Não dá para refazer: sairia outro resultado.', en: 'It cannot be made again: the result would be different.' }
+  },
+  perceptibility: {
+    ok:    { pt: 'O público vai saber que houve IA.', en: 'The audience will know AI was used.' },
+    warn:  { pt: 'Falta decidir se o público será avisado.', en: 'Whether the audience will be told is still to be decided.' },
+    alert: { pt: 'O público não será avisado de que houve IA.', en: 'The audience will not be told AI was used.' }
+  },
+  bottleneck: {
+    ok:    { pt: 'Nenhum problema técnico sério até agora.', en: 'No serious technical problem so far.' },
+    warn:  { pt: 'Existe um problema, mas dá para contornar.', en: 'There is a problem, but you can work around it.' },
+    alert: { pt: 'A imagem muda de um quadro para o outro.', en: 'The image changes from one frame to the next.' }
+  },
+  dependency: {
+    ok:    { pt: 'Nenhum serviço fechado foi marcado, e pelo menos parte roda no próprio computador.', en: 'No closed service was ticked, and at least part runs on your own computer.' },
+    warn:  { pt: 'Parte do trabalho pode depender de uma empresa de fora.', en: 'Part of the work may depend on an outside company.' },
+    alert: { pt: 'O trabalho se apoia em serviços fechados: se a empresa mudar as regras, o projeto para.', en: 'The work rests on closed services: if the company changes the rules, the project stops.' }
+  }
+};
+
 const RULES = [
   {
     id: 'underreported',
