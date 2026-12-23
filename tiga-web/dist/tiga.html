@@ -1382,6 +1382,9 @@ main { flex: 1 0 auto; }
 .todo li[data-level="alert"] .level-pill { color: var(--bad); border-color: var(--bad); background: var(--bad-soft); }
 .todo li[data-level="warn"] .level-pill { color: var(--warn); border-color: var(--warn); background: var(--warn-soft); }
 
+.route { display: grid; gap: var(--sp-2); margin: var(--sp-1) 0 0; }
+.route dt { font-weight: 700; color: var(--ink); font-size: var(--fs-sm); }
+.route dd { margin: 0; color: var(--ink-2); }
 .todo-hint { color: var(--ink-3); font-size: var(--fs-sm); margin-bottom: var(--sp-3); }
 .todo-check { display: inline-flex; align-items: center; gap: var(--sp-3); cursor: pointer; min-height: 32px; }
 .todo-check input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
@@ -1690,6 +1693,9 @@ const UI = {
   gaugeSocHelp: { pt: 'Quanto o uso mexe com as pessoas. Não é dinheiro. É a média de cinco respostas: autoria, estereótipos, trabalho, repetir o resultado e aviso ao público.', en: 'How much the use affects people. It is not money. It is the average of five answers: authorship, stereotypes, work, repeating the result and telling the audience.' },
 
   verdictTitle: { pt: 'O que observar em cada tema',                   en: 'What to watch in each topic' },
+  routeNow:     { pt: 'Faça agora',                            en: 'Do now' },
+  routeCheck:   { pt: 'Antes de entregar',                     en: 'Before delivering' },
+  routeElse:    { pt: 'Se não resolver',                       en: 'If it does not work' },
   actionLabel:  { pt: 'O que fazer',                           en: 'What to do' },
   recTitle:     { pt: 'Recomendações para o seu caso',        en: 'Recommendations for your case' },
   recEmpty:     { pt: 'Nada a acrescentar: siga o que está em cada tema acima.', en: 'Nothing to add: follow what is in each topic above.' },
@@ -2807,6 +2813,49 @@ const STUDY_OPTIONS = {
    Seis frentes fixas. O nível (ok | warn | alert) é escolhido pela função
    level(a), que recebe o objeto de respostas.
    ----------------------------------------------------------------------- */
+/* Depois da ação imediata de cada veredito: o que conferir antes de entregar e
+   o que fazer se não resolver. São sugestões práticas, não achados da pesquisa. */
+const ROUTES = {
+  authorship: {
+    warn: [{ pt: 'Mostre essa linha a quem encomendou o trabalho e peça um “de acordo” por escrito.', en: 'Show that line to whoever commissioned the work and ask for a written OK.' },
+           { pt: 'Se não houver acordo, não entregue o material gerado como peça final: use como rascunho e refaça com autoria definida.', en: 'If there is no agreement, do not deliver the generated material as final: use it as a draft and remake it with a defined author.' }],
+    alert: [{ pt: 'Guarde o comando usado, os arquivos gerados e o que uma pessoa mudou depois.', en: 'Keep the prompt, the generated files and what a person changed afterwards.' },
+            { pt: 'Se a licença não permitir vender ou ninguém puder responder pela peça, troque de ferramenta ou faça esse trecho sem IA.', en: 'If the licence does not allow selling or nobody can answer for the piece, change tools or make that part without AI.' }],
+  },
+  labor: {
+    silent: [{ pt: 'Diga à equipe quais tarefas passam para a ferramenta e quem passa a revisar.', en: 'Tell the team which tasks move to the tool and who now reviews.' },
+             { pt: 'Se houver discordância, mantenha o jeito antigo nessa tarefa até combinar.', en: 'If there is disagreement, keep the old way for that task until you agree.' }],
+    warn: [{ pt: 'Confirme com a pessoa se o novo volume de revisão cabe no prazo.', en: 'Confirm with the person that the new review load fits the schedule.' },
+           { pt: 'Se a revisão tomar mais tempo que a tarefa antiga, use a ferramenta só nas partes em que ela ajuda.', en: 'If reviewing takes longer than the old task, use the tool only where it helps.' }],
+    alert: [{ pt: 'Registre por escrito o que foi combinado com a pessoa afetada.', en: 'Put in writing what was agreed with the affected person.' },
+            { pt: 'Se não houver outra função nem acordo, reveja se a troca vale o que a equipe perde.', en: 'If there is no other role or agreement, reconsider whether the switch is worth what the team loses.' }],
+  },
+  reproducibility: {
+    warn: [{ pt: 'Refaça um trecho usando só as anotações e compare com o aprovado.', en: 'Remake one part using only the notes and compare it with the approved one.' },
+           { pt: 'Se sair diferente, não gere de novo o que já foi aprovado: edite o arquivo guardado.', en: 'If it comes out different, do not regenerate what was approved: edit the stored file.' }],
+    alert: [{ pt: 'Peça a outra pessoa da equipe para refazer um trecho com o seu registro.', en: 'Ask someone else on the team to remake one part from your log.' },
+            { pt: 'Se não der para repetir, avise o cliente que mudanças futuras podem exigir refazer a peça inteira.', en: 'If it cannot be repeated, tell the client that later changes may require remaking the whole piece.' }],
+  },
+  perceptibility: {
+    warn: [{ pt: 'Escreva a frase do aviso e combine onde ela aparece.', en: 'Write the notice and agree where it appears.' },
+           { pt: 'Se a equipe não chegar a uma decisão, avise: é a opção que menos expõe a peça.', en: 'If the team cannot decide, disclose: it is the option that exposes the piece least.' }],
+    alert: [{ pt: 'Confira se o aviso está na peça e na descrição de onde ela será publicada.', en: 'Check that the notice is in the piece and in the description where it is published.' },
+            { pt: 'Se não puder avisar e a cena parecer real, não use o material gerado nela.', en: 'If you cannot disclose and the scene looks real, do not use the generated material there.' }],
+  },
+  bottleneck: {
+    warn: [{ pt: 'Teste o trecho mais difícil da peça, na duração e no tamanho finais.', en: 'Test the hardest part of the piece at its final length and size.' },
+           { pt: 'Se o problema continuar, teste outra ferramenta nesse trecho ou faça essa parte sem IA.', en: 'If the problem persists, test another tool for that part or make it without AI.' }],
+    alert: [{ pt: 'Assista à peça inteira quadro a quadro nos cortes e nos rostos, com alguém que não a gerou.', en: 'Watch the whole piece frame by frame at cuts and faces, with someone who did not generate it.' },
+            { pt: 'Se a imagem continuar mudando, teste outra ferramenta nesse trecho ou filme essa parte.', en: 'If the image still changes, test another tool for that part or film it.' }],
+  },
+  dependency: {
+    warn: [{ pt: 'Confirme que os arquivos aprovados estão guardados fora da plataforma.', en: 'Confirm that approved files are stored outside the platform.' },
+           { pt: 'Se o serviço mudar ou sair do ar, tenha anotada uma segunda ferramenta que faça a mesma etapa.', en: 'If the service changes or goes offline, have a second tool noted for the same step.' }],
+    alert: [{ pt: 'Leia o que as regras do serviço dizem sobre preço, uso comercial e guarda dos arquivos.', en: 'Read what the service terms say about price, commercial use and file storage.' },
+            { pt: 'Se não houver alternativa, diga o risco ao cliente e combine o que acontece se o serviço parar.', en: 'If there is no alternative, tell the client the risk and agree what happens if the service stops.' }],
+  },
+};
+
 const VERDICTS = [
   {
     id: 'authorship', icon: 'signature',
@@ -5586,7 +5635,7 @@ const Cloud = (() => {
           <span class="level-pill">${levelLabel(lv)}</span>
         </div>
         <p class="verdict-body">${t(v.body[key])}</p>
-        <div class="verdict-action"><strong>${ui('actionLabel')}</strong>${t(v.action[key])}</div>
+        <div class="verdict-action"><strong>${ui('actionLabel')}</strong>${ROUTES[v.id]?.[key] ? routeHTML(v.id, key, v.action[key]) : t(v.action[key])}</div>
       </article>`;
     }).join('');
     const recs = RULES.filter(r => r.when(answers, s));
@@ -5614,13 +5663,13 @@ const Cloud = (() => {
       ...recs.filter(r => r.id === 'underreported').map(r => ({ id: r.id, level: 'alert', title: r.title, text: r.body })),
       ...VERDICTS.map(v => ({ v, level: v.level(answers) }))
         .filter(x => x.level in rank)
-        .map(({ v, level }) => ({ id: v.id, level, title: v.title, text: v.action[v.textKey?.(answers) || level] }))
+        .map(({ v, level }) => ({ id: v.id, level, title: v.title, text: v.action[v.textKey?.(answers) || level], key: v.textKey?.(answers) || level }))
         .sort((x, y) => rank[x.level] - rank[y.level])
     ].slice(0, 3);
-    todoNow = todo.map(x => ({ ...x, key: doneKey(answers, x.id, x.level) }));
+    todoNow = todo.map(x => ({ ...x, route: ROUTES[x.id]?.[x.key] ? x.key : null, key: doneKey(answers, x.id, x.level) }));
     const done = new Set(doneList());
     const todoHTML = todo.length
-      ? `<p class="todo-hint">${ui('todoHint')}</p><ol class="todo">${todoNow.map(x => `<li data-level="${x.level}"><div class="todo-row"><label class="todo-check"><input type="checkbox" data-done="${x.key}"${done.has(x.key) ? ' checked' : ''}><strong>${t(x.title)}</strong></label><span class="level-pill">${levelLabel(x.level)}</span></div><span>${t(x.text)}</span></li>`).join('')}</ol><button type="button" class="btn btn-ghost todo-team" data-team>${ui('teamCopy')}</button>`
+      ? `<p class="todo-hint">${ui('todoHint')}</p><ol class="todo">${todoNow.map(x => `<li data-level="${x.level}"><div class="todo-row"><label class="todo-check"><input type="checkbox" data-done="${x.key}"${done.has(x.key) ? ' checked' : ''}><strong>${t(x.title)}</strong></label><span class="level-pill">${levelLabel(x.level)}</span></div>${x.route ? routeHTML(x.id, x.route, x.text) : `<span>${t(x.text)}</span>`}</li>`).join('')}</ol><button type="button" class="btn btn-ghost todo-team" data-team>${ui('teamCopy')}</button>`
       : `<p class="rec-empty">${ui('todoNone')}</p>`;
     const formal = key => `<small class="formal-name expert-only">${ui(key)}</small>`;
 
@@ -5832,6 +5881,11 @@ const Cloud = (() => {
   }
 
   /* Texto curto para colar numa conversa com a equipe. */
+  /* Os três passos de um conselho: agora, antes de entregar e se não resolver. */
+  const routeSteps = (id, key, now) => [['routeNow', now], ['routeCheck', ROUTES[id][key][0]], ['routeElse', ROUTES[id][key][1]]];
+  const routeHTML = (id, key, now) => `<dl class="route">${routeSteps(id, key, now)
+    .map(([k, v], i) => `<div><dt>${i + 1}. ${ui(k)}</dt><dd>${t(v)}</dd></div>`).join('')}</dl>`;
+
   async function copyTeam(btn) {
     const badge = badgeOf(scores(state.answers));
     const done = new Set(doneList());
@@ -5840,7 +5894,7 @@ const Cloud = (() => {
       ui(badge === 'low' ? 'badgeLow' : badge === 'high' ? 'badgeHigh' : 'badgeMid'),
       '',
       ui('todoTitle') + ':',
-      ...todoNow.map((x, i) => `${i + 1}. ${t(x.title)} (${levelLabel(x.level)}${done.has(x.key) ? `, ${ui('teamDone')}` : ''}): ${t(x.text)}`),
+      ...todoNow.map((x, i) => `${i + 1}. ${t(x.title)} (${levelLabel(x.level)}${done.has(x.key) ? `, ${ui('teamDone')}` : ''}): ${x.route ? routeSteps(x.id, x.route, x.text).map(([k, v]) => `\n   ${ui(k)}: ${t(v)}`).join('') : t(x.text)}`),
       '',
       'https://guiroth29.github.io/tiga-qualificacao-mestrado/'
     ].join('\n');

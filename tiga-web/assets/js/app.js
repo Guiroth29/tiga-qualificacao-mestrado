@@ -1729,7 +1729,7 @@
           <span class="level-pill">${levelLabel(lv)}</span>
         </div>
         <p class="verdict-body">${t(v.body[key])}</p>
-        <div class="verdict-action"><strong>${ui('actionLabel')}</strong>${t(v.action[key])}</div>
+        <div class="verdict-action"><strong>${ui('actionLabel')}</strong>${ROUTES[v.id]?.[key] ? routeHTML(v.id, key, v.action[key]) : t(v.action[key])}</div>
       </article>`;
     }).join('');
     const recs = RULES.filter(r => r.when(answers, s));
@@ -1757,13 +1757,13 @@
       ...recs.filter(r => r.id === 'underreported').map(r => ({ id: r.id, level: 'alert', title: r.title, text: r.body })),
       ...VERDICTS.map(v => ({ v, level: v.level(answers) }))
         .filter(x => x.level in rank)
-        .map(({ v, level }) => ({ id: v.id, level, title: v.title, text: v.action[v.textKey?.(answers) || level] }))
+        .map(({ v, level }) => ({ id: v.id, level, title: v.title, text: v.action[v.textKey?.(answers) || level], key: v.textKey?.(answers) || level }))
         .sort((x, y) => rank[x.level] - rank[y.level])
     ].slice(0, 3);
-    todoNow = todo.map(x => ({ ...x, key: doneKey(answers, x.id, x.level) }));
+    todoNow = todo.map(x => ({ ...x, route: ROUTES[x.id]?.[x.key] ? x.key : null, key: doneKey(answers, x.id, x.level) }));
     const done = new Set(doneList());
     const todoHTML = todo.length
-      ? `<p class="todo-hint">${ui('todoHint')}</p><ol class="todo">${todoNow.map(x => `<li data-level="${x.level}"><div class="todo-row"><label class="todo-check"><input type="checkbox" data-done="${x.key}"${done.has(x.key) ? ' checked' : ''}><strong>${t(x.title)}</strong></label><span class="level-pill">${levelLabel(x.level)}</span></div><span>${t(x.text)}</span></li>`).join('')}</ol><button type="button" class="btn btn-ghost todo-team" data-team>${ui('teamCopy')}</button>`
+      ? `<p class="todo-hint">${ui('todoHint')}</p><ol class="todo">${todoNow.map(x => `<li data-level="${x.level}"><div class="todo-row"><label class="todo-check"><input type="checkbox" data-done="${x.key}"${done.has(x.key) ? ' checked' : ''}><strong>${t(x.title)}</strong></label><span class="level-pill">${levelLabel(x.level)}</span></div>${x.route ? routeHTML(x.id, x.route, x.text) : `<span>${t(x.text)}</span>`}</li>`).join('')}</ol><button type="button" class="btn btn-ghost todo-team" data-team>${ui('teamCopy')}</button>`
       : `<p class="rec-empty">${ui('todoNone')}</p>`;
     const formal = key => `<small class="formal-name expert-only">${ui(key)}</small>`;
 
@@ -1975,6 +1975,11 @@
   }
 
   /* Texto curto para colar numa conversa com a equipe. */
+  /* Os três passos de um conselho: agora, antes de entregar e se não resolver. */
+  const routeSteps = (id, key, now) => [['routeNow', now], ['routeCheck', ROUTES[id][key][0]], ['routeElse', ROUTES[id][key][1]]];
+  const routeHTML = (id, key, now) => `<dl class="route">${routeSteps(id, key, now)
+    .map(([k, v], i) => `<div><dt>${i + 1}. ${ui(k)}</dt><dd>${t(v)}</dd></div>`).join('')}</dl>`;
+
   async function copyTeam(btn) {
     const badge = badgeOf(scores(state.answers));
     const done = new Set(doneList());
@@ -1983,7 +1988,7 @@
       ui(badge === 'low' ? 'badgeLow' : badge === 'high' ? 'badgeHigh' : 'badgeMid'),
       '',
       ui('todoTitle') + ':',
-      ...todoNow.map((x, i) => `${i + 1}. ${t(x.title)} (${levelLabel(x.level)}${done.has(x.key) ? `, ${ui('teamDone')}` : ''}): ${t(x.text)}`),
+      ...todoNow.map((x, i) => `${i + 1}. ${t(x.title)} (${levelLabel(x.level)}${done.has(x.key) ? `, ${ui('teamDone')}` : ''}): ${x.route ? routeSteps(x.id, x.route, x.text).map(([k, v]) => `\n   ${ui(k)}: ${t(v)}`).join('') : t(x.text)}`),
       '',
       'https://guiroth29.github.io/tiga-qualificacao-mestrado/'
     ].join('\n');
