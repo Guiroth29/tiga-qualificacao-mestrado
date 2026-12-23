@@ -941,7 +941,8 @@
   /* --- Fundo fluido -------------------------------------------------------
      Manchas de cor que se dobram umas nas outras e correm com a rolagem. São
      cerca de 6 mil pixels por quadro, sem biblioteca. Parado com movimento
-     reduzido ou aba oculta; na tela de toque, só anda com a rolagem. */
+     reduzido ou aba oculta. Na tela de toque a deriva é mais rápida, porque a
+     tela estreita mostra só uma fatia das formas e o movimento quase sumia. */
   const flow = (() => {
     const canvas = $('#flow');
     const pen = canvas.getContext('2d');
@@ -982,11 +983,11 @@
       if (scrolling || now - last > 32) {
         const dt = Math.min(now - last, 60) / 1000;
         pos += gap * Math.min(1, dt * 5);
-        time += dt;
+        time += dt * (TOUCH.matches ? 2.2 : 1);
         last = now;
         draw();
       }
-      if (scrolling || !TOUCH.matches) wake();
+      wake();
     }
     function wake() {
       if (img && !frame && !CALM.matches && !document.hidden) frame = requestAnimationFrame(tick);
