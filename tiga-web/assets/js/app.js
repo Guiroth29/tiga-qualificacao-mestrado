@@ -280,6 +280,7 @@
   function normalize(answers) {
     const out = { ...answers };
     if (Array.isArray(out.bottleneck)) out.bottleneck = out.bottleneck.slice(0, 2);
+    if (Array.isArray(out.baseModel)) out.baseModel = out.baseModel.filter(m => m !== 'clip');
     return out;
   }
 
