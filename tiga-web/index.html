@@ -15,6 +15,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230C1A20'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Archivo,sans-serif' font-size='11' font-weight='800' fill='%23EDF1F2'%3ETIGA%3C/text%3E%3C/svg%3E">
 </head>
 <body>
+  <div class="page" id="page">
   <a class="skip-link" href="#main" data-i18n="skip"></a>
 
   <header class="app-header">
@@ -30,7 +31,7 @@
       <nav class="header-nav" data-i18n-aria="navSections">
         <button type="button" data-go="home" data-hash="como" data-i18n="navHow"></button>
         <button type="button" data-go="history" data-i18n="navHistory"></button>
-        <button type="button" data-go="glossary" data-i18n="navGlossary"></button>
+        <button type="button" id="gloss-toggle" aria-expanded="false" aria-controls="gloss-panel" data-i18n="navGlossary"></button>
         <button type="button" data-go="about" data-i18n="navAbout"></button>
       </nav>
 
@@ -108,15 +109,6 @@
       </div>
     </section>
 
-    <section id="view-glossary" class="view" hidden>
-      <div class="wrap">
-        <div class="page-head">
-          <h1 data-i18n="glossTitle"></h1>
-        </div>
-        <dl class="gloss-list" id="gloss-list"></dl>
-      </div>
-    </section>
-
     <section id="view-about" class="view" hidden>
       <div class="wrap">
         <div class="page-head">
@@ -137,6 +129,21 @@
       <p data-i18n="footerNote"></p>
     </div>
   </footer>
+  </div>
+
+  <aside class="gloss-panel" id="gloss-panel" aria-labelledby="gloss-title">
+    <div class="gloss-sheet">
+      <div class="gloss-head">
+        <h2 id="gloss-title" data-i18n="navGlossary"></h2>
+        <button type="button" class="icon-btn" id="gloss-close" data-i18n-aria="glossClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <input type="search" class="text-input" id="gloss-search" autocomplete="off" data-i18n-aria="glossSearch" data-i18n-placeholder="glossSearch">
+      </div>
+      <div class="gloss-body">
+        <p class="gloss-empty" id="gloss-empty" role="status"></p>
+        <dl id="gloss-list"></dl>
+      </div>
+    </div>
+  </aside>
 
   <noscript>
     <p style="padding:1.5rem;text-align:center">Esta ferramenta precisa de JavaScript para montar o formulário e calcular a ficha.</p>
