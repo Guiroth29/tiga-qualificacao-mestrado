@@ -627,7 +627,8 @@ html[data-expert="off"] .q-meta:not(:has(> :not(.expert-only))) { margin-top: 0;
 .badge[data-level="low"]  .badge-name { color: var(--good); }
 .badge[data-level="mid"]  .badge-name { color: var(--warn); }
 .badge[data-level="high"] .badge-name { color: var(--bad); }
-.badge-desc { font-size: var(--fs-sm); color: var(--ink-2); }
+.badge-desc { font-size: var(--fs-base); color: var(--ink); }
+.badge-how { font-size: var(--fs-sm); color: var(--ink-2); }
 
 .gauges {
   display: grid; gap: var(--sp-4);
@@ -660,8 +661,14 @@ html[data-expert="off"] .q-meta:not(:has(> :not(.expert-only))) { margin-top: 0;
 .caveat {
   font-size: var(--fs-sm); color: var(--ink-2);
   background: var(--surface-2); border: 1px dashed var(--line-strong);
-  border-radius: var(--r-md); padding: var(--sp-4); margin-bottom: var(--sp-5);
+  border-radius: var(--r-md); padding: var(--sp-4) var(--sp-5); margin-bottom: var(--sp-5);
 }
+.caveat h2 { font-size: var(--fs-base); color: var(--ink); margin-bottom: var(--sp-1); }
+.scale { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-5); margin-top: var(--sp-2); font-weight: 600; color: var(--ink); }
+.scale i { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; margin-inline-end: 6px; vertical-align: middle; }
+.scale [data-tone="good"] { background: var(--good); }
+.scale [data-tone="warn"] { background: var(--warn); }
+.scale [data-tone="bad"]  { background: var(--bad); }
 
 .silence-box {
   display: flex; gap: var(--sp-4); align-items: flex-start;
@@ -707,9 +714,9 @@ html[data-expert="off"] .q-meta:not(:has(> :not(.expert-only))) { margin-top: 0;
   letter-spacing: .06em; text-transform: uppercase;
   border-radius: 999px; padding: 3px .6rem; border: 1px solid; flex: none;
 }
-.verdict[data-level="ok"]    .level-pill { color: var(--good); border-color: var(--good); background: var(--good-soft); }
-.verdict[data-level="warn"]  .level-pill { color: var(--warn); border-color: var(--warn); background: var(--warn-soft); }
-.verdict[data-level="alert"] .level-pill { color: var(--bad);  border-color: var(--bad);  background: var(--bad-soft); }
+:is(.verdict[data-level="ok"], .gauge[data-tone="good"])    .level-pill { color: var(--good); border-color: var(--good); background: var(--good-soft); }
+:is(.verdict[data-level="warn"], .gauge[data-tone="warn"])  .level-pill { color: var(--warn); border-color: var(--warn); background: var(--warn-soft); }
+:is(.verdict[data-level="alert"], .gauge[data-tone="bad"]) .level-pill { color: var(--bad);  border-color: var(--bad);  background: var(--bad-soft); }
 .verdict-body { color: var(--ink); font-size: var(--fs-sm); margin-bottom: var(--sp-3); }
 .verdict-action {
   font-size: var(--fs-sm); color: var(--ink-2);
@@ -776,6 +783,9 @@ html[data-expert="off"] .q-meta:not(:has(> :not(.expert-only))) { margin-top: 0;
 @container page (max-width: 36rem) { .sheet-row { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
 .sheet-k { color: var(--ink-3); }
 .sheet-v { font-weight: 600; }
+.sheet-plain { display: block; font-size: var(--fs-sm); font-weight: 400; color: var(--ink-3); }
+.dims small { display: block; color: var(--ink-3); }
+.actions-help { margin-top: var(--sp-3); font-size: var(--fs-sm); }
 .sheet-actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-5); }
 
 /* --- Fundo fluido ------------------------------------------------------- */
@@ -998,6 +1008,7 @@ html[data-expert="on"] .expert-only { display: revert !important; }
 html[data-expert="on"] .expert-only.tag { display: inline-block !important; }
 html[data-expert="on"] .expert-only.opt-foot { display: flex !important; }
 html[data-expert="on"] p.expert-only { display: block !important; }
+html[data-expert="on"] p.dim-chip { display: inline-flex !important; }
 
 /* --- Impressão ---------------------------------------------------------- */
 @media print {
@@ -1018,7 +1029,7 @@ html[data-expert="on"] p.expert-only { display: block !important; }
   .result-title { font-size: var(--fs-xl); }
   .viz-card, .rec, .silence-box, .sheet-dim { break-inside: avoid; }
   .viz-card, .hist-card { box-shadow: none; }
-  .fbar .fill, .hbars .fill, .dots i, .funnel li::before, .viz-legend i, .map-legend i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .fbar .fill, .hbars .fill, .dots i, .funnel li::before, .viz-legend i, .map-legend i, .scale i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   html[data-gloss] body { padding: 0; }
   .term { text-decoration: none; }
   body { background: #fff; color: #111; }
@@ -1295,14 +1306,14 @@ main { flex: 1 0 auto; }
               <button type="button" class="btn btn-primary" data-go="form" data-i18n="heroCta"></button>
               <button type="button" class="btn btn-ghost" id="hero-resume" data-go="resume" data-i18n="heroResume" hidden></button>
               </div>
-            <p class="hero-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.5l3.5 2"/></svg><span data-i18n="heroTime"></span></p>
+            <p class="hero-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.5l3.5 2"/></svg><span><span data-i18n="heroTime"></span>. <span data-i18n="heroPrivacy"></span></span></p>
           </div>
           <aside class="sample-card" id="sample-card"></aside>
         </div>
 
         <section class="how" id="como">
           <h2 class="how-title" data-i18n="howTitle"></h2>
-          <p class="how-lead" data-i18n="howLead"></p>
+          <p class="how-lead"><span data-i18n="howLead"></span> <span data-i18n="termHint"></span></p>
           <div class="how-grid" id="how-grid"></div>
           <div class="what-is">
             <h2 data-i18n="whatIsTitle"></h2>
@@ -1415,22 +1426,28 @@ const UI = {
   themeLight:   { pt: 'Modo claro',                            en: 'Light mode' },
   expertOn:     { pt: 'Mostrar termos técnicos',               en: 'Show technical terms' },
   expertShort:  { pt: 'Técnico',                                en: 'Technical' },
-  silenceLead:  { pt: 'Não ter discutido ou decidido também é resposta, e conta no resultado.', en: 'Not having discussed or decided is also an answer, and it counts in the result.' },
-  expertNudge:  { pt: 'Modo técnico ligado: cada pergunta mostra o termo formal e a subquestão do mapeamento que a originou.', en: 'Technical mode on: each question shows its formal term and the mapping sub-question it came from.' },
-  expertHint:   { pt: 'Exibe o nome formal de cada categoria e a subquestão de origem no mapeamento.',
-                  en: 'Shows the formal name of each category and its source sub-question in the mapping.' },
+  silenceLead:  { pt: 'Responda pelo que acontece hoje. “Ainda não discutimos” também é resposta: a ficha mostra o que falta conversar.', en: 'Answer for how things are today. “Not discussed yet” is also an answer: the sheet shows what is left to talk about.' },
+  silenceLeadStudy: { pt: 'Responda só pelo que está escrito no artigo. “Não fala do assunto” também é resposta.', en: 'Answer only from what is written in the paper. “It does not address it” is also an answer.' },
+  expertNudge:  { pt: 'Termos técnicos à mostra: cada pergunta traz o nome acadêmico, a regra de classificação e a pergunta da pesquisa (SQ) de onde ela veio. Nada disso é preciso para responder.', en: 'Technical terms shown: each question brings its academic name, the classification rule and the research question (SQ) it came from. None of it is needed to answer.' },
+  expertHint:   { pt: 'Para quem é da pesquisa: mostra o nome acadêmico e a origem de cada pergunta. Não é preciso para responder.',
+                  en: 'For researchers: shows the academic name and the source of each question. Not needed to answer.' },
 
   heroTitle:    { pt: 'Ficha técnica de uso de IA',            en: 'AI usage spec sheet' },
-  heroLead:     { pt: 'Responda a algumas perguntas sobre o seu filme, série, clipe ou peça publicitária e receba uma ficha com o perfil do uso de IA, os pontos de atenção e o que fazer sobre cada um. Não é preciso saber programação.', en: 'Answer a few questions about your film, series, music video or ad and get a sheet with your AI usage profile, the points that need attention and what to do about each one. No programming knowledge needed.' },
+  heroLead:     { pt: 'Você usa IA que cria texto, imagem, som ou vídeo no seu filme, série, clipe ou peça publicitária? Responda a algumas perguntas e receba uma ficha com os pontos de atenção e o que fazer sobre cada um. Não é preciso entender de IA nem de cinema.', en: 'Do you use AI that creates text, image, sound or video in your film, series, music video or ad? Answer a few questions and get a sheet with the points that need attention and what to do about each one. You do not need to know about AI or filmmaking.' },
+  heroPrivacy:  { pt: 'Sem cadastro. As respostas ficam só no seu navegador.', en: 'No sign-up. Your answers stay in your browser only.' },
+  termHint:     { pt: 'Palavras com pontinhos embaixo, como prompt, têm explicação: clique ou toque nelas.', en: 'Words with dots underneath, like prompt, have an explanation: click or tap them.' },
   heroCta:      { pt: 'Classificar meu projeto',               en: 'Classify my project' },
   heroResume:   { pt: 'Continuar a que comecei',               en: 'Continue the one I started' },
   heroTime:     { pt: 'Leva cerca de 4 minutos para classificar o seu projeto/ferramenta/artigo', en: 'Takes about 4 minutes to classify your project/tool/paper' },
 
   sampleLabel:  { pt: 'Exemplo com um estudo real', en: 'Example from a real study' },
-  sampleNote:   { pt: 'O resultado do seu projeto terá este formato.', en: 'Your project’s result will look like this.' },
+  sampleNote:   { pt: 'De 0 a 100: quanto maior, mais cuidado o uso pede. Sua ficha terá este formato.', en: 'From 0 to 100: the higher, the more care the use calls for. Your sheet will look like this.' },
+  sampleStage:  { pt: 'Etapa', en: 'Stage' },
+  sampleRole:   { pt: 'Papel da IA', en: 'Role of the AI' },
+  sampleOutput: { pt: 'Entrega', en: 'Delivers' },
 
   howTitle:     { pt: 'Como funciona',                         en: 'How it works' },
-  howLead:      { pt: 'São os cinco passos do protocolo da taxonomia, na ordem em que as decisões de produção acontecem.', en: 'These are the five steps of the taxonomy’s protocol, in the order production decisions happen.' },
+  howLead:      { pt: 'Quatro passos de perguntas de marcar e, no quinto, a ficha pronta.', en: 'Four steps of tick-box questions and, in the fifth, the finished sheet.' },
   whatIsTitle:  { pt: 'O que é uma taxonomia', en: 'What a taxonomy is' },
   whatIsBody:   { pt: 'Uma ficha técnica padronizada. Como os campos são sempre os mesmos, dá para comparar dois projetos, dois estudos ou duas ferramentas lado a lado.', en: 'A standardised spec sheet. Because the fields are always the same, you can compare two projects, two studies or two tools side by side.' },
 
@@ -1448,41 +1465,53 @@ const UI = {
   progress:     { pt: 'Progresso do formulário',               en: 'Form progress' },
 
   projectName:  { pt: 'Nome do projeto, do estudo ou da ferramenta', en: 'Project, study or tool name' },
-  projectPh:    { pt: 'Ex.: curta “Maré Alta”, piloto da série, campanha de verão',
-                  en: 'e.g. “High Tide” short film, series pilot, summer campaign' },
-  otherPh:      { pt: 'Qual?',                                 en: 'Which one?' },
+  projectNameMine:  { pt: 'Nome do projeto ou da ferramenta',  en: 'Project or tool name' },
+  projectNameStudy: { pt: 'Título do estudo',                  en: 'Study title' },
+  projectPh:    { pt: 'Ex.: curta “Maré Alta”, campanha de verão',
+                  en: 'e.g. “High Tide” short film, summer campaign' },
+  projectPhStudy: { pt: 'Ex.: MagicVFX',                       en: 'e.g. MagicVFX' },
+  otherPh:      { pt: 'Ex.: Adobe Firefly, ElevenLabs, Suno',  en: 'e.g. Adobe Firefly, ElevenLabs, Suno' },
 
-  resultEyebrow:{ pt: 'Ficha de integração',                   en: 'Integration sheet' },
+  resultEyebrow:{ pt: 'Sua ficha',                   en: 'Your sheet' },
   resultTitle:  { pt: 'Perfil do uso de IA', en: 'AI usage profile' },
   costOf:       { pt: 'de 100',                                en: 'out of 100' },
-  costCaveat:   { pt: 'Os índices não avaliam a qualidade artística nem técnica. Medem quanto cuidado o arranjo exige com autoria, trabalho das pessoas, transparência e sinalização ao público.', en: 'The scores do not judge artistic or technical quality. They measure how much care the setup demands around authorship, people’s work, transparency and disclosure to the audience.' },
+  scaleTitle:   { pt: 'Como ler os três números', en: 'How to read the three numbers' },
+  scaleBody:    { pt: 'Número alto não quer dizer trabalho ruim: quer dizer que esse uso de IA pede mais cuidado. Eles servem para comparar e conversar, não para aprovar ou reprovar.', en: 'A high number does not mean poor work: it means this use of AI calls for more care. They are there to compare and discuss, not to pass or fail.' },
+  scaleLow:     { pt: '0 a 33: baixo', en: '0 to 33: low' },
+  scaleMid:     { pt: '34 a 66: médio', en: '34 to 66: medium' },
+  scaleHigh:    { pt: '67 a 100: alto', en: '67 to 100: high' },
+  levelLow:     { pt: 'Nível baixo', en: 'Low level' },
+  levelMid:     { pt: 'Nível médio', en: 'Medium level' },
+  levelHigh:    { pt: 'Nível alto', en: 'High level' },
   gaugeAutonomy:{ pt: 'Autonomia da máquina',                  en: 'Machine autonomy' },
   gaugeTech:    { pt: 'Exigência técnica',                     en: 'Technical demand' },
   gaugeSocial:  { pt: 'Custo sociotécnico',                    en: 'Sociotechnical cost' },
-  gaugeAutonomyShort: { pt: 'Autonomia',        en: 'Autonomy' },
-  gaugeTechShort:     { pt: 'Técnica',          en: 'Technical' },
-  gaugeSocialShort:   { pt: 'Custo',            en: 'Cost' },
-  gaugeAutoHelp:{ pt: 'Quanto da decisão criativa foi entregue à ferramenta.',
-                  en: 'How much of the creative decision was handed to the tool.' },
-  gaugeTechHelp:{ pt: 'Quanto o arranjo exige de infraestrutura e esbarra em gargalos conhecidos.', en: 'How much the setup demands in infrastructure and runs into known bottlenecks.' },
-  gaugeSocHelp: { pt: 'Quanto o arranjo expõe em autoria, viés, trabalho, reprodutibilidade e sinalização.', en: 'How exposed the setup is in authorship, bias, labour, reproducibility and disclosure.' },
+  gaugeAutoHelp:{ pt: 'Quanto da decisão criativa ficou com a ferramenta. Vem de uma resposta: quem dá a palavra final.',
+                  en: 'How much of the creative decision went to the tool. It comes from one answer: who has the final say.' },
+  gaugeTechHelp:{ pt: 'Quanto a tecnologia dá trabalho. É a média de quatro respostas: tecnologia, o que ela entrega, onde roda e o maior problema.', en: 'How demanding the technology is. It is the average of four answers: technology, what it delivers, where it runs and the biggest problem.' },
+  gaugeSocHelp: { pt: 'Quanto o uso mexe com as pessoas. Não é dinheiro. É a média de cinco respostas: autoria, estereótipos, trabalho, repetir o resultado e aviso ao público.', en: 'How much the use affects people. It is not money. It is the average of five answers: authorship, stereotypes, work, repeating the result and telling the audience.' },
 
-  verdictTitle: { pt: 'Veredito por tópico',                   en: 'Verdict by topic' },
+  verdictTitle: { pt: 'O que observar em cada tema',                   en: 'What to watch in each topic' },
   actionLabel:  { pt: 'O que fazer',                           en: 'What to do' },
-  recTitle:     { pt: 'Recomendações para este perfil',        en: 'Recommendations for this profile' },
-  recEmpty:     { pt: 'Nenhum alerta adicional para este perfil.', en: 'No additional alerts for this profile.' },
-  mapTitle:     { pt: 'Autonomia e custo', en: 'Autonomy and cost' },
-  mapCases:     { pt: 'Estudos do corpus',                     en: 'Studies from the corpus' },
+  recTitle:     { pt: 'Recomendações para o seu caso',        en: 'Recommendations for your case' },
+  recEmpty:     { pt: 'Nada a acrescentar: siga o que está em cada tema acima.', en: 'Nothing to add: follow what is in each topic above.' },
+  mapTitle:     { pt: 'Quem decide e quanto cuidado pede', en: 'Who decides and how much care it calls for' },
+  mapCases:     { pt: 'Estudos de exemplo',                     en: 'Example studies' },
   mapYou:       { pt: 'Esta ficha', en: 'This sheet' },
   mapAxisX:     { pt: 'Autonomia da máquina',                  en: 'Machine autonomy' },
   mapAxisY:     { pt: 'Custo sociotécnico',                    en: 'Sociotechnical cost' },
-  mapLow:       { pt: 'baixa',                                 en: 'low' },
-  mapHigh:      { pt: 'alta',                                  en: 'high' },
+  mapLow:       { pt: 'baixo',                                 en: 'low' },
+  mapHigh:      { pt: 'alto',                                  en: 'high' },
+  mapLead:      { pt: 'Cada ponto é uma ficha. Mais à direita, a máquina decide mais. Mais acima, o uso pede mais cuidado.', en: 'Each dot is a sheet. Further right, the machine decides more. Higher up, the use calls for more care.' },
+  barsLead:     { pt: 'De 0 a 100. Quanto mais alta a barra, mais cuidado ou trabalho.', en: 'From 0 to 100. The taller the bar, the more care or work.' },
+  verdictLead:  { pt: 'Tranquilo: siga assim. Atenção: há algo a combinar ou anotar. Crítico: resolva antes de entregar.', en: 'Clear: carry on. Attention: there is something to agree or write down. Critical: settle it before delivering.' },
+  verdictStudy: { pt: 'Os conselhos abaixo falam com quem for usar a ferramenta do estudo em uma produção.', en: 'The advice below is for anyone who will use the study’s tool in a production.' },
+  actionsHelp:  { pt: '“Guardar” deixa a ficha em Minhas fichas, só neste navegador: nada é enviado. CSV e Excel são tabelas; para mostrar a alguém, prefira o PDF.', en: '“Save” keeps the sheet under My sheets, only in this browser: nothing is sent. CSV and Excel are tables; to show it to someone, prefer the PDF.' },
   compareTitle: { pt: 'Comparação com estudos reais',          en: 'Comparison with real studies' },
-  compareLead:  { pt: 'Estudos do corpus classificados com a mesma ficha, para servir de régua.', en: 'Studies from the corpus classified with the same sheet, to serve as a yardstick.' },
+  compareLead:  { pt: 'Três estudos científicos passaram pelas mesmas perguntas. Use-os como régua para saber se os seus números são altos ou baixos.', en: 'Three scientific studies went through the same questions. Use them as a yardstick to see whether your numbers are high or low.' },
   sheetTitle:   { pt: 'Ficha técnica completa',                en: 'Full spec sheet' },
-  sheetLead:    { pt: 'A classificação formal, no vocabulário da taxonomia.', en: 'The formal classification, in the taxonomy’s vocabulary.' },
-  copySheet:    { pt: 'Copiar ficha',                          en: 'Copy sheet' },
+  sheetLead:    { pt: 'Suas respostas com o nome acadêmico de cada campo, para usar em um trabalho ou comparar com outras fichas. Em cinza, o que você marcou.', en: 'Your answers with the academic name of each field, to use in a paper or compare with other sheets. In grey, what you ticked.' },
+  copySheet:    { pt: 'Copiar como texto',                          en: 'Copy as text' },
   copied:       { pt: 'Ficha copiada',                         en: 'Sheet copied' },
   copyFail:     { pt: 'Não foi possível copiar. Selecione o texto da ficha e copie manualmente.',
                   en: 'Could not copy. Select the sheet text and copy it manually.' },
@@ -1502,19 +1531,21 @@ const UI = {
   badgeLow:     { pt: 'Adoção de baixo custo',                 en: 'Low-cost adoption' },
   badgeMid:     { pt: 'Adoção com cuidados',                   en: 'Adoption with safeguards' },
   badgeHigh:    { pt: 'Adoção sensível',                       en: 'Sensitive adoption' },
-  badgeLowD:    { pt: 'O arranjo mantém a decisão criativa com as pessoas e deixa pouca exposição em aberto.',
-                  en: 'The setup keeps creative decisions with people and leaves little exposure open.' },
-  badgeMidD:    { pt: 'O arranjo funciona, mas há pontos que precisam de registro, combinado ou sinalização antes de escalar.',
-                  en: 'The setup works, but some points need documentation, agreement or disclosure before scaling.' },
-  badgeHighD:   { pt: 'O arranjo entrega decisões à máquina ou deixa frentes sensíveis em aberto. Trate os itens críticos antes de usar em produção.', en: 'The setup hands decisions to the machine or leaves sensitive fronts open. Address the critical items before production use.' },
+  badgeLowD:    { pt: 'As pessoas seguem decidindo e há pouco a resolver. “Custo”, aqui, é o cuidado que o uso pede, não dinheiro.',
+                  en: 'People keep deciding and there is little to settle. “Cost” here is the care the use calls for, not money.' },
+  badgeMidD:    { pt: 'Dá para usar, mas há pontos para anotar, combinar com a equipe ou avisar ao público antes de ampliar o uso.',
+                  en: 'You can use it, but some points need to be written down, agreed with the team or told to the audience before expanding the use.' },
+  badgeHighD:   { pt: 'A máquina decide demais ou há temas delicados sem solução. Resolva os itens marcados como “Crítico” antes de usar em um trabalho de verdade.', en: 'The machine decides too much or delicate topics are unsolved. Settle the items marked “Critical” before using it on real work.' },
+
+  badgeHow:     { pt: 'Há três resultados possíveis: baixo custo, com cuidados e sensível. Ele sai da autonomia da máquina e do custo sociotécnico, logo abaixo.', en: 'There are three possible results: low-cost, with safeguards and sensitive. It comes from machine autonomy and sociotechnical cost, just below.' },
 
   dimOp:        { pt: 'Dimensão operacional',                  en: 'Operational dimension' },
   dimTe:        { pt: 'Dimensão técnica',                      en: 'Technical dimension' },
   dimRi:        { pt: 'Dimensão de risco e ética',             en: 'Risk and ethics dimension' },
-  silenceHelp:  { pt: 'Silêncio não é risco baixo: é uma decisão ainda em aberto.',
-                  en: 'Silence is not low risk: it is a decision still left open.' },
-  silenceNone:  { pt: 'Todas as frentes de risco foram avaliadas.', en: 'Every risk front was assessed.' },
-  silenceOf:    { pt: '{n} de {total} frentes de risco sem avaliação.',            en: '{n} of {total} risk fronts left unassessed.' },
+  silenceHelp:  { pt: 'Isso não quer dizer risco baixo: quer dizer que ainda falta conversar.',
+                  en: 'That does not mean low risk: it means there is still a conversation to have.' },
+  silenceNone:  { pt: 'Nenhum tema de risco ficou sem resposta: autoria, estereótipos, trabalho e aviso ao público.', en: 'No risk topic was left without an answer: authorship, stereotypes, work and telling the audience.' },
+  silenceOf:    { pt: 'Temas de risco que ninguém tratou ({n} de {total}): {list}.', en: 'Risk topics nobody has addressed ({n} of {total}): {list}.' },
   footerNote:   { pt: 'Versão preliminar, para uso em pesquisa e em produção.', en: 'Preliminary version, for research and production use.' },
   footerAuthor: { pt: 'Pesquisador: Guilherme de Queiroz Lima Roth', en: 'Researcher: Guilherme de Queiroz Lima Roth' },
   footerCredit: { pt: 'Pesquisa de mestrado · PPGInf / UFPR',  en: 'Master’s research · PPGInf / UFPR' },
@@ -1522,7 +1553,7 @@ const UI = {
   openCase:     { pt: 'Abrir esta ficha',                      en: 'Open this sheet' },
   formTitle:    { pt: 'Classificar projeto',                   en: 'Classify a project' },
   formTitleStudy: { pt: 'Classificar estudo',                  en: 'Classify a study' },
-  otherLabel:   { pt: 'Outro modelo ou ferramenta',            en: 'Another model or tool' },
+  otherLabel:   { pt: 'Outro modelo ou ferramenta que cria o material', en: 'Another model or tool that creates the material' },
   mainLabel:    { pt: 'Problema principal',                    en: 'Main problem' },
   secondLabel:  { pt: 'Problema secundário (opcional)',        en: 'Secondary problem (optional)' },
   noSecond:     { pt: 'Nenhum',                                en: 'None' },
@@ -1530,9 +1561,9 @@ const UI = {
   no:           { pt: 'Não',                                    en: 'No' },
   subjectQ:        { pt: 'O que você está classificando?',         en: 'What are you classifying?' },
   subjectProject:  { pt: 'Um projeto meu',                         en: 'A project of mine' },
-  subjectProjectD: { pt: 'Filme, série, clipe, peça publicitária ou animação.', en: 'Film, series, music video, ad or animation.' },
+  subjectProjectD: { pt: 'Filme, série, clipe, publicidade ou animação, ou uma ferramenta de IA que você usa neles.', en: 'Film, series, music video, ad or animation, or an AI tool you use in them.' },
   subjectStudy:    { pt: 'Um estudo (artigo)',                     en: 'A study (paper)' },
-  subjectStudyD:   { pt: 'Responda pelo que o artigo relata. O que ele não diz fica como não discutido.', en: 'Answer from what the paper reports. What it does not say counts as not discussed.' },
+  subjectStudyD:   { pt: 'Um texto científico sobre IA no audiovisual. Tenha o artigo à mão e responda só pelo que ele diz.', en: 'A scientific text about AI in audiovisual work. Keep the paper at hand and answer only from what it says.' },
   csvSheet:     { pt: 'Baixar em CSV',                         en: 'Download as CSV' },
   xlsxSheet:    { pt: 'Baixar em Excel',                       en: 'Download as Excel' },
   getOne:       { pt: 'Baixar',                                en: 'Download' },
@@ -1540,14 +1571,16 @@ const UI = {
   colCreated:   { pt: 'Criada em',                             en: 'Created on' },
   colChanged:   { pt: 'Alterada em',                           en: 'Changed on' },
   componentsLabel: { pt: 'Outros componentes', en: 'Other components' },
-  componentsPh: { pt: 'Ex.: ControlNet, CLIP, Blender',        en: 'e.g. ControlNet, CLIP, Blender' },
+  componentsField: { pt: 'Outros componentes: programas que ajudam, mas não criam o material', en: 'Other components: programs that help but do not create the material' },
+  componentsPh: { pt: 'Ex.: Blender, ControlNet, CLIP',        en: 'e.g. Blender, ControlNet, CLIP' },
   restartConfirm:{ pt: 'Apagar as respostas e começar de novo?', en: 'Clear the answers and start over?' },
+  newConfirm:   { pt: 'Você tem respostas que ainda não guardou. Começar uma nova classificação apaga essas respostas.', en: 'You have answers you have not saved yet. Starting a new classification deletes them.' },
   adoptConfirm: { pt: 'Isto substitui as respostas que você tinha em andamento. Continuar?', en: 'This replaces the answers you had in progress. Continue?' },
   histFail:     { pt: 'O navegador não permitiu guardar a ficha.', en: 'The browser did not allow saving the sheet.' },
 
   navHistory:   { pt: 'Minhas fichas',                         en: 'My sheets' },
   histTitle:    { pt: 'Minhas fichas', en: 'My sheets' },
-  histLead:     { pt: 'Ficam guardadas só neste navegador. Se você limpar os dados do site, a lista some: baixe uma cópia para garantir.', en: 'They are kept only in this browser. Clearing the site’s data deletes the list, so download a copy to be safe.' },
+  histLead:     { pt: 'Ficam guardadas só neste navegador. Se você limpar os dados do site ou trocar de computador, a lista não vai junto: baixe uma cópia para garantir. Os números vão de 0 a 100, e quanto maior, mais cuidado o uso pede.', en: 'They are kept only in this browser. If you clear the site’s data or change computers, the list does not come along, so download a copy to be safe. Numbers go from 0 to 100, and the higher, the more care the use calls for.' },
   histEmpty:    { pt: 'Nenhuma ficha guardada ainda. No fim da classificação, use “Guardar neste navegador”.', en: 'No sheet saved yet. When you finish classifying, use “Save in this browser”.' },
   histSave:     { pt: 'Guardar neste navegador', en: 'Save in this browser' },
   histUpdate:   { pt: 'Salvar alterações',                     en: 'Save changes' },
@@ -1572,14 +1605,14 @@ const UI = {
   cancel:       { pt: 'Cancelar',                              en: 'Cancel' },
   close:        { pt: 'Fechar',                                en: 'Close' },
 
-  radarTitle:   { pt: 'Perfil de atenção',                     en: 'Attention profile' },
-  radarLead:    { pt: 'Quanto mais longe do centro, maior o cuidado exigido.', en: 'The farther from the centre, the more care it demands.' },
-  barsTitle:    { pt: 'Os três índices', en: 'The three scores' },
-  pipeTitle:    { pt: 'Onde a IA entra no pipeline',           en: 'Where AI enters the pipeline' },
-  pipeOn:       { pt: 'Em uso',                                en: 'In use' },
-  pipeOff:      { pt: 'Fora',                                  en: 'Off' },
-  facetTitle:   { pt: 'Leitura por faceta',                    en: 'Reading by facet' },
-  facetLead:    { pt: 'Cada resposta convertida em 0 a 100. Não é nota de qualidade: é quanto o campo puxa os índices para cima.', en: 'Each answer converted to 0 to 100. It is not a quality grade: it is how much the field pulls the scores up.' },
+  radarTitle:   { pt: 'Onde está o cuidado',                     en: 'Where the care is needed' },
+  radarLead:    { pt: 'Ponto perto do centro: tranquilo. No meio: atenção. Na borda: crítico. Cada tema é explicado mais abaixo.', en: 'A point near the centre: clear. Halfway: attention. At the edge: critical. Each topic is explained further down.' },
+  barsTitle:    { pt: 'Os três números, lado a lado', en: 'The three numbers, side by side' },
+  pipeTitle:    { pt: 'Em que etapas a IA é usada',           en: 'In which stages AI is used' },
+  pipeOn:       { pt: 'Usa IA',                                en: 'Uses AI' },
+  pipeOff:      { pt: 'Não usa',                                  en: 'Does not' },
+  facetTitle:   { pt: 'De onde vêm os números',                    en: 'Where the numbers come from' },
+  facetLead:    { pt: 'Cada resposta vale de 0 a 100, e os três números são a média delas. Quanto maior a barra, mais cuidado ou trabalho aquela resposta traz.', en: 'Each answer is worth 0 to 100, and the three numbers are their average. The longer the bar, the more care or work that answer brings.' },
 };
 
 /* --- Passos do protocolo (espelham a rubrica da taxonomia) ------------- */
@@ -1587,7 +1620,7 @@ const STEPS = [
   { n: 1, label: { pt: 'Momento',    en: 'Stage' } },
   { n: 2, label: { pt: 'Decisão',    en: 'Decision' } },
   { n: 3, label: { pt: 'Ferramenta', en: 'Tool' } },
-  { n: 4, label: { pt: 'Custos',     en: 'Costs' } },
+  { n: 4, label: { pt: 'Efeitos',    en: 'Effects' } },
   { n: 5, label: { pt: 'Ficha',      en: 'Sheet' } }
 ];
 
@@ -1601,26 +1634,26 @@ const HOW_STEPS = [
   {
     n: '2', icon: 'steering',
     title: { pt: 'Quem decide', en: 'Who decides' },
-    body:  { pt: 'O grau de autonomia da ferramenta, a resposta que mais muda o resultado.',
-             en: 'The tool’s degree of autonomy, the answer that changes the result the most.' }
+    body:  { pt: 'Você diz se a ferramenta só ajuda, cria junto ou decide sozinha. É o que mais muda o resultado.',
+             en: 'You say whether the tool only helps, creates with you or decides alone. It changes the result the most.' }
   },
   {
     n: '3', icon: 'chip',
     title: { pt: 'O que a ferramenta exige', en: 'What the tool demands' },
-    body:  { pt: 'Tecnologia, modelo, tipo de saída, onde processa e o gargalo que mais atrapalha.',
-             en: 'Technology, model, output type, where it processes and the bottleneck that hurts the most.' }
+    body:  { pt: 'Que tecnologia ela usa, o que ela entrega, onde roda e o que mais atrapalha.',
+             en: 'Which technology it uses, what it delivers, where it runs and what gets in the way the most.' }
   },
   {
     n: '4', icon: 'balance',
-    title: { pt: 'O que isso custa', en: 'What that costs' },
-    body:  { pt: 'Autoria, viés, trabalho da equipe, repetição do processo e aviso ao público.',
-             en: 'Authorship, bias, the team’s work, repeatability and telling the audience.' }
+    title: { pt: 'Quem isso afeta', en: 'Who it affects' },
+    body:  { pt: 'Autoria, estereótipos, trabalho da equipe, chance de repetir o processo e aviso ao público.',
+             en: 'Authorship, stereotypes, the team’s work, the chance to repeat the process and telling the audience.' }
   },
   {
     n: '5', icon: 'doc',
     title: { pt: 'Ler a ficha', en: 'Read the sheet' },
-    body:  { pt: 'O perfil operacional, técnico e de risco, e o que fazer sobre cada ponto.',
-             en: 'The operational, technical and risk profile, and what to do about each point.' }
+    body:  { pt: 'Três números, os temas que pedem cuidado e o que fazer sobre cada um.',
+             en: 'Three scores, the topics that call for care and what to do about each one.' }
   }
 ];
 
@@ -1632,16 +1665,16 @@ const DIMS = {
 
 const ABOUT = {
   lead: {
-    pt: 'Esta ferramenta aplica a TIGA, uma taxonomia multidimensional para classificar o uso de inteligência artificial generativa em filme, série, clipe, publicidade e animação linear.',
-    en: 'This tool applies TIGA, a multidimensional taxonomy for classifying the use of generative AI in film, series, music videos, advertising and linear animation.'
+    pt: 'Esta ferramenta aplica a TIGA, uma taxonomia para classificar o uso de IA generativa em filme, série, clipe, publicidade e animação: obras que o público assiste sem interagir.',
+    en: 'This tool applies TIGA, a taxonomy for classifying the use of generative AI in film, series, music videos, advertising and animation: works the audience watches without interacting.'
   },
   p1: {
-    pt: 'Os campos são sempre os mesmos (etapa, autonomia, técnica e risco), para que projetos, estudos e ferramentas possam ser comparados lado a lado. A ficha não dá nota à qualidade da peça: ela aponta quanto cuidado o arranjo exige com autoria, trabalho, reprodutibilidade e sinalização ao público.',
-    en: 'The fields are always the same (stage, autonomy, technique and risk), so that projects, studies and tools can be compared side by side. The sheet does not grade the quality of the piece: it shows how much care the setup demands around authorship, labour, reproducibility and disclosure to the audience.'
+    pt: 'As perguntas são sempre as mesmas, para que projetos, estudos e ferramentas possam ser comparados lado a lado. A ficha não dá nota à qualidade da peça: ela mostra quanto cuidado aquele uso de IA pede com autoria, trabalho das pessoas, chance de repetir o resultado e aviso ao público.',
+    en: 'The questions are always the same, so that projects, studies and tools can be compared side by side. The sheet does not grade the quality of the piece: it shows how much care that use of AI calls for around authorship, people’s work, the chance to repeat the result and telling the audience.'
   },
   p2: {
-    pt: 'Esta é uma versão preliminar, em desenvolvimento no mestrado em Informática da Universidade Federal do Paraná (PPGInf/UFPR). A rubrica usada aqui, a v2, ainda não foi validada: use a ficha como apoio à decisão, não como laudo.',
-    en: 'This is a preliminary version, under development in the Master’s in Computer Science at the Federal University of Paraná (PPGInf/UFPR). The rubric used here, v2, has not been validated yet: use the sheet as decision support, not as a definitive report.'
+    pt: 'Esta é uma versão preliminar, em desenvolvimento no mestrado em Informática da Universidade Federal do Paraná (PPGInf/UFPR). As regras usadas aqui (rubrica v2) ainda não foram validadas: use a ficha para apoiar uma decisão, não como prova ou parecer final.',
+    en: 'This is a preliminary version, under development in the Master’s in Computer Science at the Federal University of Paraná (PPGInf/UFPR). The rules used here (rubric v2) have not been validated yet: use the sheet to support a decision, not as proof or a final opinion.'
   },
   author: {
     pt: 'Pesquisa de Guilherme de Queiroz Lima Roth. Orientação de Natasha Malveira Costa Valentim. Coorientação de Rafael de Andrade de Pereira.',
@@ -1657,8 +1690,8 @@ const ABOUT = {
 const BUILT = {
   total: 60,
   lead: {
-    pt: 'Do levantamento de 60 estudos científicos até a rubrica usada aqui: um resumo da dissertação de mestrado que deu origem à ferramenta.',
-    en: 'From a survey of 60 scientific studies to the rubric used here: a summary of the master’s dissertation behind this tool.'
+    pt: 'De onde vieram as perguntas desta ferramenta: um resumo da dissertação de mestrado, do levantamento de 60 estudos científicos até as regras usadas aqui. Você não precisa ler isto para usar a ficha.',
+    en: 'Where this tool’s questions came from: a summary of the master’s dissertation, from the survey of 60 scientific studies to the rules used here. You do not need to read this to use the sheet.'
   },
   nav: [
     { id: 'levantamento', label: { pt: 'Levantamento', en: 'Survey' } },
@@ -1694,8 +1727,8 @@ const BUILT = {
         v: { pt: 'Jogos e outras mídias interativas, usos biomédicos e forenses, textos incompletos ou repetidos e artigos que só revisam a literatura.',
              en: 'Games and other interactive media, biomedical and forensic uses, incomplete or duplicate texts and papers that only review the literature.' } },
       { k: { pt: 'Quem avaliou', en: 'Who assessed' },
-        v: { pt: 'Quatro pesquisadores, cada um por conta própria, nas duas etapas de leitura. A concordância foi substancial nas duas (kappa de 0,730 e 0,645).',
-             en: 'Four researchers, each on their own, in both reading stages. Agreement was substantial in both (kappa of 0.730 and 0.645).' } },
+        v: { pt: 'Quatro pesquisadores, cada um por conta própria, nas duas etapas de leitura. Eles concordaram bastante nas duas: kappa de 0,730 e 0,645, em uma medida em que 1 é concordância total.',
+             en: 'Four researchers, each on their own, in both reading stages. They agreed substantially in both: kappa of 0.730 and 0.645, on a measure where 1 is total agreement.' } },
       { k: { pt: 'O que se perguntou', en: 'What was asked' },
         v: { pt: '17 perguntas a cada estudo: o que ele gera, com que tecnologia, como a pessoa interage, que problemas e que riscos relata.',
              en: '17 questions to each study: what it generates, with which technology, how people interact, which problems and risks it reports.' } }
@@ -1711,8 +1744,8 @@ const BUILT = {
       { n: 29, label: { pt: 'não dizem se querem que o público perceba o uso de IA', en: 'do not say whether they want the audience to notice the use of AI' } }
     ],
     note: {
-      pt: 'Cada barra mostra quantos dos 60 estudos deram aquela resposta. Um estudo pode ter mais de uma resposta ou nenhuma, por isso a soma nem sempre é 60.',
-      en: 'Each bar shows how many of the 60 studies gave that answer. A study may have more than one answer or none, so the sum is not always 60.'
+      pt: 'Cada barra mostra quantos dos 60 estudos deram aquela resposta. Um estudo pode ter mais de uma resposta ou nenhuma, por isso a soma nem sempre é 60. As barras cinza juntam respostas variadas ou estudos que não informam.',
+      en: 'Each bar shows how many of the 60 studies gave that answer. A study may have more than one answer or none, so the sum is not always 60. Grey bars group miscellaneous answers or studies that do not say.'
     },
     // rest: resposta residual ou ausência de informação, em cor neutra.
     groups: [
@@ -1811,24 +1844,24 @@ const BUILT = {
   structure: {
     title: { pt: 'Dos resultados à taxonomia', en: 'From results to taxonomy' },
     body: {
-      pt: 'A TIGA seguiu o método de Nickerson e colegas (2013) para criar taxonomias: parte dos dados e melhora a estrutura em ciclos.',
-      en: 'TIGA followed the method by Nickerson and colleagues (2013) for creating taxonomies: it starts from the data and improves the structure in cycles.'
+      pt: 'A TIGA seguiu um método conhecido para criar taxonomias, o de Nickerson e colegas (2013): começar pelos dados e melhorar a estrutura aos poucos, em rodadas.',
+      en: 'TIGA followed a well-known method for creating taxonomies, by Nickerson and colleagues (2013): start from the data and improve the structure little by little, in rounds.'
     },
     steps: [
       { title: { pt: 'Definir o foco', en: 'Set the focus' },
-        body: { pt: 'Tudo na taxonomia precisa dizer algo sobre como a IA generativa se integra à produção audiovisual não interativa.',
-                en: 'Everything in the taxonomy must say something about how generative AI is integrated into non-interactive audiovisual production.' } },
+        body: { pt: 'Cada campo precisa dizer algo sobre como a IA generativa entra na produção de obras que o público só assiste, sem interagir.',
+                en: 'Each field must say something about how generative AI enters the production of works the audience only watches, without interacting.' } },
       { title: { pt: 'Agrupar as respostas', en: 'Group the answers' },
-        body: { pt: 'Das 17 perguntas, 15 tratam dessa integração e deram origem às facetas. As outras duas descrevem o próprio artigo e ficaram de fora.',
-                en: 'Of the 17 questions, 15 deal with that integration and gave rise to the facets. The other two describe the paper itself and were left out.' } },
+        body: { pt: 'Das 17 perguntas, 15 tratam disso e viraram as facetas, que são os campos da ficha. As outras duas descrevem o próprio artigo e ficaram de fora.',
+                en: 'Of the 17 questions, 15 deal with that and became the facets, which are the fields of the sheet. The other two describe the paper itself and were left out.' } },
       { title: { pt: 'Testar em estudos reais', en: 'Test on real studies' },
         body: { pt: 'Três estudos do levantamento foram classificados. Isso trouxe três ajustes: saída em texto, mais de uma resposta por faceta e “não reportado” separado de risco baixo.',
                 en: 'Three studies from the survey were classified. That led to three adjustments: text as an output, more than one answer per facet and “not reported” kept apart from low risk.' } },
       { title: { pt: 'Saber quando parar', en: 'Know when to stop' },
-        body: { pt: 'O ciclo termina quando a taxonomia é concisa, robusta, abrangente, extensível e explicativa.',
-                en: 'The cycle ends when the taxonomy is concise, robust, comprehensive, extensible and explanatory.' } }
+        body: { pt: 'As rodadas terminam quando a taxonomia é curta, separa bem os casos, cobre todos eles, aceita campos novos e ajuda a entender cada um.',
+                en: 'The rounds end when the taxonomy is short, tells cases apart well, covers all of them, accepts new fields and helps to understand each one.' } }
     ],
-    outcome: { pt: 'O resultado: 3 dimensões e 13 facetas', en: 'The outcome: 3 dimensions and 13 facets' }
+    outcome: { pt: 'O resultado: 3 dimensões (grupos) e 13 facetas (campos da ficha)', en: 'The outcome: 3 dimensions (groups) and 13 facets (fields of the sheet)' }
   },
 
   paper: {
@@ -1846,12 +1879,12 @@ const BUILT = {
   trial: {
     title: { pt: 'Experimento 1: duas pessoas chegam à mesma ficha?', en: 'Experiment 1: do two people reach the same sheet?' },
     body: {
-      pt: 'Dois avaliadores da equipe de pesquisa classificaram, cada um por conta própria, os mesmos três artigos (ReelFramer, GPT4Motion e SadTalker). Com 13 facetas por artigo, foram 39 pares de respostas para comparar.',
-      en: 'Two raters from the research team classified the same three papers (ReelFramer, GPT4Motion and SadTalker), each on their own. With 13 facets per paper, there were 39 pairs of answers to compare.'
+      pt: 'Dois avaliadores da equipe de pesquisa classificaram, cada um por conta própria, os mesmos três artigos sobre ferramentas de IA para vídeo (ReelFramer, GPT4Motion e SadTalker). Com 13 facetas por artigo, foram 39 pares de respostas para comparar.',
+      en: 'Two raters from the research team classified the same three papers on AI video tools (ReelFramer, GPT4Motion and SadTalker), each on their own. With 13 facets per paper, there were 39 pairs of answers to compare.'
     },
     stats: [
       { n: { pt: '30 de 39', en: '30 of 39' }, label: { pt: 'respostas iguais (76,9%)', en: 'identical answers (76.9%)' } },
-      { n: { pt: '0,60', en: '0.60' }, label: { pt: 'de kappa, concordância que desconta o acaso. A meta era 0,61', en: 'kappa, agreement corrected for chance. The target was 0.61' } },
+      { n: { pt: '0,60', en: '0.60' }, label: { pt: 'de kappa, concordância que desconta o acaso. A meta era 0,61: faltou pouco', en: 'kappa, agreement corrected for chance. The target was 0.61: it fell just short' } },
       { n: { pt: '3 de 3', en: '3 of 3' }, label: { pt: 'vereditos gerais iguais', en: 'identical overall verdicts' } },
       { n: { pt: '15 de 18', en: '15 of 18' }, label: { pt: 'vereditos por tópico iguais', en: 'identical topic verdicts' } }
     ],
@@ -1862,7 +1895,7 @@ const BUILT = {
       pt: 'Foi um piloto, com três artigos e avaliadores da própria equipe: os números são indicativos.',
       en: 'It was a pilot, with three papers and raters from the team itself: the figures are indicative.'
     },
-    changesTitle: { pt: 'O que mudou na rubrica v2, usada nesta ferramenta', en: 'What changed in rubric v2, used in this tool' },
+    changesTitle: { pt: 'O que mudou nas regras (rubrica v2, usada nesta ferramenta)', en: 'What changed in the rules (rubric v2, used in this tool)' },
     changesBody: { pt: 'As seis facetas em que os avaliadores divergiram foram reescritas.', en: 'The six facets on which the raters disagreed were rewritten.' },
     before: { pt: 'Antes', en: 'Before' },
     after: { pt: 'Agora', en: 'Now' },
@@ -1924,14 +1957,14 @@ const FACETS = [
                 en: 'In studies, by the task the study itself says it replaces or supports, ticking every declared one. If the study only gives generic applications, by the phase in which the generated output enters the pipeline. Accepts more than one value.' },
     options: [
       { id: 'pre',  label: { pt: 'Pré-produção', en: 'Pre-production' },
-        desc: { pt: 'Roteiro, concept art, storyboard, animatic, pesquisa visual.',
-                en: 'Script, concept art, storyboard, animatic, visual research.' }, icon: 'pencil' },
+        desc: { pt: 'Antes de filmar ou animar: roteiro, desenhos do visual (concept art), storyboard, animatic, pesquisa de imagens.',
+                en: 'Before shooting or animating: script, drawings of the look (concept art), storyboard, animatic, image research.' }, icon: 'pencil' },
       { id: 'prod', label: { pt: 'Produção', en: 'Production' },
-        desc: { pt: 'Filmagem, captação, iluminação e criação do movimento dos personagens.',
-                en: 'Shooting, capture, lighting and creating character movement.' }, icon: 'camera' },
+        desc: { pt: 'Durante a filmagem ou a animação: gravação de imagem e som, iluminação, movimento dos personagens.',
+                en: 'During shooting or animation: recording picture and sound, lighting, character movement.' }, icon: 'camera' },
       { id: 'post', label: { pt: 'Pós-produção', en: 'Post-production' },
-        desc: { pt: 'Montagem, efeitos visuais, cor, som, dublagem (inclusive o ajuste da boca à nova fala), finalização.',
-                en: 'Editing, VFX, colour, sound, dubbing (including matching lips to the new line), finishing.' }, icon: 'layers' }
+        desc: { pt: 'Depois de filmar ou animar: montagem, efeitos visuais, cor, som, dublagem (inclusive o ajuste da boca à nova fala), finalização.',
+                en: 'After shooting or animating: editing, VFX, colour, sound, dubbing (including matching lips to the new line), finishing.' }, icon: 'layers' }
     ]
   },
 
@@ -1940,23 +1973,23 @@ const FACETS = [
     icon: 'steering', pivotal: true,
     question: { pt: 'Quando a ferramenta entrega um resultado, quem dá a palavra final?',
                 en: 'When the tool delivers a result, who has the final say?' },
-    hint:     { pt: 'Esta é a pergunta que mais muda o seu resultado. Pense no dia a dia, não no caso excepcional.',
-                en: 'This is the question that changes your result the most. Think about everyday use, not the exception.' },
+    hint:     { pt: 'É a resposta que mais muda o resultado. Pense no uso do dia a dia, não na exceção.',
+                en: 'This answer changes the result the most. Think about everyday use, not the exception.' },
     formalName: { pt: 'Grau de autonomia', en: 'Degree of autonomy' },
     help:     { pt: 'Atribuída pelo locus da decisão criativa final. Assistente: tarefa discreta e verificável, decisão integralmente humana. Colaboradora: humano e máquina alternam contribuições, com a palavra final do humano. Geradora autônoma: artefato completo com intervenção humana mínima, em que o sistema planeja, gera e autoavalia.',
                 en: 'Assigned by the locus of the final creative decision. Assistant: discrete, verifiable task, decision entirely human. Collaborator: human and machine alternate contributions, human has the last word. Autonomous generator: complete artifact with minimal human intervention, the system plans, generates and self-evaluates.' },
     options: [
-      { id: 'assistant', label: { pt: 'Assistente', en: 'Assistant' },
-        desc: { pt: 'Ela executa uma tarefa específica e eu confiro. Aumentar resolução, tirar um objeto da cena, limpar ruído de áudio, recortar um personagem do fundo.',
-                en: 'It performs a specific task and I check it. Upscaling, removing an object from a shot, cleaning audio noise, cutting a character out of the background.' },
+      { id: 'assistant', label: { pt: 'Eu: ela só executa uma tarefa', en: 'Me: it only performs a task' },
+        desc: { pt: 'O pedido é bem definido e eu confiro se ficou certo. Ex.: aumentar resolução, tirar um objeto da cena, limpar ruído do áudio, recortar um personagem do fundo.',
+                en: 'The request is well defined and I check it came out right. E.g. upscaling, removing an object from a shot, cleaning audio noise, cutting a character out of the background.' },
         formal: { pt: 'Assistente', en: 'Assistant' }, icon: 'wrench', score: 20 },
-      { id: 'collaborator', label: { pt: 'Colaboradora', en: 'Collaborator' },
-        desc: { pt: 'Eu e ela vamos e voltamos até chegar no resultado. Escrever o roteiro a quatro mãos, gerar concept art, montar o storyboard a partir de descrições.',
-                en: 'The tool and I go back and forth until we get there. Co-writing the script, generating concept art, building the storyboard from descriptions.' },
+      { id: 'collaborator', label: { pt: 'Eu: mas ela cria junto comigo', en: 'Me: but it creates with me' },
+        desc: { pt: 'Ela propõe, eu ajusto, ela refaz, e eu aprovo no fim. Ex.: escrever o roteiro em conversa com ela, gerar versões de um personagem até acertar, montar o storyboard a partir de descrições.',
+                en: 'It proposes, I adjust, it redoes, and I approve in the end. E.g. writing the script in conversation with it, generating versions of a character until it is right, building the storyboard from descriptions.' },
         formal: { pt: 'Colaboradora', en: 'Collaborator' }, icon: 'handshake', score: 55 },
-      { id: 'autonomous', label: { pt: 'Geradora autônoma', en: 'Autonomous generator' },
-        desc: { pt: 'Eu dou o comando e ela entrega a peça quase pronta, escolhendo sozinha entre as próprias opções.',
-                en: 'I give the command and it delivers a near-finished piece, picking among its own options by itself.' },
+      { id: 'autonomous', label: { pt: 'Ela: decide quase tudo sozinha', en: 'The tool: it decides almost everything' },
+        desc: { pt: 'Eu dou o comando e ela planeja, gera, escolhe entre as próprias opções e entrega a peça quase pronta. Ex.: uma história curta entra e uma animação completa sai.',
+                en: 'I give the command and it plans, generates, picks among its own options and delivers a near-finished piece. E.g. a short story goes in and a full animation comes out.' },
         formal: { pt: 'Geradora autônoma', en: 'Autonomous generator' }, icon: 'robot', score: 95 }
     ]
   },
@@ -1973,20 +2006,20 @@ const FACETS = [
                 en: 'Assigned by the primary form of user input. Accepts more than one value.' },
     options: [
       { id: 'prompt', label: { pt: 'Escrevendo o que quero', en: 'Typing what I want' },
-        desc: { pt: 'Você descreve em texto e ela produz. É o famoso prompt.',
-                en: 'You describe it in text and it produces. The well-known prompt.' },
+        desc: { pt: 'Você descreve em texto e ela produz, como numa conversa. Esse texto se chama prompt.',
+                en: 'You describe it in text and it produces, as in a chat. That text is called a prompt.' },
         formal: { pt: 'Prompt textual', en: 'Textual prompt' }, icon: 'text' },
       { id: 'gui', label: { pt: 'Por botões e menus', en: 'Through buttons and menus' },
-        desc: { pt: 'Uma interface com controles, sliders e painéis, como um software de edição.',
-                en: 'An interface with controls, sliders and panels, like editing software.' },
+        desc: { pt: 'Uma tela com botões, controles de arrastar e painéis, como um programa de edição.',
+                en: 'A screen with buttons, drag controls and panels, like editing software.' },
         formal: { pt: 'Interface gráfica (GUI)', en: 'Graphical interface (GUI)' }, icon: 'sliders' },
       { id: 'multimodal', label: { pt: 'Misturando texto, imagem e som', en: 'Mixing text, image and sound' },
-        desc: { pt: 'Você entrega uma referência visual, um áudio ou um vídeo junto com a instrução.',
-                en: 'You hand over a visual reference, an audio or a video along with the instruction.' },
+        desc: { pt: 'Você entrega uma foto, um áudio ou um vídeo de referência junto com a instrução.',
+                en: 'You hand over a reference photo, audio or video along with the instruction.' },
         formal: { pt: 'Multimodal', en: 'Multimodal' }, icon: 'multi' },
-      { id: 'api', label: { pt: 'Por código ou integração', en: 'Through code or integration' },
-        desc: { pt: 'A ferramenta é chamada por um script ou embutida em outro sistema.',
-                en: 'The tool is called by a script or embedded in another system.' },
+      { id: 'api', label: { pt: 'Por programação', en: 'Through programming' },
+        desc: { pt: 'Alguém escreveu um código que aciona a ferramenta (API), ou ela funciona dentro de outro sistema, sem ninguém clicar nela.',
+                en: 'Someone wrote code that triggers the tool (API), or it runs inside another system, with nobody clicking on it.' },
         formal: { pt: 'Programática (API/SDK)', en: 'Programmatic (API/SDK)' }, icon: 'code' }
     ]
   },
@@ -1996,31 +2029,31 @@ const FACETS = [
     icon: 'chip',
     question: { pt: 'Que tipo de tecnologia está por trás?',
                 en: 'What kind of technology is behind it?' },
-    hint:     { pt: 'Se não souber, marque a última opção.',
-                en: 'If you don’t know, tick the last option.' },
+    hint:     { pt: 'Guie-se pelos exemplos. Se nenhum ajudar, marque “Não sei dizer”: é uma resposta válida.',
+                en: 'Go by the examples. If none helps, tick “I don’t know”: it is a valid answer.' },
     formalName: { pt: 'Família arquitetural', en: 'Architectural family' },
     help:     { pt: 'Atribuída pela arquitetura declarada. Classificar como híbrido quando duas ou mais famílias operam de forma integrada.',
                 en: 'Assigned by the declared architecture. Classify as hybrid when two or more families operate in an integrated way.' },
     options: [
       { id: 'diffusion', label: { pt: 'Geração de imagem e vídeo', en: 'Image and video generation' },
-        desc: { pt: 'Ferramentas que partem de um chuvisco, como o de TV fora do ar, e vão limpando até formar a cena.',
-                en: 'Tools that build the image out of static noise and clean it up until the scene appears.' },
+        desc: { pt: 'Parte de um chuvisco, como o de TV fora do ar, e vai limpando até formar a cena. Ex.: Stable Diffusion, Midjourney.',
+                en: 'It starts from static, like an off-air TV, and cleans it up until the scene appears. E.g. Stable Diffusion, Midjourney.' },
         formal: { pt: 'Modelos de difusão', en: 'Diffusion models' }, icon: 'grain', score: 70 },
-      { id: 'transformer', label: { pt: 'Modelo de linguagem', en: 'Language model' },
-        desc: { pt: 'Ferramentas de texto e planejamento, do tipo que conversa e escreve.',
-                en: 'Text and planning tools, the conversational, writing kind.' },
+      { id: 'transformer', label: { pt: 'Conversa e escrita', en: 'Chat and writing' },
+        desc: { pt: 'Modelo de linguagem: conversa, escreve e planeja em texto. Ex.: ChatGPT.',
+                en: 'A language model: it chats, writes and plans in text. E.g. ChatGPT.' },
         formal: { pt: 'Transformers / LLMs', en: 'Transformers / LLMs' }, icon: 'text', score: 60 },
-      { id: 'hybrid', label: { pt: 'As duas coisas juntas', en: 'Both together' },
-        desc: { pt: 'Um modelo de linguagem planeja a cena e outro modelo desenha. É o arranjo mais comum em agentes.',
-                en: 'A language model plans the scene and another model renders it. The usual arrangement in agents.' },
+      { id: 'hybrid', label: { pt: 'Duas ou mais trabalhando juntas', en: 'Two or more working together' },
+        desc: { pt: 'Tecnologias diferentes no mesmo sistema. Ex.: uma planeja a cena em texto e outra desenha, como fazem os agentes.',
+                en: 'Different technologies in the same system. E.g. one plans the scene in text and another draws it, as agents do.' },
         formal: { pt: 'Modelos híbridos', en: 'Hybrid models' }, icon: 'merge', score: 80 },
       { id: 'gan', label: { pt: 'Rede adversarial (GAN)', en: 'Adversarial network (GAN)' },
-        desc: { pt: 'Geração mais antiga, ainda usada em rosto, voz e efeitos pontuais.',
-                en: 'Older generation, still used for faces, voice and targeted effects.' },
+        desc: { pt: 'Tecnologia mais antiga, ainda usada em rosto, voz e efeitos pontuais. Marque só se a ferramenta informar que usa GAN.',
+                en: 'An older technology, still used for faces, voice and targeted effects. Tick it only if the tool says it uses a GAN.' },
         formal: { pt: 'GANs', en: 'GANs' }, icon: 'swap', score: 65 },
       { id: 'other', label: { pt: 'Outra tecnologia', en: 'Another technology' },
-        desc: { pt: 'Autoencoders, redes recorrentes ou algo fora dessas famílias.',
-                en: 'Autoencoders, recurrent networks or something outside these families.' },
+        desc: { pt: 'Você sabe qual é e ela não está nesta lista. Ex.: autoencoders, redes recorrentes.',
+                en: 'You know which one it is and it is not on this list. E.g. autoencoders, recurrent networks.' },
         formal: { pt: 'Autoencoders / redes recorrentes / outra', en: 'Autoencoders / recurrent networks / other' }, icon: 'dots', score: 50 },
       { id: 'unknown', label: { pt: 'Não sei dizer', en: 'I don’t know' },
         desc: { pt: 'Você usa a ferramenta pronta e nunca precisou saber o que roda por dentro.',
@@ -2034,31 +2067,31 @@ const FACETS = [
     icon: 'box', allowOther: true,
     question: { pt: 'Qual ferramenta ou modelo você usa?',
                 en: 'Which tool or model do you use?' },
-    hint:     { pt: 'Marque só os modelos que geram o material. Versões contam como a mesma família (SDXL é Stable Diffusion). Apoios como CLIP, ControlNet ou Blender vão em outros componentes.',
-                en: 'Tick only the models that generate the material. Versions count as the same family (SDXL is Stable Diffusion). Helpers such as CLIP, ControlNet or Blender go under other components.' },
+    hint:     { pt: 'Marque só o que cria o material. A versão não importa. Programas que apenas ajudam vão no último campo.',
+                en: 'Tick only what creates the material. The version does not matter. Programs that only help go in the last field.' },
     formalName: { pt: 'Modelo base', en: 'Base model' },
     help:     { pt: 'Pelos modelos generativos que produzem a saída, no nível de família (SDXL conta como Stable Diffusion). Registrar todos quando houver orquestração de vários modelos generativos. Módulos de condicionamento (ControlNet), modelos auxiliares (MiniLM, CLIP) e ferramentas não generativas (Blender) ficam fora da faceta, em outros componentes.',
                 en: 'By the generative models that produce the output, at family level (SDXL counts as Stable Diffusion). Record all of them when several generative models are orchestrated. Conditioning modules (ControlNet), auxiliary models (MiniLM, CLIP) and non-generative tools (Blender) stay out of the facet, under other components.' },
     options: [
       { id: 'sd', label: { pt: 'Stable Diffusion', en: 'Stable Diffusion' },
-        desc: { pt: 'Código e pesos abertos: dá para inspecionar, ajustar e rodar por conta própria.',
-                en: 'Open code and weights: you can inspect, fine-tune and run it yourself.' },
+        desc: { pt: 'Gera imagens. Modelo aberto: dá para baixar, ajustar e rodar no próprio computador.',
+                en: 'Generates images. Open model: you can download it, adjust it and run it on your own computer.' },
         formal: { pt: 'Stable Diffusion (aberto)', en: 'Stable Diffusion (open)' }, access: 'open', icon: 'grain' },
       { id: 'gpt', label: { pt: 'ChatGPT / GPT-4', en: 'ChatGPT / GPT-4' },
-        desc: { pt: 'Serviço fechado: você controla pelo comando, não por dentro.',
-                en: 'Closed service: you steer it by the prompt, not from inside.' },
+        desc: { pt: 'Conversa e escreve textos. Serviço fechado: só funciona pela empresa dona dele.',
+                en: 'Chats and writes text. Closed service: it only works through the company that owns it.' },
         formal: { pt: 'GPT-4 (fechado)', en: 'GPT-4 (closed)' }, access: 'closed', icon: 'text' },
       { id: 'mj', label: { pt: 'Midjourney', en: 'Midjourney' },
-        desc: { pt: 'Serviço fechado de imagem, muito usado em concept art e storyboard.',
-                en: 'Closed image service, widely used for concept art and storyboards.' },
+        desc: { pt: 'Gera imagens, muito usado em concept art e storyboard. Serviço fechado.',
+                en: 'Generates images, widely used for concept art and storyboards. Closed service.' },
         formal: { pt: 'MidJourney (fechado)', en: 'MidJourney (closed)' }, access: 'closed', icon: 'sail' },
       { id: 'dalle', label: { pt: 'DALL·E', en: 'DALL·E' },
-        desc: { pt: 'Serviço fechado de imagem a partir de texto.',
-                en: 'Closed text-to-image service.' },
+        desc: { pt: 'Gera imagens a partir de texto. Serviço fechado, da mesma empresa do ChatGPT.',
+                en: 'Generates images from text. Closed service, from the same company as ChatGPT.' },
         formal: { pt: 'DALL·E (fechado)', en: 'DALL·E (closed)' }, access: 'closed', icon: 'palette' },
       { id: 'video', label: { pt: 'Gerador de vídeo (Runway, Pika, Sora e afins)', en: 'Video generator (Runway, Pika, Sora and similar)' },
-        desc: { pt: 'Serviços fechados que geram vídeo a partir de texto.',
-                en: 'Closed text-to-video services.' },
+        desc: { pt: 'Geram vídeo a partir de texto ou imagem. Serviços fechados.',
+                en: 'They generate video from text or images. Closed services.' },
         formal: { pt: 'Outro (gerador de vídeo, fechado)', en: 'Other (video generator, closed)' }, access: 'closed', icon: 'film' },
       { id: 'unknown', label: { pt: 'Não sei qual modelo roda por dentro', en: 'I don’t know which model runs inside' },
         desc: { pt: 'A ferramenta não informa, ou você nunca precisou verificar.',
@@ -2079,8 +2112,8 @@ const FACETS = [
                 en: 'Assigned by the delivered artifact. Accepts more than one value. The text/script value was added after applying the taxonomy to real studies.' },
     options: [
       { id: 'text', label: { pt: 'Texto ou roteiro', en: 'Text or script' },
-        desc: { pt: 'Cenas escritas, diálogos, tratamento, descrição de plano.',
-                en: 'Written scenes, dialogue, treatment, shot descriptions.' },
+        desc: { pt: 'Cenas escritas, diálogos, tratamento, descrição de plano, legenda.',
+                en: 'Written scenes, dialogue, treatment, shot descriptions, subtitles.' },
         formal: { pt: 'Texto/roteiro', en: 'Text/script' }, icon: 'pencil', score: 15 },
       { id: 'image', label: { pt: 'Imagem parada', en: 'Still image' },
         desc: { pt: 'Concept art, quadro de storyboard, referência de figurino, cartaz.',
@@ -2091,16 +2124,16 @@ const FACETS = [
                 en: 'Narration, dubbing, cloned voice, score, sound effect.' },
         formal: { pt: 'Áudio', en: 'Audio' }, icon: 'wave', score: 40 },
       { id: 'asset', label: { pt: 'Elemento reaproveitável', en: 'Reusable element' },
-        desc: { pt: 'Movimento 3D, modelo de personagem, textura: entra no seu software e é montado lá.',
-                en: '3D motion, character model, texture: it goes into your software and gets assembled there.' },
+        desc: { pt: 'Uma parte que você ainda vai montar em outro programa: personagem 3D, movimento, textura.',
+                en: 'A part you will still assemble in another program: 3D character, motion, texture.' },
         formal: { pt: 'Asset', en: 'Asset' }, icon: 'cube', score: 50 },
       { id: 'animation', label: { pt: 'Animação', en: 'Animation' },
         desc: { pt: 'Sequência animada, estilizada ou 2D/3D, com movimento próprio.',
                 en: 'Animated sequence, stylised or 2D/3D, with its own motion.' },
         formal: { pt: 'Animação', en: 'Animation' }, icon: 'sparkle', score: 70 },
       { id: 'video', label: { pt: 'Vídeo pronto', en: 'Finished video' },
-        desc: { pt: 'Um trecho ou uma peça inteira que vai direto para a linha de tempo.',
-                en: 'A clip or an entire piece that goes straight to the timeline.' },
+        desc: { pt: 'Um trecho ou uma peça inteira que já entra na linha de tempo da edição, sem montar mais nada.',
+                en: 'A clip or an entire piece that goes straight to the editing timeline, with nothing left to assemble.' },
         formal: { pt: 'Vídeo completo', en: 'Full video' }, icon: 'film', score: 90 }
     ]
   },
@@ -2110,8 +2143,8 @@ const FACETS = [
     icon: 'server',
     question: { pt: 'Onde o processamento acontece?',
                 en: 'Where does the processing happen?' },
-    hint:     { pt: 'Onde a conta pesada é feita, não onde você clica.',
-                en: 'Where the heavy lifting happens, not where you click.' },
+    hint:     { pt: 'Qual computador faz a conta pesada. Se você usa pelo site ou pelo aplicativo da empresa, costuma ser o servidor deles.',
+                en: 'Which computer does the heavy lifting. If you use the company’s website or app, it is usually their servers.' },
     formalName: { pt: 'Infraestrutura', en: 'Infrastructure' },
     help:     { pt: 'Atribuída por onde ocorre o processamento do modelo. Local: roda em máquina do usuário. Nuvem: acessado por API ou serviço remoto. Híbrido: combina os dois.',
                 en: 'Assigned by where model processing occurs. Local: runs on the user’s machine. Cloud: accessed by API or remote service. Hybrid: combines both.' },
@@ -2136,8 +2169,8 @@ const FACETS = [
     icon: 'alert',
     question: { pt: 'Qual é o maior problema que você enfrenta com a ferramenta?',
                 en: 'What is the biggest problem you face with the tool?' },
-    hint:     { pt: 'Escolha o problema principal e, se houver, um secundário.',
-                en: 'Pick the main problem and, if there is one, a secondary one.' },
+    hint:     { pt: 'Escolha o principal. Depois dá para marcar um segundo, se houver.',
+                en: 'Pick the main one. You can then tick a second, if there is one.' },
     formalName: { pt: 'Gargalo dominante', en: 'Dominant bottleneck' },
     help:     { pt: 'Um gargalo principal, tomado da seção de limitações do estudo, e no máximo um secundário. Estabilidade do sistema vale apenas para falha de execução ou de controle, distinta da variabilidade da saída.',
                 en: 'One main bottleneck, taken from the study’s limitations section, and at most one secondary. System stability applies only to execution or control failure, distinct from output variability.' },
@@ -2159,8 +2192,8 @@ const FACETS = [
                 en: 'It works on a short test, but not on a whole episode or feature.' },
         formal: { pt: 'Escalabilidade', en: 'Scalability' }, icon: 'stack', score: 60 },
       { id: 'resolution', label: { pt: 'A qualidade não chega no padrão de entrega', en: 'Quality does not reach delivery standard' },
-        desc: { pt: 'Resolução, nitidez ou profundidade de cor abaixo do exigido pelo cliente ou pela emissora.',
-                en: 'Resolution, sharpness or colour depth below what the client or broadcaster requires.' },
+        desc: { pt: 'A imagem sai pequena, sem nitidez ou com cor pobre para o que o cliente ou a emissora exige.',
+                en: 'The image comes out small, soft or poor in colour for what the client or broadcaster requires.' },
         formal: { pt: 'Limitações de resolução', en: 'Resolution limits' }, icon: 'grid', score: 45 },
       { id: 'sync', label: { pt: 'Som e imagem não batem', en: 'Sound and picture do not match' },
         desc: { pt: 'Boca fora de sincronia, efeito atrasado, trilha desencontrada da ação.',
@@ -2180,10 +2213,13 @@ const FACETS = [
   {
     id: 'authorship', dim: 'risk', sq: 'SQ7', step: 4, multi: false, required: true,
     gate: { value: 'unreported',
-            question: { pt: 'Autoria ou crédito chegou a ser discutido?', en: 'Has authorship or credit been discussed at all?' } },
+            question: { pt: 'Vocês já conversaram sobre isso?', en: 'Have you talked about this yet?' },
+            yes:      { pt: 'Alguém da equipe já tratou de autoria, crédito ou direitos.', en: 'Someone on the team has dealt with authorship, credit or rights.' },
+            no:       { pt: 'O assunto ainda não apareceu. A ficha vai lembrar você dele.', en: 'It has not come up yet. The sheet will remind you of it.' },
+            then:     { pt: 'E como ficou?', en: 'And where did it land?' } },
     icon: 'signature',
-    question: { pt: 'Como fica a autoria do que a ferramenta produz?',
-                en: 'What happens to the authorship of what the tool produces?' },
+    question: { pt: 'Quem é o autor do que a ferramenta produz?',
+                en: 'Who is the author of what the tool produces?' },
     hint:     { pt: 'Quem assina o resultado, quem recebe crédito e de quem são os direitos.',
                 en: 'Who signs the result, who gets credit and who holds the rights.' },
     formalName: { pt: 'Autoria e autenticidade', en: 'Authorship and authenticity' },
@@ -2191,14 +2227,14 @@ const FACETS = [
                 en: 'First step: if the study discusses neither authorship nor credit, not reported, even with clear human control. If it does: low, clear human authorship, no reported concern; moderate, discussed with an authorship safeguard; high, autonomous generation with no clear attribution.' },
     options: [
       { id: 'low', label: { pt: 'A autoria é claramente das pessoas da equipe', en: 'Authorship clearly belongs to the team' },
-        desc: { pt: 'A ferramenta executa, mas o que vale é a decisão de quem assina.',
-                en: 'The tool executes, but what counts is the decision of whoever signs it.' },
+        desc: { pt: 'Não há dúvida: as pessoas criaram e a ferramenta só ajudou.',
+                en: 'There is no doubt: people created it and the tool only helped.' },
         formal: { pt: 'Baixo', en: 'Low' }, icon: 'user', score: 10 },
-      { id: 'moderate', label: { pt: 'A gente discutiu e combinou como fica', en: 'We discussed it and agreed on the terms' },
-        desc: { pt: 'Há acordo escrito, crédito combinado ou política interna sobre o assunto.',
-                en: 'There is a written agreement, an agreed credit or an internal policy on it.' },
+      { id: 'moderate', label: { pt: 'Havia o que resolver, e combinamos uma regra', en: 'There was something to settle, and we agreed on a rule' },
+        desc: { pt: 'Existe uma proteção: acordo escrito, crédito combinado ou regra interna.',
+                en: 'There is a safeguard: a written agreement, an agreed credit or an internal rule.' },
         formal: { pt: 'Moderado', en: 'Moderate' }, icon: 'doc', score: 45 },
-      { id: 'high', label: { pt: 'Sai pronto da máquina, sem atribuição definida', en: 'It comes finished from the machine, with no defined attribution' },
+      { id: 'high', label: { pt: 'Sai pronto da máquina, sem autor definido', en: 'It comes finished from the machine, with no defined author' },
         desc: { pt: 'Ninguém sabe dizer de quem é o resultado, nem em que material ele se baseou.',
                 en: 'Nobody can say whose the result is, nor what material it drew on.' },
         formal: { pt: 'Alto', en: 'High' }, icon: 'ghost', score: 90 },
@@ -2214,31 +2250,31 @@ const FACETS = [
     icon: 'balance',
     question: { pt: 'Vocês avaliaram se a ferramenta reproduz estereótipos?',
                 en: 'Have you assessed whether the tool reproduces stereotypes?' },
-    hint:     { pt: 'Representação de pessoas, corpos, sotaques, cenários e profissões nas imagens geradas.',
-                en: 'Representation of people, bodies, accents, settings and occupations in the generated images.' },
+    hint:     { pt: 'Ex.: todo médico gerado é homem, todo vilão tem o mesmo sotaque, toda periferia é violenta.',
+                en: 'E.g. every generated doctor is a man, every villain has the same accent, every poor area is violent.' },
     formalName: { pt: 'Viés algorítmico', en: 'Algorithmic bias' },
     help:     { pt: 'Moderado: mitigação implementada. Alto: viés observado e não mitigado; mitigação apenas proposta conta como não mitigada. Reconhecido, não avaliado: o estudo nomeia o risco, mas não o mede nem o corrige. Baixo: ausência de viés observado. Não reportado quando o estudo não aborda o tema.',
                 en: 'Moderate: mitigation implemented. High: bias observed and not mitigated; a merely proposed mitigation counts as not mitigated. Acknowledged, not assessed: the study names the risk but neither measures nor corrects it. Low: no bias observed. Not reported when the study does not address the topic.' },
     options: [
       { id: 'low', label: { pt: 'Sim, e não encontramos problema relevante', en: 'Yes, and we found no relevant problem' },
-        desc: { pt: 'Houve conferência do material gerado, com registro do que foi checado.',
-                en: 'The generated material was reviewed, with a record of what was checked.' },
+        desc: { pt: 'Alguém conferiu o material gerado e anotou o que checou.',
+                en: 'Someone reviewed the generated material and noted what was checked.' },
         formal: { pt: 'Baixo', en: 'Low' }, icon: 'check', score: 10 },
       { id: 'moderate', label: { pt: 'Sim, e corrigimos o que apareceu', en: 'Yes, and we corrected what showed up' },
-        desc: { pt: 'Foram necessários ajustes de comando, curadoria ou substituição de material.',
-                en: 'Prompt adjustments, curation or material replacement were needed.' },
+        desc: { pt: 'Foi preciso mudar o comando, escolher outras versões ou trocar material.',
+                en: 'It took changing the prompt, choosing other versions or replacing material.' },
         formal: { pt: 'Moderado', en: 'Moderate' }, icon: 'doc', score: 45 },
       { id: 'high', label: { pt: 'Sim, e o problema persiste', en: 'Yes, and the problem persists' },
-        desc: { pt: 'O padrão indesejado continua no material, ou a correção ficou só na proposta.',
-                en: 'The unwanted pattern is still in the material, or the fix was only proposed.' },
+        desc: { pt: 'O estereótipo continua no material, ou a correção ainda não saiu do papel.',
+                en: 'The stereotype is still in the material, or the fix has only been proposed.' },
         formal: { pt: 'Alto', en: 'High' }, icon: 'ghost', score: 90 },
       { id: 'recognized', label: { pt: 'Sabemos do risco, mas não avaliamos', en: 'We know the risk but have not assessed it' },
-        desc: { pt: 'O risco foi citado, sem medição nem correção.',
-                en: 'The risk was mentioned, with no measurement or correction.' },
+        desc: { pt: 'O risco já foi citado, mas ninguém conferiu nem corrigiu o material.',
+                en: 'The risk has been mentioned, but nobody checked or corrected the material.' },
         formal: { pt: 'Reconhecido, não avaliado', en: 'Acknowledged, not assessed' }, icon: 'half', score: 60 },
       { id: 'unreported', label: { pt: 'Não tratamos do assunto', en: 'We have not addressed it' },
-        desc: { pt: 'Nenhuma conferência sistemática foi feita até agora.',
-                en: 'No systematic review has been done so far.' },
+        desc: { pt: 'Ninguém falou disso nem conferiu o material até agora.',
+                en: 'Nobody has raised it or checked the material so far.' },
         formal: { pt: 'Não reportado', en: 'Not reported' }, icon: 'question', score: 65, silence: true }
     ]
   },
@@ -2259,8 +2295,8 @@ const FACETS = [
                 en: 'The same person stays responsible, with fewer repetitive steps.' },
         formal: { pt: 'Assistivo', en: 'Assistive' }, icon: 'plus', score: 15 },
       { id: 'reconfiguring', label: { pt: 'Muda o que a pessoa faz no dia a dia', en: 'It changes what the person does day to day' },
-        desc: { pt: 'A função vira mais curadoria, direção e supervisão do que execução.',
-                en: 'The role becomes more curation, direction and supervision than execution.' },
+        desc: { pt: 'Ela passa a escolher, dirigir e revisar mais do que a executar.',
+                en: 'They now choose, direct and review more than they execute.' },
         formal: { pt: 'Reconfigurador', en: 'Reconfiguring' }, icon: 'shuffle', score: 50 },
       { id: 'substitutive', label: { pt: 'Dispensa uma função que existia antes', en: 'It removes a role that existed before' },
         desc: { pt: 'A vaga ou a diária deixa de ser contratada por causa da ferramenta.',
@@ -2289,8 +2325,8 @@ const FACETS = [
                 en: 'Prompts, versions, settings and reference materials are all kept.' },
         formal: { pt: 'Alta', en: 'High' }, icon: 'archive', score: 10 },
       { id: 'partial', label: { pt: 'Mais ou menos, chegaria perto', en: 'Roughly, it would come close' },
-        desc: { pt: 'Parte do caminho está anotada, mas depende de um serviço que muda sozinho.',
-                en: 'Part of the path is written down, but it depends on a service that changes on its own.' },
+        desc: { pt: 'Parte do caminho está anotada, ou a ferramenta é um serviço que muda sem avisar.',
+                en: 'Part of the path is written down, or the tool is a service that changes without notice.' },
         formal: { pt: 'Parcial', en: 'Partial' }, icon: 'half', score: 50 },
       { id: 'low', label: { pt: 'Não, seria outro resultado', en: 'No, it would be a different result' },
         desc: { pt: 'Nada foi anotado, ou a ferramenta nunca devolve o mesmo material duas vezes.',
@@ -2310,128 +2346,157 @@ const FACETS = [
     help:     { pt: 'Explícita: intenção de sinalizar a origem sintética. Ausente: intenção de não sinalizar, buscando imperceptibilidade. Não informada: intenção não declarada.',
                 en: 'Explicit: intention to signal synthetic origin. Absent: intention not to signal, pursuing imperceptibility. Not informed: intention not declared.' },
     options: [
-      { id: 'explicit', label: { pt: 'Sim, e faz parte da proposta', en: 'Yes, and it is part of the proposal' },
-        desc: { pt: 'O material é assumidamente estilizado, ou há crédito e aviso na peça.',
-                en: 'The material is openly stylised, or there is a credit and a notice in the piece.' },
+      { id: 'explicit', label: { pt: 'Sim, o público vai saber', en: 'Yes, the audience will know' },
+        desc: { pt: 'Há crédito ou aviso na peça, ou o visual deixa claro, de propósito, que é IA.',
+                en: 'There is a credit or notice in the piece, or the look makes it clear, on purpose, that it is AI.' },
         formal: { pt: 'Explícita', en: 'Explicit' }, icon: 'eye', score: 10 },
       { id: 'absent', label: { pt: 'Não, quero que passe despercebido', en: 'No, I want it to go unnoticed' },
-        desc: { pt: 'O sucesso da peça depende de o espectador não distinguir o que foi gerado.',
-                en: 'The piece’s success depends on the viewer not telling what was generated.' },
+        desc: { pt: 'A ideia é que ninguém perceba o que foi gerado por IA.',
+                en: 'The idea is that nobody notices what was generated by AI.' },
         formal: { pt: 'Ausente', en: 'Absent' }, icon: 'eyeoff', score: 85 },
       { id: 'unreported', label: { pt: 'Ainda não decidimos', en: 'We have not decided yet' },
-        desc: { pt: 'Sem essa decisão, o projeto fica exposto a mudanças de regra.',
-                en: 'Without this decision, the project stays exposed to rule changes.' },
+        desc: { pt: 'A equipe não conversou sobre isso ou ainda está em dúvida.',
+                en: 'The team has not talked about it or is still in doubt.' },
         formal: { pt: 'Não informada', en: 'Not informed' }, icon: 'question', score: 65, silence: true }
     ]
   }
 ];
 
+/* Nome do dia a dia de cada faceta, para quem não conhece o termo acadêmico. */
+const FACET_PLAIN = {
+  stage:           { pt: 'Em que etapa a IA entra',  en: 'Which stage AI is used in' },
+  autonomy:        { pt: 'Quem dá a palavra final',  en: 'Who has the final say' },
+  interaction:     { pt: 'Como se comanda a ferramenta', en: 'How the tool is driven' },
+  family:          { pt: 'Tipo de tecnologia',       en: 'Type of technology' },
+  baseModel:       { pt: 'Ferramenta que cria o material', en: 'Tool that creates the material' },
+  output:          { pt: 'O que ela entrega',        en: 'What it delivers' },
+  infra:           { pt: 'Onde ela roda',            en: 'Where it runs' },
+  bottleneck:      { pt: 'Maior problema',           en: 'Biggest problem' },
+  authorship:      { pt: 'Autoria e crédito',        en: 'Authorship and credit' },
+  bias:            { pt: 'Estereótipos',             en: 'Stereotypes' },
+  labor:           { pt: 'Trabalho da equipe',       en: 'The team’s work' },
+  reproducibility: { pt: 'Repetir o resultado',      en: 'Repeating the result' },
+  perceptibility:  { pt: 'Aviso ao público',         en: 'Telling the audience' }
+};
+
 /* --- Modo estudo: as mesmas facetas, perguntadas sobre um artigo ------ */
 const STUDY = {
   stage: {
-    question: { pt: 'Que tarefa de produção o estudo diz substituir ou apoiar, e em que etapa ela fica?', en: 'Which production task does the study say it replaces or supports, and at what stage?' },
-    hint:     { pt: 'Marque todas as declaradas. Sem tarefa declarada, vale a etapa em que a saída gerada entra.', en: 'Tick every declared one. With no declared task, use the stage where the output enters.' }
+    question: { pt: 'Que tarefa de produção o estudo quer substituir ou apoiar?', en: 'Which production task does the study aim to replace or support?' },
+    hint:     { pt: 'Marque a etapa de cada tarefa que o estudo cita. Se ele não citar nenhuma, marque a etapa em que o material gerado seria usado.', en: 'Tick the stage of every task the study mentions. If it mentions none, tick the stage where the generated material would be used.' }
   },
   autonomy: {
-    question: { pt: 'No sistema que o estudo relata, quem dá a palavra final?', en: 'In the system the study reports, who has the final say?' },
-    hint:     { pt: 'Olhe onde fica a decisão criativa no pipeline descrito.', en: 'Look for where the creative decision sits in the described pipeline.' }
+    question: { pt: 'No sistema que o estudo descreve, quem dá a palavra final?', en: 'In the system the study describes, who has the final say?' },
+    hint:     { pt: 'Veja quem escolhe a versão que vale: uma pessoa ou o próprio sistema.', en: 'Look at who picks the version that counts: a person or the system itself.' }
   },
   interaction: {
-    question: { pt: 'Como o estudo relata que o usuário comanda a ferramenta?', en: 'How does the study report that the user drives the tool?' },
-    hint:     { pt: 'Vale a forma primária de entrada descrita.', en: 'Use the primary form of input described.' }
+    question: { pt: 'Como a pessoa comanda a ferramenta, segundo o estudo?', en: 'How does a person drive the tool, according to the study?' },
+    hint:     { pt: 'Vale a forma principal que o estudo descreve.', en: 'Use the main way the study describes.' }
   },
   family: {
-    question: { pt: 'Que arquitetura o estudo declara?', en: 'Which architecture does the study declare?' },
-    hint:     { pt: 'Híbrido quando duas ou mais famílias operam de forma integrada.', en: 'Hybrid when two or more families operate in an integrated way.' }
+    question: { pt: 'Que tipo de tecnologia o estudo diz usar?', en: 'What kind of technology does the study say it uses?' },
+    hint:     { pt: 'Costuma estar no resumo ou na parte de método, com o nome “arquitetura”.', en: 'It is usually in the abstract or the method section, under the name “architecture”.' }
   },
   baseModel: {
-    question: { pt: 'Que modelos generativos o estudo usa para produzir a saída?', en: 'Which generative models does the study use to produce the output?' },
-    hint:     { pt: 'Só os geradores, no nível de família. Apoios vão em outros componentes.', en: 'Generators only, at family level. Helpers go under other components.' }
+    question: { pt: 'Que modelos criam o material no estudo?', en: 'Which models create the material in the study?' },
+    hint:     { pt: 'Marque só os que criam. Versões contam como a mesma família (SDXL é Stable Diffusion). Os de apoio, como CLIP e ControlNet, vão no último campo.', en: 'Tick only those that create. Versions count as the same family (SDXL is Stable Diffusion). Helpers such as CLIP and ControlNet go in the last field.' }
   },
   output: {
-    question: { pt: 'Que artefato o estudo entrega como saída?', en: 'Which artifact does the study deliver as output?' },
-    hint:     { pt: 'Marque todos os entregues.', en: 'Tick every delivered one.' }
+    question: { pt: 'O que o sistema do estudo entrega?', en: 'What does the study’s system deliver?' },
+    hint:     { pt: 'Marque tudo o que ele gera como resultado final.', en: 'Tick everything it generates as a final result.' }
   },
   infra: {
-    question: { pt: 'Onde o estudo relata que o modelo é processado?', en: 'Where does the study report that the model runs?' },
-    hint:     { pt: 'Máquina do usuário, serviço remoto ou os dois.', en: 'User’s machine, remote service or both.' }
+    question: { pt: 'Onde o processamento acontece, segundo o estudo?', en: 'Where does the processing happen, according to the study?' },
+    hint:     { pt: 'Placa de vídeo da própria equipe indica máquina local. Serviço on-line ou API indica servidor remoto.', en: 'The team’s own graphics card points to a local machine. An online service or API points to a remote server.' }
   },
   bottleneck: {
-    question: { pt: 'Qual é o principal gargalo que o estudo relata?', en: 'What is the main bottleneck the study reports?' },
-    hint:     { pt: 'Procure na seção de limitações. No máximo um secundário.', en: 'Look in the limitations section. At most one secondary.' }
+    question: { pt: 'Qual é o maior problema técnico que o estudo relata?', en: 'What is the biggest technical problem the study reports?' },
+    hint:     { pt: 'Procure na parte de limitações. Escolha o principal e, no máximo, um segundo.', en: 'Look in the limitations section. Pick the main one and at most a second.' }
   },
   authorship: {
-    question: { pt: 'O que o estudo relata sobre autoria e crédito?', en: 'What does the study report about authorship and credit?' },
-    hint:     { pt: 'Se o estudo não discute o tema, responda não, mesmo com controle humano claro.', en: 'If the study does not discuss it, answer no, even with clear human control.' }
+    question: { pt: 'O que o estudo diz sobre autoria e crédito?', en: 'What does the study say about authorship and credit?' },
+    hint:     { pt: 'Quem assina o resultado, quem recebe crédito e de quem são os direitos.', en: 'Who signs the result, who gets credit and who holds the rights.' },
+    gate: {
+      question: { pt: 'O estudo trata do assunto?', en: 'Does the study address it?' },
+      yes:      { pt: 'O texto fala de autoria, crédito ou direitos.', en: 'The text talks about authorship, credit or rights.' },
+      no:       { pt: 'O texto não fala disso, mesmo que fique claro que uma pessoa controla o resultado.', en: 'The text does not mention it, even if a person clearly controls the result.' },
+      then:     { pt: 'E o que ele diz?', en: 'And what does it say?' }
+    }
   },
   bias: {
-    question: { pt: 'O que o estudo relata sobre viés?', en: 'What does the study report about bias?' },
-    hint:     { pt: 'Mitigação apenas proposta conta como não mitigada.', en: 'A merely proposed mitigation counts as not mitigated.' }
+    question: { pt: 'O que o estudo diz sobre viés, como estereótipos no material gerado?', en: 'What does the study say about bias, such as stereotypes in the generated material?' },
+    hint:     { pt: 'Se a correção foi só sugerida, e não feita, o problema conta como não corrigido.', en: 'If a fix was only suggested, not made, the problem counts as not corrected.' }
   },
   labor: {
-    question: { pt: 'O que o estudo relata sobre o efeito no trabalho das pessoas?', en: 'What does the study report about the effect on people’s work?' },
-    hint:     { pt: 'Substitutivo só se o estudo declarar que uma função é dispensada.', en: 'Substitutive only if the study declares that a role is removed.' }
+    question: { pt: 'O que o estudo diz sobre o efeito no trabalho das pessoas?', en: 'What does the study say about the effect on people’s work?' },
+    hint:     { pt: 'Marque que uma função é dispensada só se o estudo afirmar isso.', en: 'Tick that a role is removed only if the study states it.' }
   },
   reproducibility: {
-    question: { pt: 'Pelo que o estudo relata, dá para repetir o processo e chegar perto do mesmo resultado?', en: 'From what the study reports, can the process be repeated with a similar result?' },
-    hint:     { pt: 'Considere abertura de dados e modelo e a variabilidade relatada.', en: 'Consider openness of data and model and the reported variability.' }
+    question: { pt: 'Com o que o estudo publica, dá para repetir o processo e chegar perto do mesmo resultado?', en: 'With what the study publishes, can the process be repeated with a similar result?' },
+    hint:     { pt: 'Veja se os dados e o modelo são abertos e se o resultado muda muito a cada tentativa.', en: 'Check whether the data and the model are open and whether the result changes a lot at each attempt.' }
   },
   perceptibility: {
-    question: { pt: 'O estudo declara intenção de sinalizar a origem sintética?', en: 'Does the study declare an intention to signal synthetic origin?' },
-    hint:     { pt: 'Sem declaração, é não informada.', en: 'With no declaration, it is not informed.' }
+    question: { pt: 'O estudo diz se o público deve saber que houve uso de IA?', en: 'Does the study say whether the audience should know AI was used?' },
+    hint:     { pt: 'Se ele não diz nada, marque a última opção.', en: 'If it says nothing, tick the last option.' }
   }
 };
 
 /* Alternativas em terceira pessoa, usadas no modo estudo. */
 const STUDY_OPTIONS = {
   autonomy: {
-    assistant: { desc: { pt: "A ferramenta executa uma tarefa específica e uma pessoa confere. Aumentar resolução, tirar um objeto da cena, limpar ruído, recortar um personagem.", en: "The tool performs a specific task and a person checks it. Upscaling, removing an object, cleaning noise, cutting out a character." } },
-    collaborator: { desc: { pt: "Pessoa e ferramenta se alternam até chegar ao resultado, como em roteiro a quatro mãos, concept art ou storyboard.", en: "Person and tool alternate until the result, as in co-writing, concept art or storyboarding." } },
-    autonomous: { desc: { pt: "A pessoa dá o comando e a ferramenta entrega a peça quase pronta, escolhendo sozinha entre as próprias opções.", en: "The person gives the command and the tool delivers a near-finished piece, picking among its own options." } }
+    assistant: { label: { pt: "Uma pessoa: a ferramenta só executa uma tarefa", en: "A person: the tool only performs a task" }, desc: { pt: "O pedido é bem definido e alguém confere. Ex.: aumentar resolução, tirar um objeto da cena, limpar ruído, recortar um personagem.", en: "The request is well defined and someone checks it. E.g. upscaling, removing an object, cleaning noise, cutting out a character." } },
+    collaborator: { label: { pt: "Uma pessoa: mas a ferramenta cria junto", en: "A person: but the tool creates with them" }, desc: { pt: "A ferramenta propõe, a pessoa ajusta e aprova no fim. Ex.: roteiro, concept art ou storyboard feitos em idas e vindas.", en: "The tool proposes, the person adjusts and approves in the end. E.g. script, concept art or storyboard made back and forth." } },
+    autonomous: { label: { pt: "O sistema: decide quase tudo sozinho", en: "The system: it decides almost everything" }, desc: { pt: "A pessoa dá o comando e o sistema planeja, gera, escolhe entre as próprias opções e entrega a peça quase pronta.", en: "The person gives the command and the system plans, generates, picks among its own options and delivers a near-finished piece." } }
   },
   interaction: {
-    prompt: { label: { pt: "Por texto", en: "Through text" }, desc: { pt: "O usuário descreve em texto e a ferramenta produz (prompt).", en: "The user describes it in text and the tool produces (prompt)." } },
-    multimodal: { desc: { pt: "O usuário entrega uma referência visual, um áudio ou um vídeo junto com a instrução.", en: "The user provides a visual, audio or video reference along with the instruction." } }
+    prompt: { label: { pt: "Escrevendo o que quer", en: "Typing what they want" }, desc: { pt: "A pessoa descreve em texto e a ferramenta produz. Esse texto se chama prompt.", en: "The person describes it in text and the tool produces. That text is called a prompt." } },
+    multimodal: { desc: { pt: "A pessoa entrega uma foto, um áudio ou um vídeo de referência junto com a instrução.", en: "The person hands over a reference photo, audio or video along with the instruction." } },
+    api: { desc: { pt: "Um código aciona a ferramenta (API), ou ela funciona dentro de outro sistema.", en: "Code triggers the tool (API), or it runs inside another system." } }
   },
   family: {
-    unknown: { label: { pt: "O estudo não informa", en: "The study does not say" }, desc: { pt: "A arquitetura não é declarada.", en: "The architecture is not declared." } }
+    gan: { desc: { pt: "Tecnologia mais antiga, ainda usada em rosto, voz e efeitos pontuais.", en: "An older technology, still used for faces, voice and targeted effects." } },
+    other: { desc: { pt: "O estudo diz qual é e ela não está nesta lista. Ex.: autoencoders, redes recorrentes.", en: "The study says which one and it is not on this list. E.g. autoencoders, recurrent networks." } },
+    unknown: { label: { pt: "O estudo não informa", en: "The study does not say" }, desc: { pt: "O texto não diz que tecnologia usa.", en: "The text does not say which technology it uses." } }
   },
   baseModel: {
-    gpt: { desc: { pt: "Serviço fechado: o controle é pelo comando, não por dentro.", en: "Closed service: it is steered by the prompt, not from inside." } },
-    unknown: { label: { pt: "O estudo não informa o modelo", en: "The study does not name the model" }, desc: { pt: "O modelo que produz a saída não é declarado.", en: "The model that produces the output is not declared." } }
+    unknown: { label: { pt: "O estudo não informa o modelo", en: "The study does not name the model" }, desc: { pt: "O texto não diz qual modelo cria o material.", en: "The text does not say which model creates the material." } }
   },
   infra: {
-    local: { label: { pt: "Na máquina do usuário", en: "On the user’s machine" }, desc: { pt: "Exige placa de vídeo potente, e os arquivos não saem do ambiente do usuário.", en: "Requires a powerful graphics card, and files stay in the user’s environment." } },
-    cloud: { label: { pt: "Em servidor remoto", en: "On a remote server" }, desc: { pt: "Acesso por API ou serviço, dependente de conexão e do fornecedor.", en: "Accessed by API or service, dependent on the connection and the vendor." } },
-    hybrid: { desc: { pt: "Parte roda na máquina do usuário e a geração pesada roda fora.", en: "Part runs on the user’s machine and heavy generation runs elsewhere." } }
+    local: { label: { pt: "Na máquina de quem usa", en: "On the user’s own machine" }, desc: { pt: "Exige placa de vídeo potente, e os arquivos não saem dali.", en: "Requires a powerful graphics card, and files never leave it." } },
+    cloud: { label: { pt: "Na internet, em servidor remoto", en: "Online, on a remote server" }, desc: { pt: "O acesso é pela internet e depende da empresa que oferece o serviço.", en: "Access is over the internet and depends on the company offering the service." } },
+    hybrid: { desc: { pt: "Parte roda na máquina de quem usa, e a geração pesada roda fora.", en: "Part runs on the user’s machine and the heavy generation runs elsewhere." } }
   },
   bottleneck: {
-    stability: { desc: { pt: "Trava, dá erro ou ignora o controle dado pelo usuário. Só variar o resultado não conta aqui.", en: "It crashes, errors out or ignores the user’s control. Results merely varying does not count here." } },
-    none: { label: { pt: "O estudo não relata gargalo sério", en: "The study reports no serious bottleneck" }, desc: { pt: "A ferramenta atende ao que o estudo propõe.", en: "The tool meets what the study sets out to do." } }
+    stability: { desc: { pt: "Trava, dá erro ou ignora o controle dado pela pessoa. Só variar o resultado a cada tentativa não conta aqui.", en: "It crashes, errors out or ignores the control given. Results merely varying between attempts does not count here." } },
+    none: { label: { pt: "O estudo não relata problema sério", en: "The study reports no serious problem" }, desc: { pt: "A ferramenta faz o que o estudo se propõe a fazer.", en: "The tool does what the study sets out to do." } }
   },
   authorship: {
-    moderate: { label: { pt: "O tema é discutido, com salvaguarda", en: "Discussed, with a safeguard" }, desc: { pt: "O estudo relata acordo, crédito definido ou política sobre o assunto.", en: "The study reports an agreement, defined credit or a policy." } },
-    high: { desc: { pt: "O estudo não permite dizer de quem é o resultado.", en: "The study does not allow saying whose the result is." } }
+    low: { label: { pt: "A autoria é claramente das pessoas", en: "Authorship clearly belongs to people" }, desc: { pt: "O estudo fala do tema e não relata preocupação.", en: "The study addresses it and reports no concern." } },
+    moderate: { label: { pt: "O tema é discutido, e há uma proteção", en: "It is discussed, and there is a safeguard" }, desc: { pt: "O estudo relata acordo, crédito definido, regra ou recurso que preserva a autoria.", en: "The study reports an agreement, a defined credit, a rule or a feature that preserves authorship." } },
+    high: { desc: { pt: "Pelo estudo, não dá para dizer de quem é o resultado.", en: "From the study, one cannot tell whose the result is." } }
   },
   bias: {
-    low: { label: { pt: "O estudo avaliou e não observou viés", en: "Assessed and no bias observed" }, desc: { pt: "Houve conferência do material, sem problema relatado.", en: "The material was reviewed, with no problem reported." } },
-    moderate: { label: { pt: "O estudo implementou mitigação", en: "Mitigation implemented" }, desc: { pt: "O viés foi tratado na prática.", en: "The bias was handled in practice." } },
-    high: { label: { pt: "Viés observado e não mitigado", en: "Bias observed and not mitigated" }, desc: { pt: "Inclui o caso em que a mitigação foi apenas proposta.", en: "Includes a merely proposed mitigation." } },
-    recognized: { label: { pt: "O estudo cita o risco, mas não avalia", en: "The study names the risk but does not assess it" } },
-    unreported: { label: { pt: "O estudo não aborda o tema", en: "The study does not address it" }, desc: { pt: "Não há menção a viés.", en: "There is no mention of bias." } }
+    low: { label: { pt: "Avaliou e não encontrou problema", en: "It assessed and found no problem" }, desc: { pt: "O material foi conferido, sem viés relatado.", en: "The material was reviewed, with no bias reported." } },
+    moderate: { label: { pt: "Encontrou e corrigiu", en: "It found and corrected it" }, desc: { pt: "O estudo pôs em prática uma medida contra o viés.", en: "The study put a measure against bias into practice." } },
+    high: { label: { pt: "Encontrou, e o problema continua", en: "It found it, and the problem persists" }, desc: { pt: "Não houve correção, ou ela foi só sugerida.", en: "There was no fix, or it was only suggested." } },
+    recognized: { label: { pt: "Cita o risco, mas não avalia", en: "It names the risk but does not assess it" }, desc: { pt: "O texto menciona o viés, sem medir nem corrigir.", en: "The text mentions bias without measuring or correcting it." } },
+    unreported: { label: { pt: "Não fala do assunto", en: "It does not address it" }, desc: { pt: "O texto não menciona viés.", en: "The text does not mention bias." } }
   },
   output: {
-    asset: { desc: { pt: "Movimento 3D, modelo de personagem, textura: entra em outro software e é montado lá.", en: "3D motion, character model, texture: it goes into other software and gets assembled there." } }
+    asset: { desc: { pt: "Uma parte que ainda será montada em outro programa: personagem 3D, movimento, textura.", en: "A part still to be assembled in another program: 3D character, motion, texture." } }
   },
   labor: {
-    unreported: { label: { pt: "O estudo não discute o tema", en: "The study does not discuss it" }, desc: { pt: "O efeito sobre o trabalho não é tratado.", en: "The effect on work is not addressed." } }
+    unreported: { label: { pt: "Não fala do assunto", en: "It does not address it" }, desc: { pt: "O texto não trata do efeito sobre o trabalho. Não é o mesmo que não haver efeito.", en: "The text does not address the effect on work. That is not the same as there being none." } }
   },
   reproducibility: {
-    high: { label: { pt: "Sim, o processo está documentado", en: "Yes, the process is documented" } }
+    high: { label: { pt: "Sim, está tudo aberto e documentado", en: "Yes, everything is open and documented" }, desc: { pt: "Dados e modelo são abertos, e o resultado é estável.", en: "Data and model are open, and the result is stable." } },
+    partial: { desc: { pt: "Depende de dados fechados, ou o resultado varia um pouco.", en: "It depends on closed data, or the result varies somewhat." } },
+    low: { desc: { pt: "Os dados são fechados e o resultado varia muito a cada tentativa.", en: "The data are closed and the result varies a lot at each attempt." } }
   },
   perceptibility: {
-    absent: { label: { pt: "Não, a intenção é passar despercebido", en: "No, the intention is to go unnoticed" }, desc: { pt: "O estudo busca que o espectador não distinga o que foi gerado.", en: "The study aims for viewers not to tell what was generated." } },
-    unreported: { label: { pt: "O estudo não declara intenção", en: "The study declares no intention" }, desc: { pt: "Não há declaração sobre sinalização.", en: "There is no statement about disclosure." } }
+    explicit: { label: { pt: "Sim, o público deve saber", en: "Yes, the audience should know" }, desc: { pt: "O estudo quer sinalizar que o material foi feito com IA.", en: "The study wants to signal that the material was made with AI." } },
+    absent: { label: { pt: "Não, deve passar despercebido", en: "No, it should go unnoticed" }, desc: { pt: "O estudo busca que ninguém perceba o que foi gerado.", en: "The study aims for nobody to notice what was generated." } },
+    unreported: { label: { pt: "O estudo não diz", en: "The study does not say" }, desc: { pt: "O texto não fala em avisar nem em esconder.", en: "The text mentions neither telling nor hiding." } }
   }
 };
 
@@ -2445,20 +2510,20 @@ const VERDICTS = [
     title: { pt: 'Autoria e crédito', en: 'Authorship and credit' },
     level: a => ({ low: 'ok', moderate: 'ok', high: 'alert', unreported: 'warn' })[a.authorship] || 'warn',
     body: {
-      ok:   { pt: 'A decisão criativa continua identificável em uma pessoa, e é isso que sustenta o crédito na peça. Mantenha o registro de quem decidiu o quê.',
-              en: 'The creative decision remains traceable to a person, and that is what sustains the credit on the piece. Keep a record of who decided what.' },
-      warn: { pt: 'A autoria do material gerado ainda não foi tratada. Enquanto isso não estiver combinado, cada entrega abre uma discussão nova sobre quem assina e o que pode ser reutilizado.',
-              en: 'Authorship of the generated material has not been addressed. Until that is agreed, every delivery reopens the discussion of who signs it and what can be reused.' },
-      alert:{ pt: 'O material sai pronto da ferramenta sem atribuição definida. Essa é a configuração de maior exposição: sem saber em que material o modelo se apoiou, você não consegue garantir ao cliente que a peça está livre para uso.',
-              en: 'Material comes out of the tool with no defined attribution. This is the highest-exposure configuration: without knowing what material the model leaned on, you cannot assure the client the piece is clear for use.' }
+      ok:   { pt: 'Dá para dizer qual pessoa tomou as decisões criativas, e é isso que sustenta o crédito na peça. Mantenha anotado quem decidiu o quê.',
+              en: 'You can tell which person made the creative decisions, and that is what sustains the credit on the piece. Keep a note of who decided what.' },
+      warn: { pt: 'Ainda não está combinado de quem é o material gerado. Até lá, cada entrega reabre a discussão sobre quem assina e o que pode ser reutilizado.',
+              en: 'It is not agreed yet whose the generated material is. Until then, every delivery reopens the discussion of who signs it and what can be reused.' },
+      alert:{ pt: 'O material sai pronto da ferramenta e ninguém é o autor definido. É a situação mais arriscada: sem saber em que obras o modelo se apoiou, você não consegue garantir ao cliente que a peça está livre para uso.',
+              en: 'The material comes out finished and nobody is its defined author. This is the riskiest situation: without knowing which works the model leaned on, you cannot assure the client the piece is clear for use.' }
     },
     action: {
-      ok:   { pt: 'Registre no contrato de equipe quem responde pelas decisões assistidas por IA.',
-              en: 'Record in the team contract who answers for AI-assisted decisions.' },
+      ok:   { pt: 'Registre no contrato da equipe quem responde pelas decisões tomadas com ajuda de IA.',
+              en: 'Record in the team contract who answers for decisions made with help from AI.' },
       warn: { pt: 'Antes da próxima entrega, defina em uma linha quem assina o material gerado e o que a produtora pode reutilizar dele.',
               en: 'Before the next delivery, define in one line who signs the generated material and what the studio may reuse from it.' },
-      alert:{ pt: 'Insira uma etapa humana de aprovação com registro, e verifique os termos de licença da ferramenta quanto ao uso comercial da saída.',
-              en: 'Add a human approval step with a record, and check the tool’s licence terms for commercial use of the output.' }
+      alert:{ pt: 'Faça uma pessoa aprovar o material e anote quem foi. Confira também se a licença da ferramenta permite vender o que ela gera.',
+              en: 'Have a person approve the material and note who it was. Also check whether the tool’s licence lets you sell what it generates.' }
     }
   },
   {
@@ -2467,24 +2532,24 @@ const VERDICTS = [
     level: a => ({ assistive: 'ok', reconfiguring: 'warn', substitutive: 'alert' })[a.labor] || 'warn',
     textKey: a => (a.labor === 'unreported' ? 'silent' : null),
     body: {
-      silent: { pt: 'O efeito sobre o trabalho da equipe ainda não foi tratado. Isso é silêncio, e não ausência de impacto.',
-                en: 'The effect on the team’s work has not been addressed. That is silence, not absence of impact.' },
-      ok:   { pt: 'A ferramenta tira peso das tarefas repetitivas sem deslocar a função. É o arranjo com menor atrito interno e o mais fácil de defender diante da equipe.',
-              en: 'The tool takes weight off repetitive tasks without displacing the role. This is the arrangement with the least internal friction and the easiest to defend to the team.' },
-      warn: { pt: 'A função muda de natureza: menos execução, mais curadoria e supervisão. É a transformação mais frequente na literatura, e ela exige combinação explícita, não adaptação silenciosa.',
-              en: 'The role changes in nature: less execution, more curation and supervision. This is the most frequent transformation in the literature, and it calls for an explicit agreement, not silent adaptation.' },
-      alert:{ pt: 'Uma função deixa de ser contratada por causa da ferramenta. Além do efeito sobre as pessoas, isso concentra na produtora um conhecimento que antes estava distribuído na equipe.',
-              en: 'A role stops being hired because of the tool. Beyond the effect on people, this concentrates in the studio knowledge that used to be distributed across the team.' }
+      silent: { pt: 'Ninguém tratou ainda do efeito sobre o trabalho da equipe. Não falar do assunto não quer dizer que não haja efeito.',
+                en: 'Nobody has addressed the effect on the team’s work yet. Not talking about it does not mean there is no effect.' },
+      ok:   { pt: 'A ferramenta tira o peso das tarefas repetitivas e ninguém perde a função. É o uso mais fácil de defender diante da equipe.',
+              en: 'The tool takes the weight off repetitive tasks and nobody loses their role. This is the easiest use to defend to the team.' },
+      warn: { pt: 'A função muda: a pessoa executa menos e escolhe e revisa mais. É a mudança mais comum nos estudos sobre o tema, e precisa ser combinada com quem faz o trabalho.',
+              en: 'The role changes: the person executes less and chooses and reviews more. This is the most common change in studies on the subject, and it must be agreed with whoever does the work.' },
+      alert:{ pt: 'Uma função deixa de ser contratada por causa da ferramenta. Além do efeito sobre as pessoas, a equipe perde quem sabia fazer aquela tarefa.',
+              en: 'A role stops being hired because of the tool. Beyond the effect on people, the team loses whoever knew how to do that task.' }
     },
     action: {
       silent: { pt: 'Converse com quem faz a tarefa hoje e registre o que muda antes de ampliar o uso.',
                 en: 'Talk to whoever does the task today and record what changes before expanding use.' },
       ok:   { pt: 'Meça o tempo economizado e devolva parte dele à etapa criativa, não só ao cronograma.',
               en: 'Measure the time saved and give part of it back to the creative stage, not just to the schedule.' },
-      warn: { pt: 'Nomeie a nova atribuição por escrito e ajuste o cachê e a descrição da função à competência que passou a ser exigida.',
-              en: 'Name the new assignment in writing and adjust the rate and job description to the competence now required.' },
-      alert:{ pt: 'Verifique acordos sindicais e contratuais aplicáveis antes de firmar a mudança, e considere requalificação em vez de dispensa.',
-              en: 'Check applicable union and contractual agreements before making the change permanent, and consider reskilling instead of dismissal.' }
+      warn: { pt: 'Escreva qual é a nova função e ajuste o pagamento ao que passou a ser exigido.',
+              en: 'Write down what the new role is and adjust the pay to what is now required.' },
+      alert:{ pt: 'Confira contratos e acordos do sindicato antes de confirmar a mudança, e pense em treinar a pessoa para outra função em vez de dispensar.',
+              en: 'Check contracts and union agreements before confirming the change, and consider training the person for another role instead of dismissal.' }
     }
   },
   {
@@ -2492,18 +2557,18 @@ const VERDICTS = [
     title: { pt: 'Conseguir repetir o resultado', en: 'Being able to repeat the result' },
     level: a => ({ high: 'ok', partial: 'warn', low: 'alert' })[a.reproducibility] || 'warn',
     body: {
-      ok:   { pt: 'Seu processo está documentado o suficiente para ser retomado depois. Numa produção seriada, é isso que permite manter a mesma identidade visual entre episódios.',
-              en: 'Your process is documented well enough to be resumed later. On a series, this is what keeps the same visual identity across episodes.' },
-      warn: { pt: 'Parte do caminho está anotada, mas o resultado depende de um serviço que muda sem aviso. Uma atualização do fornecedor pode alterar o material no meio do projeto.',
-              en: 'Part of the path is written down, but the result depends on a service that changes without notice. A vendor update can shift the material mid-project.' },
-      alert:{ pt: 'O processo não é recuperável. Se o cliente pedir uma alteração daqui a três meses, ou se a peça precisar de uma versão nova, você vai começar do zero e o material não vai casar com o que já foi entregue.',
-              en: 'The process is not recoverable. If the client asks for a change in three months, or the piece needs a new version, you start from scratch and the material will not match what was already delivered.' }
+      ok:   { pt: 'Seu processo está bem anotado e pode ser retomado depois. Em uma série, é isso que mantém o mesmo visual entre os episódios.',
+              en: 'Your process is well recorded and can be resumed later. On a series, this is what keeps the same look across episodes.' },
+      warn: { pt: 'Parte do caminho está anotada, mas o resultado pode mudar. Uma atualização da ferramenta no meio do projeto já basta para o material sair diferente.',
+              en: 'Part of the path is written down, but the result may change. A tool update mid-project is enough for the material to come out different.' },
+      alert:{ pt: 'Não dá para refazer o caminho. Se o cliente pedir uma mudança daqui a três meses, você começa do zero e o material novo não vai combinar com o que já foi entregue.',
+              en: 'The path cannot be retraced. If the client asks for a change in three months, you start from scratch and the new material will not match what was already delivered.' }
     },
     action: {
-      ok:   { pt: 'Guarde o registro junto do projeto de edição, não em uma pasta pessoal.',
-              en: 'Keep the record alongside the edit project, not in a personal folder.' },
-      warn: { pt: 'Fixe a versão da ferramenta quando ela permitir e arquive as saídas aprovadas em resolução máxima.',
-              en: 'Pin the tool version where possible and archive approved outputs at maximum resolution.' },
+      ok:   { pt: 'Guarde essas anotações junto do projeto de edição, não em uma pasta pessoal.',
+              en: 'Keep those notes alongside the edit project, not in a personal folder.' },
+      warn: { pt: 'Anote a versão da ferramenta, evite atualizar no meio do projeto e guarde os arquivos aprovados na maior resolução.',
+              en: 'Note the tool version, avoid updating mid-project and keep the approved files at the highest resolution.' },
       alert:{ pt: 'Comece hoje um registro simples: comando usado, data, versão da ferramenta e arquivo gerado. Quatro colunas em uma planilha já resolvem.',
               en: 'Start a simple log today: prompt used, date, tool version and generated file. Four columns in a spreadsheet are enough.' }
     }
@@ -2513,25 +2578,25 @@ const VERDICTS = [
     title: { pt: 'Avisar o público', en: 'Telling the audience' },
     level: a => ({ explicit: 'ok', unreported: 'warn', absent: 'alert' })[a.perceptibility] || 'warn',
     body: {
-      ok:   { pt: 'A origem do material é assumida. Isso protege a peça de questionamentos posteriores e é o regime que melhor acompanha as regras de proveniência que já começaram a ser exigidas.',
-              en: 'The material’s origin is owned. That protects the piece from later challenges and is the regime that best tracks the provenance rules already coming into force.' },
-      warn: { pt: 'A decisão sobre sinalizar ficou em aberto, como em quase metade dos 60 estudos do mapeamento. O problema do silêncio é que ele vira decisão por omissão no dia da entrega.',
-              en: 'The disclosure decision was left open, as in nearly half of the 60 mapped studies. The trouble with silence is that it becomes a decision by omission on delivery day.' },
-      alert:{ pt: 'O objetivo é que o espectador não distinga o material gerado. Esse é o regime que concentra a maior exposição ética e regulatória, e ela cresce junto com a qualidade técnica: quanto melhor o resultado, maior o peso de não sinalizar.',
-              en: 'The goal is for the viewer not to tell the generated material apart. This regime concentrates the greatest ethical and regulatory exposure, and it grows with technical quality: the better the result, the heavier the weight of not disclosing.' }
+      ok:   { pt: 'O público sabe que houve IA. Isso protege a peça de questionamentos depois e acompanha as regras que já começaram a exigir esse aviso.',
+              en: 'The audience knows AI was used. That protects the piece from later challenges and keeps up with rules that have begun to require such notice.' },
+      warn: { pt: 'Ainda não se decidiu se o público será avisado. Quase metade dos 60 estudos da pesquisa também não diz. O risco é a decisão acontecer sozinha no dia da entrega.',
+              en: 'It is not decided yet whether the audience will be told. Nearly half of the 60 studies in the research do not say either. The risk is the decision making itself on delivery day.' },
+      alert:{ pt: 'A ideia é que ninguém perceba o que foi feito com IA. É a escolha que mais expõe a peça a críticas e a problemas com regras, e quanto mais real o resultado, mais pesa não avisar.',
+              en: 'The idea is that nobody notices what was made with AI. This choice exposes the piece the most to criticism and rule problems, and the more real the result, the heavier it is not to tell.' }
     },
     action: {
-      ok:   { pt: 'Padronize a forma do aviso, em cartela final ou ficha técnica, para todas as peças.',
-              en: 'Standardise the notice, in an end card or spec sheet, across all pieces.' },
+      ok:   { pt: 'Use o mesmo aviso em todas as peças, nos créditos finais ou na ficha técnica.',
+              en: 'Use the same notice on every piece, in the end credits or the spec sheet.' },
       warn: { pt: 'Decida agora, e não na entrega. Uma linha na ficha técnica costuma bastar e evita a discussão depois.',
               en: 'Decide now, not at delivery. One line in the spec sheet usually suffices and heads off the later argument.' },
-      alert:{ pt: 'Confirme as regras de sinalização do veículo, da plataforma e do anunciante antes de finalizar, e registre internamente o que foi gerado.',
-              en: 'Confirm disclosure rules from the outlet, the platform and the advertiser before finishing, and keep an internal record of what was generated.' }
+      alert:{ pt: 'Antes de finalizar, confira o que o canal, a plataforma e o anunciante exigem de aviso, e guarde uma lista do que foi gerado.',
+              en: 'Before finishing, check what notice the channel, the platform and the advertiser require, and keep a list of what was generated.' }
     }
   },
   {
     id: 'bottleneck', icon: 'alert',
-    title: { pt: 'Gargalo técnico', en: 'Technical bottleneck' },
+    title: { pt: 'Maior problema técnico', en: 'Biggest technical problem' },
     level: a => {
       const b = a.bottleneck || [];
       if (!b.length || (b.length === 1 && b[0] === 'none')) return 'ok';
@@ -2539,25 +2604,25 @@ const VERDICTS = [
       return 'warn';
     },
     body: {
-      ok:   { pt: 'Nenhum gargalo declarado para o uso atual. Quando o escopo crescer, este costuma ser o primeiro item a mudar.',
-              en: 'No declared bottleneck for current use. When scope grows, this is usually the first item to change.' },
-      warn: { pt: 'Há atrito, mas ele é contornável com ajuste de fluxo. O importante é não descobrir o limite no meio de uma finalização com prazo.',
-              en: 'There is friction, but it is workable with a flow adjustment. What matters is not discovering the limit in the middle of a deadline finish.' },
-      alert:{ pt: 'A coerência entre quadros é o obstáculo nomeado dominante do corpus, presente em 16 dos 60 estudos, e é justamente o que separa uma peça experimental de uma peça entregável. Enquanto ele não for resolvido, a geração autônoma fica confinada a trechos curtos ou assumidamente estilizados.',
-              en: 'Frame-to-frame coherence is the corpus’s dominant named obstacle, present in 16 of 60 studies, and it is precisely what separates an experimental piece from a deliverable one. Until it is solved, autonomous generation stays confined to short or openly stylised segments.' }
+      ok:   { pt: 'Você não apontou problema sério no uso atual. Se o projeto crescer, este costuma ser o primeiro ponto a mudar.',
+              en: 'You reported no serious problem in the current use. If the project grows, this is usually the first point to change.' },
+      warn: { pt: 'Existe um problema, mas dá para contornar mudando o jeito de trabalhar. O importante é não descobrir o limite na véspera da entrega.',
+              en: 'There is a problem, but you can work around it by changing how you work. What matters is not finding the limit the day before delivery.' },
+      alert:{ pt: 'A imagem muda de um quadro para o outro: rosto, roupa ou luz não se mantêm. É o problema técnico específico mais comum na pesquisa (16 dos 60 estudos) e o que mais separa um teste de um vídeo que dá para entregar.',
+              en: 'The image changes from one frame to the next: face, clothing or light do not hold. It is the most common specific technical problem in the research (16 of 60 studies) and what most separates a test from a video you can deliver.' }
     },
     action: {
-      ok:   { pt: 'Faça um teste de estresse com a duração real da peça antes de fechar o cronograma.',
-              en: 'Run a stress test at the piece’s real duration before locking the schedule.' },
-      warn: { pt: 'Reserve tempo de retrabalho no cronograma para o item marcado, em vez de tratá-lo como imprevisto.',
-              en: 'Budget rework time in the schedule for the flagged item, instead of treating it as a surprise.' },
-      alert:{ pt: 'Trabalhe com planos curtos, cortes mais frequentes e material estilizado; fixe a semente quando a ferramenta permitir e mantenha uma etapa humana de conformação de continuidade.',
-              en: 'Work with short shots, more frequent cuts and stylised material; fix the seed where the tool allows and keep a human continuity pass.' }
+      ok:   { pt: 'Antes de fechar o cronograma, teste a ferramenta com a duração real da peça.',
+              en: 'Before locking the schedule, test the tool at the piece’s real duration.' },
+      warn: { pt: 'Reserve tempo no cronograma para refazer o que sair errado por causa desse problema.',
+              en: 'Set aside time in the schedule to redo whatever goes wrong because of this problem.' },
+      alert:{ pt: 'Use planos curtos, mais cortes e visual estilizado. Se a ferramenta permitir, repita a mesma semente, e deixe uma pessoa revisar a continuidade no fim.',
+              en: 'Use short shots, more cuts and a stylised look. If the tool allows it, reuse the same seed, and have a person review continuity at the end.' }
     }
   },
   {
     id: 'dependency', icon: 'server',
-    title: { pt: 'Dependência de fornecedores', en: 'Vendor dependency' },
+    title: { pt: 'Dependência de outras empresas', en: 'Dependence on other companies' },
     level: a => {
       const closed = (a.baseModel || []).filter(m => ['gpt', 'mj', 'dalle', 'video'].includes(m)).length;
       const unknown = (a.baseModel || []).includes('unknown') || a.family === 'unknown';
@@ -2566,20 +2631,20 @@ const VERDICTS = [
       return 'ok';
     },
     body: {
-      ok:   { pt: 'Nenhum serviço fechado foi declarado, e ao menos parte do processamento fica sob o seu controle. É a configuração com menor risco de interrupção por decisão de terceiros.',
-              en: 'No closed service was declared, and at least part of the processing stays under your control. It is the configuration least at risk of interruption by someone else’s decision.' },
-      warn: { pt: 'Uma parte do seu fluxo depende de um serviço que você não controla: preço, disponibilidade e comportamento do modelo podem mudar sem aviso, no meio do projeto.',
-              en: 'Part of your flow depends on a service you do not control: price, availability and model behaviour can change without notice, mid-project.' },
-      alert:{ pt: 'O fluxo depende de serviço fechado. Qualquer um acessa a interface, mas a capacidade de gerar continua concentrada em poucos fornecedores, e é nessa base que a sua entrega se apoia.',
-              en: 'The flow depends on closed services. Anyone can reach the interface, but generation capacity remains concentrated in a few vendors, and that is the base your delivery rests on.' }
+      ok:   { pt: 'Você não marcou serviço fechado, e pelo menos parte roda na sua máquina. É a situação em que a decisão de outra empresa menos atrapalha.',
+              en: 'You ticked no closed service, and at least part runs on your machine. It is the situation where another company’s decision gets in the way the least.' },
+      warn: { pt: 'Parte do trabalho pode depender de um serviço que você não controla: preço, acesso e resultado podem mudar sem aviso no meio do projeto.',
+              en: 'Part of the work may depend on a service you do not control: price, access and results can change without notice mid-project.' },
+      alert:{ pt: 'Sua entrega se apoia em serviços fechados, que pertencem a poucas empresas. Se uma delas mudar o preço, as regras ou sair do ar, o projeto para.',
+              en: 'Your delivery rests on closed services owned by a few companies. If one of them changes its price or rules, or goes offline, the project stops.' }
     },
     action: {
-      ok:   { pt: 'Documente os requisitos de máquina para que outra estação da produtora reproduza o ambiente.',
-              en: 'Document machine requirements so another studio workstation can reproduce the environment.' },
-      warn: { pt: 'Baixe e arquive as saídas aprovadas em resolução máxima, sem depender de a peça continuar disponível na plataforma.',
-              en: 'Download and archive approved outputs at maximum resolution, without relying on the piece staying available on the platform.' },
-      alert:{ pt: 'Mapeie o custo mensal por fornecedor e teste um caminho alternativo para a etapa mais crítica antes de assumir prazo com cliente.',
-              en: 'Map the monthly cost per vendor and test an alternative path for the most critical stage before committing to a client deadline.' }
+      ok:   { pt: 'Anote que computador e que programas são necessários, para outra máquina conseguir repetir o trabalho.',
+              en: 'Note which computer and programs are needed, so that another machine can repeat the work.' },
+      warn: { pt: 'Baixe e guarde os arquivos aprovados na maior resolução. Não conte com eles continuarem na plataforma.',
+              en: 'Download and keep the approved files at the highest resolution. Do not count on them staying on the platform.' },
+      alert:{ pt: 'Some quanto cada serviço custa por mês e teste uma alternativa para a etapa mais importante antes de prometer prazo ao cliente.',
+              en: 'Add up what each service costs per month and test an alternative for the most important stage before promising the client a deadline.' }
     }
   }
 ];
@@ -2590,74 +2655,74 @@ const RULES = [
     id: 'underreported',
     when: (a, s) => s.autonomy >= 90 && s.social < 42,
     tone: 'alert',
-    title: { pt: 'Perfil incomum: muita autonomia, pouco risco declarado',
-             en: 'Unusual profile: high autonomy, low declared risk' },
-    body: { pt: 'Nos 60 estudos do mapeamento, autonomia alta caminha junto com custo sociotécnico alto. O seu perfil foge dessa correlação, o que costuma indicar que autoria, impacto no trabalho ou sinalização ainda não foram examinados de perto, e não que o risco seja mesmo baixo.',
-            en: 'Across the mapping’s 60 studies, high autonomy travels with high sociotechnical cost. Your profile breaks that correlation, which usually means authorship, labour impact or disclosure have not been examined closely, rather than that the risk is genuinely low.' }
+    title: { pt: 'Combinação incomum: a máquina decide muito e quase nenhum risco foi marcado',
+             en: 'Unusual combination: the machine decides a lot and almost no risk was ticked' },
+    body: { pt: 'Nos 60 estudos da pesquisa, quanto mais a máquina decide, maior costuma ser o custo sociotécnico. O seu caso foge disso. Reveja as respostas sobre autoria, trabalho e aviso ao público: pode ser que falte olhar de perto.',
+            en: 'Across the 60 studies in the research, the more the machine decides, the higher the sociotechnical cost tends to be. Your case breaks that pattern. Review your answers on authorship, work and telling the audience: something may need a closer look.' }
   },
   {
     id: 'autonomousInvisible',
     when: a => a.autonomy === 'autonomous' && a.perceptibility === 'absent',
     tone: 'alert',
-    title: { pt: 'Geração autônoma sem sinalização', en: 'Autonomous generation without disclosure' },
-    body: { pt: 'A máquina decide sozinha e o público não será avisado. É a combinação de maior exposição prevista pela taxonomia: cada avanço técnico em realismo aumenta o peso de não sinalizar. Trate a decisão de sinalização como requisito de entrega, no mesmo nível de um direito de imagem.',
-            en: 'The machine decides on its own and the audience will not be told. This is the highest-exposure combination the taxonomy predicts: every technical gain in realism raises the weight of not disclosing. Treat the disclosure decision as a delivery requirement, on par with an image release.' }
+    title: { pt: 'A máquina decide sozinha e o público não será avisado', en: 'The machine decides alone and the audience will not be told' },
+    body: { pt: 'É a combinação mais arriscada da ficha, e pesa mais quanto mais real fica o resultado. Trate o aviso ao público como item obrigatório da entrega, como se faz com autorização de uso de imagem.',
+            en: 'This is the riskiest combination on the sheet, and it weighs more the more real the result looks. Treat telling the audience as a mandatory delivery item, as you would an image release.' }
   },
   {
     id: 'videoTemporal',
     when: a => (a.output || []).includes('video') && (a.bottleneck || []).includes('temporal'),
     tone: 'warn',
-    title: { pt: 'Vídeo pronto com problema de continuidade', en: 'Finished video with a continuity problem' },
-    body: { pt: 'Entregar vídeo fechado é justamente o uso que menos tolera cintilação, porque o espectador não controla a câmera e qualquer quebra entre quadros derruba a imersão. Planos curtos, cortes mais frequentes e uma passada humana de continuidade resolvem a maior parte dos casos sem trocar de ferramenta.',
-            en: 'Delivering finished video is exactly the use that tolerates flickering least, because the viewer does not control the camera and any break between frames destroys immersion. Short shots, more frequent cuts and a human continuity pass solve most cases without changing tools.' }
+    title: { pt: 'Vídeo pronto com imagem que muda entre os quadros', en: 'Finished video with an image that changes between frames' },
+    body: { pt: 'Em vídeo pronto, qualquer tremulação aparece e tira o público da história. Planos curtos, mais cortes e uma pessoa revisando a continuidade resolvem a maior parte dos casos, sem trocar de ferramenta.',
+            en: 'In finished video, any flicker shows and pulls the audience out of the story. Short shots, more cuts and a person reviewing continuity solve most cases, without changing tools.' }
   },
   {
     id: 'closedNoRecord',
     when: a => a.reproducibility === 'low' && (a.baseModel || []).some(m => ['gpt', 'mj', 'dalle', 'video'].includes(m)),
     tone: 'warn',
-    title: { pt: 'Serviço fechado sem registro do processo', en: 'Closed service with no process record' },
-    body: { pt: 'Modelo fechado e processo não anotado é a combinação que mais dificulta retomar um projeto. Como você não controla as atualizações do fornecedor, o registro do seu lado é a única âncora que sobra. Anote comando, data e versão.',
-            en: 'A closed model plus an unrecorded process is the combination that makes resuming a project hardest. Since you do not control vendor updates, your own log is the only anchor left. Record prompt, date and version.' }
+    title: { pt: 'Serviço fechado e nada anotado', en: 'Closed service and nothing written down' },
+    body: { pt: 'É a combinação que mais dificulta retomar um projeto: a empresa atualiza a ferramenta quando quer, e só as suas anotações mostram como você chegou ao resultado. Anote comando, data e versão.',
+            en: 'This combination makes it hardest to resume a project: the company updates the tool whenever it wants, and only your notes show how you got the result. Write down prompt, date and version.' }
   },
   {
     id: 'silenceHeavy',
     when: (a, s) => s.silence >= 2,
     tone: 'warn',
-    title: { pt: 'Frentes ainda em aberto', en: 'Fronts still left open' },
-    body: { pt: 'Mais de um item ficou sem avaliação, e silêncio não conta como risco baixo. Fechar uma dessas frentes já muda o perfil.',
-            en: 'More than one item was left unassessed, and silence does not count as low risk. Closing one of these fronts already changes the profile.' }
+    title: { pt: 'Há mais de um assunto que ninguém tratou', en: 'More than one topic nobody has addressed' },
+    body: { pt: 'São os temas do índice de silêncio, no começo da ficha. Escolha um, converse com a equipe e refaça a resposta: o resultado já muda.',
+            en: 'They are the topics in the silence index, at the top of the sheet. Pick one, talk to the team and answer again: the result already changes.' }
   },
   {
     id: 'localHeavy',
     when: a => a.infra === 'local' && ((a.output || []).includes('video') || (a.output || []).includes('animation')),
     tone: 'info',
-    title: { pt: 'Geração pesada em máquina própria', en: 'Heavy generation on your own machine' },
-    body: { pt: 'Gerar vídeo ou animação localmente é o cenário que mais exige placa de vídeo. A vantagem é que o material não sai da produtora; a desvantagem é o tempo de máquina ocupada. Meça quantas horas de render o projeto consome antes de fechar o orçamento.',
-            en: 'Generating video or animation locally is the scenario that demands the most GPU. The advantage is that material never leaves the studio; the drawback is the machine time it ties up. Measure how many render hours the project consumes before locking the budget.' }
+    title: { pt: 'Vídeo ou animação gerados na sua máquina', en: 'Video or animation generated on your machine' },
+    body: { pt: 'É o uso que mais exige da placa de vídeo. O lado bom é que o material não sai da produtora; o ruim é o computador ficar ocupado por horas. Meça quantas horas de render o projeto gasta antes de fechar o orçamento.',
+            en: 'This use demands the most from the graphics card. The upside is that the material never leaves the studio; the downside is a computer tied up for hours. Measure how many render hours the project takes before locking the budget.' }
   },
   {
     id: 'videoStage',
     when: a => (a.output || []).includes('video'),
     tone: 'info',
-    title: { pt: 'Vídeo pronto: confira a etapa marcada', en: 'Finished video: check the stage you ticked' },
-    body: { pt: 'Um vídeo completo pode parecer servir a qualquer fase. Marque a etapa pela tarefa que ele de fato substitui ou apoia, e não por um uso hipotético.',
-            en: 'A full video can look like it fits any phase. Tick the stage by the task it actually replaces or supports, not by a hypothetical use.' }
+    title: { pt: 'Vídeo pronto: confira a etapa que você marcou', en: 'Finished video: check the stage you ticked' },
+    body: { pt: 'Um vídeo pronto parece caber em qualquer etapa. Marque a da tarefa que ele de fato faz ou ajuda a fazer, não a de um uso que poderia ter.',
+            en: 'A finished video seems to fit any stage. Tick the one for the task it actually does or helps with, not for a use it might have.' }
   },
   {
     id: 'assistantSolid',
     when: (a, s) => a.autonomy === 'assistant' && s.social < 35,
     tone: 'good',
-    title: { pt: 'Perfil de adoção madura', en: 'Mature adoption profile' },
-    body: { pt: 'Ferramenta pontual, decisão humana e poucas frentes em aberto: é o arranjo que a literatura mostra funcionando melhor em produção real, e o que menos depende de a tecnologia melhorar para continuar valendo a pena. O passo seguinte costuma ser medir o ganho de tempo com números, não com impressão.',
-            en: 'A targeted tool, human decision-making and few open fronts: this is the arrangement the literature shows working best in real production, and the one that depends least on the technology improving to keep paying off. The next step is usually measuring the time gain with numbers rather than impressions.' }
+    title: { pt: 'Uso bem resolvido', en: 'A well-settled use' },
+    body: { pt: 'A ferramenta faz uma tarefa específica, as pessoas decidem e há pouco a resolver. É o uso que os estudos mostram funcionar melhor em produção de verdade. O próximo passo é medir em horas quanto tempo ela poupa.',
+            en: 'The tool does a specific task, people decide and there is little to settle. It is the use that studies show working best in real production. The next step is to measure in hours how much time it saves.' }
   },
   {
     id: 'preOnly',
     when: a => (a.stage || []).length === 1 && (a.stage || [])[0] === 'pre',
     tone: 'good',
-    title: { pt: 'Uso restrito à pré-produção', en: 'Use confined to pre-production' },
-    body: { pt: 'Manter a IA na pré-produção é o caminho de menor atrito: pequenas inconsistências viram inspiração em vez de defeito, e o material gerado nunca chega ao público, o que reduz por construção a questão da sinalização. É por isso que essa é a fase que mais absorveu essas ferramentas até agora.',
-            en: 'Keeping AI in pre-production is the lowest-friction path: small inconsistencies become inspiration rather than defects, and the generated material never reaches the audience, which reduces the disclosure question by construction. That is why this phase has absorbed these tools the most so far.' }
+    title: { pt: 'IA só na pré-produção', en: 'AI only in pre-production' },
+    body: { pt: 'É o caminho mais tranquilo para usar IA: um erro vira ideia em vez de defeito e, em geral, o material gerado não chega ao público. Se algo dele for para a tela, volte à pergunta sobre avisar o público.',
+            en: 'This is the smoothest way to use AI: a mistake becomes an idea instead of a defect and, in general, the generated material does not reach the audience. If any of it goes on screen, go back to the question about telling the audience.' }
   }
 ];
 
@@ -2665,24 +2730,24 @@ const RULES = [
 const CASES = [
   {
     id: 'wraiter', name: 'wr-AI-ter',
-    note: { pt: 'Roteirização assistida por GPT-4 que preserva a percepção de autoria do roteirista.',
-            en: 'GPT-4-assisted screenwriting that preserves the writer’s sense of authorship.' },
+    note: { pt: 'Ferramenta que escreve roteiro junto com o roteirista, usando o GPT-4. A pessoa continua se sentindo autora do texto.',
+            en: 'A tool that writes scripts together with the screenwriter, using GPT-4. The person still feels like the author of the text.' },
     answers: { stage: ['pre'], autonomy: 'collaborator', interaction: ['gui', 'prompt'], family: 'transformer',
       baseModel: ['gpt'], output: ['text'], infra: 'hybrid', bottleneck: ['temporal'],
       authorship: 'moderate', bias: 'unreported', labor: 'reconfiguring', reproducibility: 'partial', perceptibility: 'absent' }
   },
   {
     id: 'magicvfx', name: 'MagicVFX',
-    note: { pt: 'Síntese de efeitos visuais a partir de um vídeo-base, uma máscara e um comando de texto.',
-            en: 'Visual-effects synthesis from a base video, a mask and a text prompt.' },
+    note: { pt: 'Ferramenta que cria efeitos visuais em um vídeo já filmado. A pessoa marca a área e descreve o efeito em texto.',
+            en: 'A tool that creates visual effects on footage already shot. The person marks the area and describes the effect in text.' },
     answers: { stage: ['post'], autonomy: 'assistant', interaction: ['multimodal'], family: 'diffusion',
       baseModel: ['video'], output: ['video'], infra: 'local', bottleneck: ['temporal', 'resolution'],
       authorship: 'low', bias: 'unreported', labor: 'assistive', reproducibility: 'partial', perceptibility: 'absent' }
   },
   {
     id: 'animdirector', name: 'Anim-Director',
-    note: { pt: 'Agente que gera animações completas a partir de narrativas curtas, orquestrando vários modelos sem intervenção humana rotineira.',
-            en: 'Agent that generates full animations from short narratives, orchestrating several models with no routine human intervention.' },
+    note: { pt: 'Sistema que recebe uma história curta e entrega a animação completa, sem ninguém aprovar cada etapa.',
+            en: 'A system that takes a short story and delivers the full animation, with nobody approving each stage.' },
     answers: { stage: ['prod', 'post'], autonomy: 'autonomous', interaction: ['multimodal'], family: 'hybrid',
       baseModel: ['gpt', 'mj', 'video'], output: ['video', 'animation'], infra: 'hybrid', bottleneck: ['temporal', 'stability'],
       authorship: 'high', bias: 'unreported', labor: 'substitutive', reproducibility: 'low', perceptibility: 'absent' }
@@ -2722,8 +2787,8 @@ const GLOSSARY = [
            en: 'The path the work travels: pre-production (script, storyboard), production (shooting or animation) and post-production (editing, effects, colour, sound).' } },
   { term: { pt: 'Custo sociotécnico', en: 'Sociotechnical cost' },
     match: { pt: ["custo sociotécnico"], en: ["sociotechnical cost"] },
-    def: { pt: 'O que a adoção da ferramenta cobra fora da conta técnica: efeitos sobre autoria, sobre o trabalho das pessoas, sobre a possibilidade de repetir o processo e sobre o que o público sabe.',
-           en: 'What adopting the tool charges beyond the technical bill: effects on authorship, on people’s work, on the ability to repeat the process and on what the audience knows.' } },
+    def: { pt: 'Não é dinheiro. É quanto o uso de IA mexe com as pessoas: autoria, estereótipos, trabalho da equipe, chance de repetir o resultado e o que o público fica sabendo.',
+           en: 'It is not money. It is how much the use of AI affects people: authorship, stereotypes, the team’s work, the chance to repeat the result and what the audience gets to know.' } },
   { term: { pt: 'Faceta', en: 'Facet' },
     match: { pt: ["faceta", "facetas"], en: ["facet", "facets"] },
     def: { pt: 'Cada campo da ficha. A taxonomia é facetada porque um mesmo projeto recebe um valor em todos os campos ao mesmo tempo, em vez de ser encaixado em uma única gaveta.',
@@ -2734,7 +2799,7 @@ const GLOSSARY = [
            en: 'A survey run under rules written in advance: where to search, what to include, what to exclude and who assesses. It is what separates a literature review from a personal reading of the subject.' } },
   { term: { pt: "Rubrica", en: "Rubric" },
     match: { pt: ["rubrica"], en: ["rubric"] },
-    def: { pt: "As regras que dizem quando marcar cada alternativa, para que duas pessoas classifiquem o mesmo caso do mesmo jeito.", en: "The rules saying when to tick each option, so two people classify the same case the same way." } },
+    def: { pt: "As regras que dizem quando marcar cada alternativa, para que duas pessoas classifiquem o mesmo caso do mesmo jeito. A v2 é a segunda versão delas.", en: "The rules that say when to tick each option, so that two people classify the same case the same way. v2 is their second version." } },
   { term: { pt: "Grau de autonomia", en: "Degree of autonomy" },
     match: { pt: ["grau de autonomia", "geração autônoma", "geradora autônoma"], en: ["degree of autonomy", "autonomous generation", "autonomous generator"] },
     def: { pt: "Quem dá a palavra final: a ferramenta pode ser assistente (executa uma tarefa conferida por alguém), colaboradora (pessoa e máquina se alternam) ou geradora autônoma (entrega a peça quase pronta).", en: "Who has the final say: the tool may be an assistant (performs a task someone checks), a collaborator (person and machine take turns) or an autonomous generator (delivers a near-finished piece)." } },
@@ -2746,16 +2811,16 @@ const GLOSSARY = [
     def: { pt: "Gera imagem ou vídeo partindo de ruído e limpando aos poucos até chegar ao que foi pedido.", en: "Generates image or video by starting from noise and cleaning it step by step." } },
   { term: { pt: "Transformer", en: "Transformer" },
     match: { pt: ["transformers"], en: ["transformers"] },
-    def: { pt: "Arquitetura por trás dos grandes modelos de linguagem: olha a sequência inteira para decidir o próximo pedaço.", en: "The architecture behind large language models: it looks at the whole sequence to decide the next piece." } },
+    def: { pt: "Tecnologia por trás do ChatGPT e de programas parecidos: olha o texto inteiro para decidir a próxima palavra.", en: "The technology behind ChatGPT and similar programs: it looks at the whole text to decide the next word." } },
   { term: { pt: "GAN", en: "GAN" },
     match: { pt: ["GAN", "GANs"], en: ["GAN", "GANs"] },
-    def: { pt: "Duas redes que competem: uma cria, a outra tenta descobrir se é falso.", en: "Two competing networks: one creates, the other tries to spot the fake." } },
+    def: { pt: "Tecnologia mais antiga, com dois programas que competem: um cria a imagem e o outro tenta descobrir se ela é falsa.", en: "An older technology, with two programs competing: one creates the image and the other tries to tell whether it is fake." } },
   { term: { pt: "Autoencoder", en: "Autoencoder" },
     match: { pt: ["autoencoders"], en: ["autoencoders"] },
-    def: { pt: "Rede que comprime o material em uma versão resumida e depois o reconstrói.", en: "A network that compresses material into a summary and then rebuilds it." } },
+    def: { pt: "Tecnologia que resume o material em uma versão pequena e depois o reconstrói.", en: "A technology that condenses the material into a small version and then rebuilds it." } },
   { term: { pt: "Rede recorrente (RNN)", en: "Recurrent network (RNN)" },
     match: { pt: ["redes recorrentes"], en: ["recurrent networks"] },
-    def: { pt: "Processa a sequência um passo por vez, guardando memória do anterior.", en: "Processes a sequence one step at a time, remembering the previous one." } },
+    def: { pt: "Tecnologia mais antiga, que lê o material aos poucos e guarda na memória o que já leu.", en: "An older technology that reads the material bit by bit and keeps what it has read in memory." } },
   { term: { pt: "Gargalo", en: "Bottleneck" },
     match: { pt: ["gargalo", "gargalos"], en: ["bottleneck", "bottlenecks"] },
     def: { pt: "O problema técnico que mais atrapalha o resultado, como falta de coerência entre quadros ou demora.", en: "The technical problem that most hurts the result, such as incoherence between frames or latency." } },
@@ -2773,7 +2838,7 @@ const GLOSSARY = [
     def: { pt: "Se o público fica sabendo, ou consegue notar, que houve uso de IA.", en: "Whether the audience learns, or can tell, that AI was used." } },
   { term: { pt: "Não reportado e índice de silêncio", en: "Not reported and silence index" },
     match: { pt: ["não reportado", "índice de silêncio"], en: ["not reported", "silence index"] },
-    def: { pt: "Não reportado é o tema que ninguém tratou. O índice de silêncio conta quantas frentes de risco ficaram assim; silêncio não é risco baixo.", en: "Not reported is a topic nobody addressed. The silence index counts such risk fronts; silence is not low risk." } },
+    def: { pt: "Não reportado é o tema que ninguém tratou. O índice de silêncio conta quantos temas de risco ficaram assim. Silêncio não quer dizer risco baixo.", en: "Not reported is a topic nobody addressed. The silence index counts how many risk topics ended up that way. Silence does not mean low risk." } },
   { term: { pt: "Asset", en: "Asset" },
     match: { pt: ["asset"], en: ["asset"] },
     def: { pt: "Peça reaproveitável (modelo 3D, textura, movimento) que ainda será montada em outro software.", en: "A reusable piece (3D model, texture, motion) still to be assembled in other software." } },
@@ -2923,7 +2988,7 @@ const GLOSSARY = [
     def: { pt: "Grupo de facetas sobre o mesmo assunto. São três: operacional, técnica, e de risco e ética.", en: "A group of facets on the same subject. There are three: operational, technical, and risk and ethics." } },
   { term: { pt: "Veredito", en: "Verdict" },
     match: { pt: ["veredito", "vereditos"], en: ["verdict", "verdicts"] },
-    def: { pt: "A leitura que a ferramenta faz de cada tema a partir das respostas: tranquilo, atenção ou crítico.", en: "The tool’s reading of each topic, based on the answers: calm, attention or critical." } },
+    def: { pt: "A leitura que a ficha faz de cada tema a partir das respostas: tranquilo, atenção ou crítico.", en: "The sheet’s reading of each topic based on the answers: clear, attention or critical." } },
   { term: { pt: "Subquestão", en: "Sub-question" },
     match: { pt: ["subquestão"], en: ["sub-question"] },
     def: { pt: "Cada uma das perguntas feitas aos estudos do mapeamento. O número mostra de qual delas a faceta nasceu.", en: "Each of the questions put to the studies in the mapping. The number shows which one the facet came from." } },
@@ -2954,8 +3019,32 @@ const GLOSSARY = [
   { term: { pt: "Trade-off", en: "Trade-off" },
     match: { pt: ["trade-off"], en: ["trade-off"] },
     def: { pt: "Escolha em que ganhar de um lado significa perder de outro, como mais qualidade com mais custo.", en: "A choice where gaining on one side means losing on another, such as more quality at a higher cost." } },
+  { term: { pt: "Autonomia da máquina", en: "Machine autonomy" },
+    match: { pt: ["autonomia da máquina"], en: ["machine autonomy"] },
+    def: { pt: "Quanto da decisão criativa ficou com a ferramenta, de 0 a 100. Número baixo: as pessoas decidem.", en: "How much of the creative decision went to the tool, from 0 to 100. A low number means people decide." } },
+  { term: { pt: "Exigência técnica", en: "Technical demand" },
+    match: { pt: ["exigência técnica"], en: ["technical demand"] },
+    def: { pt: "Quanto a tecnologia dá trabalho, de 0 a 100: computador necessário, tipo de material gerado e problemas no caminho.", en: "How demanding the technology is, from 0 to 100: the computer needed, the kind of material generated and problems along the way." } },
+  { term: { pt: "Montagem", en: "Editing" },
+    match: { pt: ["montagem"], en: ["editing"] },
+    def: { pt: "Escolher e juntar os trechos filmados na ordem final. O mesmo que edição.", en: "Choosing and joining the filmed clips in their final order." } },
+  { term: { pt: "Finalização", en: "Finishing" },
+    match: { pt: ["finalização"], en: ["finishing"] },
+    def: { pt: "Últimos ajustes de cor, som e formato antes de entregar a obra.", en: "The last adjustments to colour, sound and format before delivering the work." } },
+  { term: { pt: "Captação", en: "Capture" },
+    match: { pt: ["captação"], en: ["capture"] },
+    def: { pt: "Gravação de imagem e de som.", en: "Recording picture and sound." } },
+  { term: { pt: "Estereótipo", en: "Stereotype" },
+    match: { pt: ["estereótipo", "estereótipos"], en: ["stereotype", "stereotypes"] },
+    def: { pt: "Imagem repetida e simplificada de um grupo de pessoas, como mostrar todo médico como homem.", en: "A repeated, simplified picture of a group of people, such as showing every doctor as a man." } },
+  { term: { pt: "IEEE Xplore e ACM Digital Library", en: "IEEE Xplore and ACM Digital Library" },
+    match: { pt: ["IEEE Xplore", "ACM Digital Library"], en: ["IEEE Xplore", "ACM Digital Library"] },
+    def: { pt: "Sites que reúnem artigos científicos de computação e engenharia.", en: "Websites that gather scientific papers on computing and engineering." } },
+  { term: { pt: "DOI", en: "DOI" },
+    match: { pt: ["DOI"], en: ["DOI"] },
+    def: { pt: "Endereço permanente de um artigo científico na internet.", en: "A permanent internet address for a scientific paper." } },
   { term: { pt: "CSV", en: "CSV" },
-    match: { pt: [], en: [] },
+    match: { pt: ["CSV"], en: ["CSV"] },
     def: { pt: "Arquivo de tabela que abre no Excel e em programas parecidos.", en: "A table file that opens in Excel and similar programs." } }
 ];
 
@@ -3088,11 +3177,11 @@ const TABLES = (() => {
   };
   const RADAR_SHORT = {
     authorship:      { pt: 'Autoria',      en: 'Authorship' },
-    labor:           { pt: 'Trabalho',     en: 'Labour' },
-    reproducibility: { pt: 'Repetir',      en: 'Repeat' },
-    perceptibility:  { pt: 'Sinalizar',    en: 'Disclose' },
-    bottleneck:      { pt: 'Gargalo',      en: 'Bottleneck' },
-    dependency:      { pt: 'Dependência',  en: 'Dependency' }
+    labor:           { pt: 'Trabalho',     en: 'Work' },
+    reproducibility: { pt: 'Repetir',      en: 'Repeating' },
+    perceptibility:  { pt: 'Público',      en: 'Audience' },
+    bottleneck:      { pt: 'Problema',     en: 'Problem' },
+    dependency:      { pt: 'Dependência',  en: 'Dependence' }
   };
   const SILENCE_IDS = FACETS.filter(f => f.options.some(o => o.silence)).map(f => f.id);
   const RING = 2 * Math.PI * 52;
@@ -3334,14 +3423,22 @@ const TABLES = (() => {
     Object.assign(state, state.draft);
     state.open = state.draft = null;
   }
+  /* O rascunho da pessoa tem respostas que não estão em nenhuma ficha guardada? */
+  async function unsaved() {
+    const mine = state.draft || currentDraft();
+    return hasAnswers(mine.answers)
+      && !(await sheets.list()).some(x => x.id === mine.sheetId && x.fp === fingerprint(mine));
+  }
+  async function newForm() {
+    if (await unsaved() && !await ask(ui('newConfirm'), ui('restart'), true)) return;
+    startForm();
+  }
   /* A ficha aberta, ou a indicada na lista, passa a ser o rascunho. Só pergunta
      antes quando isso apagaria respostas que ainda não foram guardadas. */
   async function editSheet(id) {
     const next = id ? await sheetData({ kind: 'hist', id }) : state.open && currentDraft();
     if (next) {
-      const mine = state.draft || currentDraft();
-      const kept = (await sheets.list()).some(x => x.id === mine.sheetId && x.fp === fingerprint(mine));
-      if (hasAnswers(mine.answers) && !kept && fingerprint(mine) !== fingerprint(next)
+      if (await unsaved() && fingerprint(state.draft || currentDraft()) !== fingerprint(next)
         && !await ask(ui('adoptConfirm'), ui('next'))) return;
       leaveSheet();
       Object.assign(state, next);
@@ -3490,16 +3587,17 @@ const TABLES = (() => {
 
   /* Regra em dois passos: primeiro se o tema foi discutido, depois o nível. */
   function gatedBlock(facet) {
+    const gate = { ...facet.gate, ...(state.study && STUDY[facet.id].gate) };
     const value = state.answers[facet.id];
     const open = state.answers[`${facet.id}Gate`] === 'yes' || (!!value && value !== facet.gate.value);
     const closed = value === facet.gate.value;
     const choice = (id, checked) => `<label class="opt" data-multi="false">
       <input class="opt-input" type="radio" name="${facet.id}Gate" value="${id}" ${checked ? 'checked' : ''}>
       <span class="opt-inner"><span class="opt-mark">${icon('check')}</span><span class="opt-glyph">${icon(id === 'yes' ? 'check' : 'minus')}</span>
-        <span><span class="opt-label">${ui(id)}</span></span></span></label>`;
-    return `<p class="field-label opts-title">${t(facet.gate.question)}</p>`
+        <span><span class="opt-label">${ui(id)}</span><span class="opt-desc">${t(gate[id])}</span></span></span></label>`;
+    return `<p class="field-label opts-title">${t(gate.question)}</p>`
       + choice('yes', open) + choice('no', closed)
-      + (open ? `<hr class="opts-title">` + facet.options.filter(o => o.id !== facet.gate.value).map(o => optionCard(facet, o)).join('') : '');
+      + (open ? `<hr class="opts-title"><p class="field-label opts-title">${t(gate.then)}</p>` + facet.options.filter(o => o.id !== facet.gate.value).map(o => optionCard(facet, o)).join('') : '');
   }
 
   function setGate(facet, choice) {
@@ -3570,6 +3668,10 @@ const TABLES = (() => {
     return s == null ? null : s;
   }
 
+  /* Temas de risco que ficaram sem tratamento. */
+  function silentIds(answers) {
+    return SILENCE_IDS.filter(id => optionOf(FACETS.find(f => f.id === id), answers[id])?.silence);
+  }
   function scores(answers) {
     const autoF = FACETS.find(f => f.id === 'autonomy');
     const autonomy = scoreOf(autoF, answers) ?? 50;
@@ -3579,14 +3681,7 @@ const TABLES = (() => {
     const riskIds = ['authorship', 'bias', 'labor', 'reproducibility', 'perceptibility'];
     const riskVals = riskIds.map(id => scoreOf(FACETS.find(f => f.id === id), answers)).filter(v => v != null);
     const social = riskVals.length ? Math.round(riskVals.reduce((a, b) => a + b, 0) / riskVals.length) : 50;
-    let silence = 0;
-    for (const id of SILENCE_IDS) {
-      const f = FACETS.find(x => x.id === id);
-      const val = answers[id];
-      const ids = Array.isArray(val) ? val : (val ? [val] : []);
-      if (ids.some(i => optionOf(f, i)?.silence)) silence += 1;
-    }
-    return { autonomy, tech, social, silence };
+    return { autonomy, tech, social, silence: silentIds(answers).length };
   }
 
   function tone(n) {
@@ -3594,6 +3689,7 @@ const TABLES = (() => {
     if (n < 67) return 'warn';
     return 'bad';
   }
+  function toneLabel(n) { return ui({ good: 'levelLow', warn: 'levelMid', bad: 'levelHigh' }[tone(n)]); }
   function badgeOf(s) {
     if (s.social < 35 && s.autonomy < 50) return 'low';
     if (s.social >= 62 || s.autonomy >= 90) return 'high';
@@ -3832,7 +3928,7 @@ const TABLES = (() => {
             <div class="mini-track"><span data-tone="${tone(n)}" style="--v:${n}"></span></div></div>`).join('')}
         </div>
         <div class="sample-chips">
-          ${['stage', 'autonomy', 'output'].map(id => `<span class="tag">${formalValue(FACETS.find(f => f.id === id), c.answers)}</span>`).join('')}
+          ${[['stage', 'sampleStage'], ['autonomy', 'sampleRole'], ['output', 'sampleOutput']].map(([id, key]) => `<span class="tag">${ui(key)}: ${formalValue(FACETS.find(f => f.id === id), c.answers)}</span>`).join('')}
         </div>
         <p class="sample-note">${ui('sampleNote')}</p>
       </div>
@@ -3935,7 +4031,7 @@ const TABLES = (() => {
         word.dataset.term = id;
         word.tabIndex = 0;
         word.setAttribute('role', 'button');
-        word.title = ui('glossTerm');
+        word.title = `${t(GLOSSARY[id].def)} (${ui('glossTerm')})`;
         const rest = node.splitText(m.index + m[1].length).splitText(m[2].length);
         word.textContent = m[2];
         rest.previousSibling.replaceWith(word);
@@ -3981,7 +4077,7 @@ const TABLES = (() => {
       <ol class="cycle">${B.structure.steps.map((s, i) => `<li><span class="n">${i + 1}</span><div><h3>${t(s.title)}</h3><p>${t(s.body)}</p></div></li>`).join('')}</ol>
       <h3>${t(B.structure.outcome)}</h3>
       <div class="dims">${[['operational', 'dimOp'], ['technical', 'dimTe'], ['risk', 'dimRi']].map(([dim, key]) => `<article class="viz-card">
-        <h4>${ui(key)}</h4><ul>${FACETS.filter(f => f.dim === dim).map(f => `<li>${t(f.formalName)}</li>`).join('')}</ul></article>`).join('')}</div>`;
+        <h4>${ui(key)}</h4><ul>${FACETS.filter(f => f.dim === dim).map(f => `<li>${t(f.formalName)} <small>${t(FACET_PLAIN[f.id])}</small></li>`).join('')}</ul></article>`).join('')}</div>`;
 
     const paper = `<p>${t(B.paper.body)}</p>
       <article class="viz-card paper" data-raw>
@@ -4084,7 +4180,7 @@ const TABLES = (() => {
       <div class="other-field">
         <label class="field-label" for="other-${facet.id}">${ui('otherLabel')}</label>
         <input class="text-input" id="other-${facet.id}" data-other="${facet.id}" value="${escapeAttr(state.otherModel)}" placeholder="${ui('otherPh')}">
-        <label class="field-label" for="components">${ui('componentsLabel')}</label>
+        <label class="field-label" for="components">${ui('componentsField')}</label>
         <input class="text-input" id="components" value="${escapeAttr(state.components)}" placeholder="${ui('componentsPh')}">
       </div>` : '';
     const missing = state.error && !answered(facet);
@@ -4093,7 +4189,7 @@ const TABLES = (() => {
       <div class="q-head">
         <span class="q-icon">${icon(facet.icon)}</span>
         <div>
-          <p class="dim-chip">${t(DIMS[facet.dim === 'operational' ? 'operational' : facet.dim === 'technical' ? 'technical' : 'risk'])}</p>
+          <p class="dim-chip expert-only">${t(DIMS[facet.dim === 'operational' ? 'operational' : facet.dim === 'technical' ? 'technical' : 'risk'])}</p>
           <h2 class="q-title">${t(ask.question)}</h2>
           <p class="q-hint">${t(ask.hint)}</p>
           <p class="q-hint expert-only">${t(facet.help)}</p>
@@ -4134,6 +4230,10 @@ const TABLES = (() => {
     </fieldset>`;
   }
 
+  function nameKey() {
+    return state.study === null ? 'projectName' : state.study ? 'projectNameStudy' : 'projectNameMine';
+  }
+
   function renderForm() {
     renderStepper();
     const facets = facetsFor(state.step);
@@ -4141,24 +4241,25 @@ const TABLES = (() => {
       1: { pt: 'Etapa da produção', en: 'Production stage' },
       2: { pt: 'Decisão criativa', en: 'Creative decision' },
       3: { pt: 'O que a ferramenta exige', en: 'What the tool demands' },
-      4: { pt: 'O que isso custa para as pessoas', en: 'What that costs people' }
+      4: { pt: 'Efeitos sobre as pessoas e o público', en: 'Effects on people and the audience' }
     };
     const nameField = state.step === 1 ? `
       <div class="qblock">
-        <label class="field-label" for="project-name">${ui('projectName')} <small>(${ui('projectOptional')})</small></label>
-        <input class="text-input" id="project-name" value="${escapeAttr(state.projectName)}" placeholder="${ui('projectPh')}" autocomplete="off">
+        <label class="field-label" for="project-name">${ui(nameKey())} <small>(${ui('projectOptional')})</small></label>
+        <input class="text-input" id="project-name" value="${escapeAttr(state.projectName)}" placeholder="${ui(state.study ? 'projectPhStudy' : 'projectPh')}" autocomplete="off">
       </div>` : '';
     const last = state.step === 4;
     $('#form-root').innerHTML = `
       <header class="step-head">
         <p class="eyebrow">${ui(state.study ? 'formTitleStudy' : 'formTitle')} · ${ui('stepOf').replace('{n}', state.step).replace('{total}', STEPS.length)}</p>
         <h1 class="step-title">${t(titles[state.step])}</h1>
-        ${state.step === 4 ? `<p class="step-lead">${ui('silenceLead')}</p>` : ''}
+        ${state.step === 1 ? `<p class="step-lead">${ui('termHint')}</p>` : ''}
+        ${state.step === 4 ? `<p class="step-lead">${ui(state.study ? 'silenceLeadStudy' : 'silenceLead')}</p>` : ''}
         ${state.sheetId ? `<p class="step-lead">${ui('editing')}</p>` : ''}
         ${state.step === 1 ? `<p class="expert-note">${ui('expertNudge')}</p>` : ''}
       </header>
-      ${nameField}
       ${state.step === 1 ? subjectBlock() : ''}
+      ${nameField}
       ${facets.map(questionBlock).join('')}
       <div class="form-nav">
         <button type="button" class="btn btn-ghost" data-back>${ui('back')}</button>
@@ -4265,9 +4366,9 @@ const TABLES = (() => {
 
   function renderCompareBars(s, cases) {
     const metrics = [
-      { key: 'autonomy', label: ui('gaugeAutonomyShort') },
-      { key: 'tech', label: ui('gaugeTechShort') },
-      { key: 'social', label: ui('gaugeSocialShort') }
+      { key: 'autonomy', label: ui('gaugeAutonomy') },
+      { key: 'tech', label: ui('gaugeTech') },
+      { key: 'social', label: ui('gaugeSocial') }
     ];
     const series = [
       { cls: 'you', name: ui('mapYou'), scores: s },
@@ -4307,16 +4408,16 @@ const TABLES = (() => {
 
   function renderFacetBars(answers) {
     const groups = [
-      { key: 'operational', title: ui('dimOp') },
-      { key: 'technical', title: ui('dimTe') },
-      { key: 'risk', title: ui('dimRi') }
+      { key: 'operational', title: ui('gaugeAutonomy') },
+      { key: 'technical', title: ui('gaugeTech') },
+      { key: 'risk', title: ui('gaugeSocial') }
     ];
     return `<div class="facet-bars">${groups.map(g => {
       const rows = FACETS.filter(f => f.dim === g.key && f.id !== 'stage').map(f => {
         const n = scoreOf(f, answers);
         if (n == null) return '';
         return `<div class="fbar">
-          <span class="k">${escapeHtml(t(f.formalName))}</span>
+          <span class="k">${escapeHtml(t(FACET_PLAIN[f.id]))}</span>
           <span class="track"><span class="fill" data-tone="${tone(n)}" style="width:${n}%"></span></span>
           <span class="n">${n}</span>
         </div>`;
@@ -4354,6 +4455,8 @@ const TABLES = (() => {
         <text class="lbl" x="${x(50)}" y="${H - 6}" text-anchor="middle">${ui('mapAxisX')}</text>
         <text class="lbl" x="14" y="${y(50)}" text-anchor="middle" transform="rotate(-90 14 ${y(50)})">${ui('mapAxisY')}</text>
         <text class="lbl" x="${x(0)}" y="${H - p.b + 16}">${ui('mapLow')}</text>
+        <text class="lbl" x="${p.l - 6}" y="${y(0)}" text-anchor="end">${ui('mapLow')}</text>
+        <text class="lbl" x="${p.l - 6}" y="${y(100) + 8}" text-anchor="end">${ui('mapHigh')}</text>
         <text class="lbl" x="${x(100)}" y="${H - p.b + 16}" text-anchor="end">${ui('mapHigh')}</text>
         ${dots}
         <circle class="dot-you" cx="${youX}" cy="${youY}" r="8">
@@ -4368,6 +4471,15 @@ const TABLES = (() => {
     </div>`;
   }
 
+  /* O que a pessoa marcou, ao lado do nome acadêmico, quando os dois diferem. */
+  function plainValue(facet, answers) {
+    const ids = [answers[facet.id] || []].flat();
+    const labels = ids.map(id => optionOf(facet, id)).filter(Boolean).map(o => t(worded(facet, o).label));
+    const text = labels.join('; ');
+    const same = formalValue(facet, answers, '').toLowerCase().includes(text.toLowerCase());
+    return text && !same ? `<small class="sheet-plain">${escapeHtml(text)}</small>` : '';
+  }
+
   function sheetHTML(answers) {
     const groups = [
       { key: 'operational', ids: FACETS.filter(f => f.dim === 'operational') },
@@ -4377,7 +4489,7 @@ const TABLES = (() => {
     return `<div class="sheet">${groups.map(g => `
       <div class="sheet-dim">
         <h3>${ui(g.key === 'operational' ? 'dimOp' : g.key === 'technical' ? 'dimTe' : 'dimRi')}</h3>
-        ${g.ids.map(f => `<div class="sheet-row"><span class="sheet-k">${t(f.formalName)}<span class="tag tag-sq expert-only sheet-sq">${ui('sqLabel')} ${f.sq}</span></span><span class="sheet-v"${f.id === 'baseModel' && state.otherModel ? ' data-raw' : ''}>${escapeHtml(formalValue(f, answers))}</span></div>`).join('')}
+        ${g.ids.map(f => `<div class="sheet-row"><span class="sheet-k">${t(f.formalName)}<span class="tag tag-sq expert-only sheet-sq">${ui('sqLabel')} ${f.sq}</span></span><span class="sheet-v"${f.id === 'baseModel' && state.otherModel ? ' data-raw' : ''}>${escapeHtml(formalValue(f, answers))}${plainValue(f, answers)}</span></div>`).join('')}
         ${g.key === 'technical' && state.components ? `<div class="sheet-row"><span class="sheet-k">${ui('componentsLabel')}</span><span class="sheet-v" data-raw>${escapeHtml(state.components)}</span></div>` : ''}
       </div>`).join('')}</div>`;
   }
@@ -4385,7 +4497,7 @@ const TABLES = (() => {
   function sheetText(answers, s) {
     const lines = [
       `TIGA: ${ui('resultEyebrow')}`,
-      state.projectName ? `${ui('projectName')}: ${state.projectName}` : '',
+      state.projectName ? `${ui(nameKey())}: ${state.projectName}` : '',
       `${ui('gaugeAutonomy')}: ${s.autonomy}/100`,
       `${ui('gaugeTech')}: ${s.tech}/100`,
       `${ui('gaugeSocial')}: ${s.social}/100`,
@@ -4439,7 +4551,7 @@ const TABLES = (() => {
         <h3>${c.name}</h3>
         <p class="note">${t(c.note)}</p>
         <div class="case-meta">
-          <span class="tag">${auto ? t(auto.label) : ''}</span>
+          <span class="tag">${ui('sampleRole')}: ${auto ? t(auto.formal) : ''}</span>
           <span class="tag">${ui('gaugeSocial')} ${cs.social}</span>
         </div>
         <button type="button" class="btn btn-quiet" data-example="${c.id}">${ui('openCase')}</button>
@@ -4454,34 +4566,42 @@ const TABLES = (() => {
         <div class="badge" data-level="${badge}">
           <span class="badge-name">${ui(badge === 'low' ? 'badgeLow' : badge === 'high' ? 'badgeHigh' : 'badgeMid')}</span>
           <span class="badge-desc">${ui(badge === 'low' ? 'badgeLowD' : badge === 'high' ? 'badgeHighD' : 'badgeMidD')}</span>
+          <span class="badge-how">${ui('badgeHow')}</span>
         </div>
         <div class="sheet-actions">${actionsHTML()}</div>
       </header>
 
+      <div class="caveat">
+        <h2>${ui('scaleTitle')}</h2>
+        <p>${ui('scaleBody')}</p>
+        <p class="scale">${[['good', 'scaleLow'], ['warn', 'scaleMid'], ['bad', 'scaleHigh']].map(([to, key]) => `<span><i data-tone="${to}"></i>${ui(key)}</span>`).join('')}</p>
+      </div>
       <div class="gauges">
         <article class="gauge" data-tone="${tone(s.autonomy)}">
           ${gaugeSVG(s.autonomy)}
           <h3>${ui('gaugeAutonomy')}</h3>
+          <span class="level-pill">${toneLabel(s.autonomy)}</span>
           <p>${ui('gaugeAutoHelp')}</p>
         </article>
         <article class="gauge" data-tone="${tone(s.tech)}">
           ${gaugeSVG(s.tech)}
           <h3>${ui('gaugeTech')}</h3>
+          <span class="level-pill">${toneLabel(s.tech)}</span>
           <p>${ui('gaugeTechHelp')}</p>
         </article>
         <article class="gauge" data-tone="${tone(s.social)}">
           ${gaugeSVG(s.social)}
           <h3>${ui('gaugeSocial')}</h3>
+          <span class="level-pill">${toneLabel(s.social)}</span>
           <p>${ui('gaugeSocHelp')}</p>
         </article>
       </div>
-      <p class="caveat">${ui('costCaveat')}</p>
 
       <div class="silence-box" data-n="${s.silence}">
         <div class="silence-n">${s.silence}</div>
         <div>
           <h3>${ui('silenceTitle')}</h3>
-          <p>${s.silence ? `${ui('silenceOf').replace('{n}', s.silence).replace('{total}', SILENCE_IDS.length)} ${ui('silenceHelp')}` : ui('silenceNone')}</p>
+          <p>${s.silence ? `${ui('silenceOf').replace('{n}', s.silence).replace('{total}', SILENCE_IDS.length).replace('{list}', silentIds(answers).map(id => t(FACET_PLAIN[id]).toLowerCase()).join(', '))} ${ui('silenceHelp')}` : ui('silenceNone')}</p>
         </div>
       </div>
 
@@ -4502,6 +4622,7 @@ const TABLES = (() => {
 
       <section class="result-block">
         <h2>${ui('verdictTitle')}</h2>
+        <p class="lead">${ui('verdictLead')}${state.study ? ` ${ui('verdictStudy')}` : ''}</p>
         <div class="verdicts">${verdicts}</div>
       </section>
 
@@ -4516,10 +4637,12 @@ const TABLES = (() => {
         <div class="viz-grid">
           <article class="viz-card">
             <h3>${ui('mapTitle')}</h3>
+            <p class="lead">${ui('mapLead')}</p>
             ${renderMap(s, others)}
           </article>
           <article class="viz-card">
             <h3>${ui('barsTitle')}</h3>
+            <p class="lead">${ui('barsLead')}</p>
             ${renderCompareBars(s, others)}
           </article>
         </div>
@@ -4531,6 +4654,7 @@ const TABLES = (() => {
         <p class="lead">${ui('sheetLead')}</p>
         ${sheetHTML(answers)}
         <div class="sheet-actions">${actionsHTML(true)}</div>
+        <p class="lead actions-help">${ui('actionsHelp')}</p>
       </section>`;
   }
 
@@ -4661,7 +4785,7 @@ const TABLES = (() => {
       if (e.target.closest('#gloss-close')) { toggleGloss(false); return; }
       const go = e.target.closest('[data-go]');
       if (go) {
-        if (go.dataset.go === 'form') { startForm(); return; }
+        if (go.dataset.go === 'form') { newForm(); return; }
         if (go.dataset.go === 'resume') { resumeForm(); return; }
         showView(go.dataset.go, go.dataset.hash);
         return;
