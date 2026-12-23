@@ -893,6 +893,20 @@ html[data-gloss] .gloss-sheet { transform: none; }
 .term:is(:hover, :focus-visible) { color: var(--accent); background: var(--accent-soft); text-decoration: underline solid var(--accent) 1px; }
 
 
+/* Explicação de uma palavra, no celular. */
+.term-pop {
+  position: absolute; z-index: 45; left: 50%; transform: translateX(-50%);
+  width: min(22rem, calc(100vw - 1.5rem));
+  background: var(--surface); color: var(--ink-2); font-size: var(--fs-sm);
+  border: 1px solid var(--accent-line); border-radius: var(--r-md); box-shadow: var(--shadow-md);
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+}
+.term-pop-title { font-weight: 700; color: var(--ink); padding-inline-end: 2.75rem; min-height: 2rem; margin-bottom: var(--sp-1); }
+.term-pop-close {
+  position: absolute; top: 0; right: 0; width: 2.75rem; height: 2.75rem;
+  background: none; border: 0; color: var(--ink); font-size: 1.5rem; cursor: pointer;
+}
+
 /* --- Pergunta dentro da página ------------------------------------------ */
 .ask {
   width: min(28rem, calc(100vw - 2 * var(--gutter))); padding: var(--sp-5); box-sizing: border-box;
@@ -1574,6 +1588,7 @@ const UI = {
   paperLink:    { pt: 'Artigo publicado (DOI)',                en: 'Published paper (DOI)' },
   navContact:   { pt: 'Contato',                               en: 'Contact' },
   menuOpen:     { pt: 'Abrir menu', en: 'Open menu' },
+  glossCardClose: { pt: 'Fechar explicação', en: 'Close explanation' },
   menuClose:    { pt: 'Fechar menu', en: 'Close menu' },
   navSections:  { pt: 'Seções',                                en: 'Sections' },
   langGroup:    { pt: 'Idioma',                                en: 'Language' },
@@ -4895,8 +4910,45 @@ const Cloud = (() => {
       renderGloss();
     }
   }
+  /* No celular o painel cobriria a tela toda: a palavra abre um cartão junto dela,
+     que rola com a página e se fecha quando sai da vista. */
+  const PHONE = matchMedia('(max-width: 44rem)');
+  let pop = null;
+  function closeTermPop(refocus) {
+    if (!pop) return;
+    const { el, word, watch } = pop;
+    pop = null;
+    watch.disconnect();
+    el.remove();
+    if (refocus && word.isConnected) word.focus({ preventScroll: true });
+  }
+  function openTermPop(word) {
+    closeTermPop();
+    const g = GLOSSARY[+word.dataset.term];
+    const el = document.createElement('div');
+    el.className = 'term-pop';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-labelledby', 'term-pop-title');
+    el.innerHTML = `<button type="button" class="term-pop-close" aria-label="${ui('glossCardClose')}">&times;</button>
+      <p class="term-pop-title" id="term-pop-title">${t(g.term)}</p><p>${t(g.def)}</p>`;
+    document.body.append(el);
+    // Abaixo da palavra; acima quando embaixo não couber (há a barra de botões).
+    const r = word.getBoundingClientRect(), h = el.offsetHeight;
+    const above = r.bottom + h + 96 > innerHeight && r.top - h - 8 > 0;
+    el.style.top = `${scrollY + (above ? r.top - h - 8 : r.bottom + 8)}px`;
+    let seen = false;
+    const watch = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) seen = true;
+      else if (seen) closeTermPop();
+    });
+    watch.observe(el);
+    pop = { el, word, watch };
+    el.querySelector('button').focus({ preventScroll: true });
+  }
+
   /* Abre o painel já no termo da palavra clicada, rolado e destacado. */
   function openTerm(word) {
+    if (PHONE.matches) { openTermPop(word); return; }
     const was = glossOpen();
     glossOpener = word;
     glossHit = +word.dataset.term;
@@ -4928,6 +4980,7 @@ const Cloud = (() => {
     })();
   }
   function markTerms() {
+    if (pop && !pop.word.isConnected) closeTermPop();
     const { ids, find } = terms();
     const seen = new Map();
     const blockOf = el => el.closest(TERM_BLOCK) || el.closest('.view');
@@ -5647,6 +5700,7 @@ const Cloud = (() => {
 
   let shown = {};  // tela e passo desenhados por último
   function showView(name, hash, opts) {
+    closeTermPop();
     opts = opts || {};
     const back = name === 'form' && shown.view === 'form' && state.step < shown.step;
     const ahead = name === 'form' && shown.view === 'form' && state.step > shown.step;
@@ -5769,7 +5823,9 @@ const Cloud = (() => {
         to.focus({ preventScroll: true });
         return;
       }
+      if (e.target.closest('.term-pop')) { if (e.target.closest('.term-pop-close')) closeTermPop(true); return; }
       const word = e.target.closest('.term');
+      if (!word) closeTermPop();
       if (word) {
         e.preventDefault(); // dentro de uma alternativa, o clique também a marcaria
         openTerm(word);
@@ -5903,6 +5959,7 @@ const Cloud = (() => {
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && e.target.closest('.hist-rename')) { closeRename(); return; }
       if (e.key === 'Escape' && glossOpen() && !$('#ask').open) toggleGloss(false);
+      if (e.key === 'Escape') closeTermPop(true);
       if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.term')) {
         e.preventDefault();
         openTerm(e.target);
@@ -5936,7 +5993,8 @@ const Cloud = (() => {
     }, { passive: true });
 
     // No celular, as seções e a chave de termos técnicos vão para o menu lateral.
-    const narrow = matchMedia('(max-width: 44rem)');
+    const narrow = PHONE;
+    narrow.addEventListener('change', () => closeTermPop());
     const placeMenu = () => {
       const nav = $('.header-nav'), expert = $('.expert-toggle'), group = $('.ctl-group');
       if (narrow.matches) $('#menu-sheet').append(nav, expert);

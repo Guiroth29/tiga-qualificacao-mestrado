@@ -1090,8 +1090,45 @@
       renderGloss();
     }
   }
+  /* No celular o painel cobriria a tela toda: a palavra abre um cartão junto dela,
+     que rola com a página e se fecha quando sai da vista. */
+  const PHONE = matchMedia('(max-width: 44rem)');
+  let pop = null;
+  function closeTermPop(refocus) {
+    if (!pop) return;
+    const { el, word, watch } = pop;
+    pop = null;
+    watch.disconnect();
+    el.remove();
+    if (refocus && word.isConnected) word.focus({ preventScroll: true });
+  }
+  function openTermPop(word) {
+    closeTermPop();
+    const g = GLOSSARY[+word.dataset.term];
+    const el = document.createElement('div');
+    el.className = 'term-pop';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-labelledby', 'term-pop-title');
+    el.innerHTML = `<button type="button" class="term-pop-close" aria-label="${ui('glossCardClose')}">&times;</button>
+      <p class="term-pop-title" id="term-pop-title">${t(g.term)}</p><p>${t(g.def)}</p>`;
+    document.body.append(el);
+    // Abaixo da palavra; acima quando embaixo não couber (há a barra de botões).
+    const r = word.getBoundingClientRect(), h = el.offsetHeight;
+    const above = r.bottom + h + 96 > innerHeight && r.top - h - 8 > 0;
+    el.style.top = `${scrollY + (above ? r.top - h - 8 : r.bottom + 8)}px`;
+    let seen = false;
+    const watch = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) seen = true;
+      else if (seen) closeTermPop();
+    });
+    watch.observe(el);
+    pop = { el, word, watch };
+    el.querySelector('button').focus({ preventScroll: true });
+  }
+
   /* Abre o painel já no termo da palavra clicada, rolado e destacado. */
   function openTerm(word) {
+    if (PHONE.matches) { openTermPop(word); return; }
     const was = glossOpen();
     glossOpener = word;
     glossHit = +word.dataset.term;
@@ -1123,6 +1160,7 @@
     })();
   }
   function markTerms() {
+    if (pop && !pop.word.isConnected) closeTermPop();
     const { ids, find } = terms();
     const seen = new Map();
     const blockOf = el => el.closest(TERM_BLOCK) || el.closest('.view');
@@ -1842,6 +1880,7 @@
 
   let shown = {};  // tela e passo desenhados por último
   function showView(name, hash, opts) {
+    closeTermPop();
     opts = opts || {};
     const back = name === 'form' && shown.view === 'form' && state.step < shown.step;
     const ahead = name === 'form' && shown.view === 'form' && state.step > shown.step;
@@ -1964,7 +2003,9 @@
         to.focus({ preventScroll: true });
         return;
       }
+      if (e.target.closest('.term-pop')) { if (e.target.closest('.term-pop-close')) closeTermPop(true); return; }
       const word = e.target.closest('.term');
+      if (!word) closeTermPop();
       if (word) {
         e.preventDefault(); // dentro de uma alternativa, o clique também a marcaria
         openTerm(word);
@@ -2098,6 +2139,7 @@
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && e.target.closest('.hist-rename')) { closeRename(); return; }
       if (e.key === 'Escape' && glossOpen() && !$('#ask').open) toggleGloss(false);
+      if (e.key === 'Escape') closeTermPop(true);
       if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.term')) {
         e.preventDefault();
         openTerm(e.target);
@@ -2131,7 +2173,8 @@
     }, { passive: true });
 
     // No celular, as seções e a chave de termos técnicos vão para o menu lateral.
-    const narrow = matchMedia('(max-width: 44rem)');
+    const narrow = PHONE;
+    narrow.addEventListener('change', () => closeTermPop());
     const placeMenu = () => {
       const nav = $('.header-nav'), expert = $('.expert-toggle'), group = $('.ctl-group');
       if (narrow.matches) $('#menu-sheet').append(nav, expert);
